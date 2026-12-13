@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vibe Coach</title>
+<meta name="claude:search" content="Vibe Coach is a pocket coach for people who build apps with AI. It has a model picker, task scoper and kickoff prompt maker, a context window health check with handoff templates, a per-project security checklist, a guide to skills, connectors and plan mode, and short plain-language coding lessons. Also called vibe coding helper, AI coding guardrails, prompt hygiene toolkit.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b6a8d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: sticky header, one scrolling column, fixed bottom tab bar */
+  --bg:#edf1f3; --card:#ffffff; --line:#d3dce1; --ink:#14202a; --mute:#566772;
+  --accent:#0b6a8d; --accent-soft:#dcedf4; --on-accent:#ffffff;
+  --good:#17703a; --good-soft:#dff2e5; --warn:#a14d06; --warn-soft:#fbe9d2; --bad:#a82424; --bad-soft:#f9dede;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1418; --card:#161f26; --line:#28353f; --ink:#e5edf1; --mute:#93a5b0;
+    --accent:#58bde3; --accent-soft:#16303c; --on-accent:#08222d;
+    --good:#5fd08a; --good-soft:#14301f; --warn:#f0a85a; --warn-soft:#38260f; --bad:#f08a8a; --bad-soft:#3a1818;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1418; --card:#161f26; --line:#28353f; --ink:#e5edf1; --mute:#93a5b0;
+  --accent:#58bde3; --accent-soft:#16303c; --on-accent:#08222d;
+  --good:#5fd08a; --good-soft:#14301f; --warn:#f0a85a; --warn-soft:#38260f; --bad:#f08a8a; --bad-soft:#3a1818;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:760px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{padding:calc(14px + env(safe-area-inset-top)) 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+header.top h1{font-size:1.5rem;letter-spacing:-.01em}
+header.top span{font-family:var(--mono);font-size:.75rem;color:var(--mute)}
+.lede{color:var(--mute);margin:2px 0 16px;max-width:60ch}
+section.tab{display:none}
+section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.card h2{font-size:1.2rem;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:.92rem;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.result{margin-top:14px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;padding:12px 14px}
+.result.good{border-color:var(--good);background:var(--good-soft)}
+.result.warn{border-color:var(--warn);background:var(--warn-soft)}
+.result.bad{border-color:var(--bad);background:var(--bad-soft)}
+.result b.big{display:block;font-family:var(--display);font-size:1.15rem;margin-bottom:4px}
+.result ul{margin:6px 0 0;padding-left:18px}
+.tag{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.tag.crit{background:var(--bad-soft);color:var(--bad)}
+.tag.good{background:var(--good-soft);color:var(--good)}
+label.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+label.check:first-of-type{border-top:0}
+label.check input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-weight:600;font-size:.9rem}
+.field input[type=text],.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+.field textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:8px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{min-height:36px;padding:5px 12px;font-size:.88rem}
+pre.prompt{margin:10px 0 0;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.82rem;line-height:1.55;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:340px;overflow:auto}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center;min-height:32px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--accent);width:14px;flex:none}
+details[open] summary::before{content:"\2212"}
+details .body{padding:6px 0 4px 24px;color:var(--ink)}
+details .body p+p{margin-top:8px}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meter.ok i{background:var(--good)}
+.small{font-size:.85rem;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.75rem;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.scroll{overflow-x:auto}
+nav.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.bar div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.bar button{border:0;background:transparent;padding:10px 2px 9px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.74rem;color:var(--mute)}
+nav.bar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bar button[aria-current="page"]{color:var(--accent);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+.sample{font-size:.8rem;color:var(--mute);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Vibe Coach</h1>
+    <span id="clock">build with guardrails</span>
+  </header>
+
+  <!-- PLAN -->
+  <section class="tab" id="plan" aria-labelledby="h-plan">
+    <h2 id="h-plan" style="font-size:1.6rem">Plan the session</h2>
+    <p class="lede">Do these three things before you type the first prompt. They are where most wasted usage starts.</p>
+
+    <div class="card">
+      <h2>1. Pick the model</h2>
+      <p class="sub">What are you about to ask for? Start one tier lower than your instinct.</p>
+      <div class="chips" id="taskChips" role="group" aria-label="Task type"></div>
+      <div class="result" id="modelOut" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Scope the task</h2>
+      <p class="sub">Tick what is true. Unticked boxes tell you what to fix first.</p>
+      <div id="scopeList"></div>
+      <div class="result" id="scopeOut" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Write the kickoff prompt</h2>
+      <p class="sub">For a new app or a new chat. Fill in what you know, then copy.</p>
+      <div class="field"><label for="kIdea">What are you building?</label><textarea id="kIdea" placeholder="A recipe card app that turns a cooking video link into one clean card"></textarea></div>
+      <div class="field"><label for="kStack">Stack</label>
+        <select id="kStack">
+          <option>React + Vite, deployed on Vercel</option>
+          <option>Plain HTML, CSS and JavaScript, static hosting</option>
+          <option>Next.js, deployed on Vercel</option>
+          <option>Cloudflare Pages with Workers</option>
+          <option>Let the AI recommend, with reasons</option>
+        </select></div>
+      <div class="chips" id="kFlags" role="group" aria-label="App features"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="kBuild">Build prompt</button><button class="btn ghost" id="kCopy">Copy</button></div>
+      <pre class="prompt" id="kOut">Press Build prompt.</pre>
+    </div>
+  </section>
+
+  <!-- CONTEXT -->
+  <section class="tab" id="context" aria-labelledby="h-context">
+    <h2 id="h-context" style="font-size:1.6rem">Protect your context window</h2>
+    <p class="lede">A chat gets slower, pricier and sloppier as it fills. Check its health, then decide whether to continue, compact or restart.</p>
+
+    <div class="card">
+      <h2>Session health check</h2>
+      <p class="sub">Tick every sign you see in the current chat.</p>
+      <div id="healthList"></div>
+      <div class="result" id="healthOut" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>Handoff note</h2>
+      <p class="sub">Paste this into the chat before you restart, then paste the AI's answer into the new chat first.</p>
+      <pre class="prompt" id="handoff"></pre>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-copy="handoff">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Ten habits that save usage</h2>
+      <div id="habits"></div>
+    </div>
+
+    <div class="card">
+      <h2>Prompts that keep it tight</h2>
+      <p class="sub">Paste any of these as is.</p>
+      <div id="snippets"></div>
+    </div>
+  </section>
+
+  <!-- SECURE -->
+  <section class="tab" id="secure" aria-labelledby="h-secure">
+    <h2 id="h-secure" style="font-size:1.6rem">Security before you ship</h2>
+    <p class="lede">AI writes working code, not safe code by default. Run this list for each app. Progress saves in this browser.</p>
+
+    <div class="card">
+      <div class="field"><label for="projSel">Project</label>
+        <div class="row"><select id="projSel" style="flex:1;min-width:160px"></select><button class="btn ghost small" id="projDel">Remove</button></div></div>
+      <div class="row"><input type="text" id="projNew" placeholder="New project name" aria-label="New project name" style="flex:1;min-width:160px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px"><button class="btn small" id="projAdd">Add</button></div>
+      <div style="margin-top:14px"><b id="secPct">0%</b> <span class="small" id="secTxt"></span>
+        <div class="meter" id="secMeter"><i></i></div></div>
+      <div class="result" id="secOut" aria-live="polite"></div>
+    </div>
+    <div id="secList"></div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="tab" id="tools" aria-labelledby="h-tools">
+    <h2 id="h-tools" style="font-size:1.6rem">Which tool for which job</h2>
+    <p class="lede">Skills, connectors, subagents and plan mode each solve one problem. Pick by what you want.</p>
+
+    <div class="card">
+      <h2>I want to&hellip;</h2>
+      <div class="field"><label for="wantSel">Choose a goal</label><select id="wantSel"></select></div>
+      <div class="result" id="wantOut" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>Side by side</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Tool</th><th>Use it for</th><th>Costs context?</th></tr></thead>
+        <tbody>
+          <tr><td>CLAUDE.md</td><td>Rules the AI must follow in every session</td><td>Always, so keep it short</td></tr>
+          <tr><td>Skill</td><td>A repeatable how-to, like building a deck or reviewing code</td><td>Small until used</td></tr>
+          <tr><td>Connector (MCP)</td><td>Reaching your real apps: GitHub, Vercel, Supabase, Gmail</td><td>Tool list loads each session</td></tr>
+          <tr><td>Subagent</td><td>Searching or researching without filling your main chat</td><td>Only the summary comes back</td></tr>
+          <tr><td>Plan mode</td><td>Agreeing on the approach before any file changes</td><td>Low</td></tr>
+          <tr><td>Hook</td><td>Running a check automatically, such as tests before commit</td><td>None</td></tr>
+        </tbody></table></div>
+      <p class="small" style="margin-top:10px">Every connector and skill you switch on adds to what the AI reads up front. Turn on only what this project needs.</p>
+    </div>
+
+    <div class="card">
+      <h2>Ask your AI to audit its own setup</h2>
+      <pre class="prompt" id="auditP"></pre>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-copy="auditP">Copy</button></div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="tab" id="learn" aria-labelledby="h-learn">
+    <h2 id="h-learn" style="font-size:1.6rem">Learn the basics</h2>
+    <p class="lede">Fourteen short lessons on the parts of an app that AI hides from you and that bite you later.</p>
+    <div class="card" id="bite"></div>
+    <div class="card">
+      <div><b id="lrnPct">0 of 14</b> <span class="small">lessons marked learned</span></div>
+      <div class="meter" id="lrnMeter"><i></i></div>
+      <div id="lessons" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Quiz me</h2>
+      <p class="sub">Have the AI test what you just read.</p>
+      <pre class="prompt" id="quizP"></pre>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-copy="quizP">Copy</button></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bar" aria-label="Sections"><div id="nav"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* storage: light per-viewer conveniences only */
+var mem={};
+function load(k,d){try{var v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){} return (k in mem)?mem[k]:d}
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* toast + copy */
+var toastT;
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},1800)}
+function copyText(text,node){
+  function fallback(){
+    try{var r=document.createRange();r.selectNodeContents(node);var s=getSelection();s.removeAllRanges();s.addRange(r);
+      var ok=document.execCommand&&document.execCommand("copy");toast(ok?"Copied":"Selected. Press copy on your keyboard.")}catch(e){toast("Select the text and copy it")}
+  }
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast("Copied")},fallback)}else fallback() }catch(e){fallback()}
+}
+
+/* ---------- tabs ---------- */
+var TABS=[
+ ["plan","Plan",'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg>'],
+ ["context","Context",'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 14h16"/></svg>'],
+ ["secure","Secure",'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>'],
+ ["tools","Tools",'<svg viewBox="0 0 24 24"><path d="M14 6l4 4-8 8H6v-4z"/><path d="M13 7l4 4"/></svg>'],
+ ["learn","Learn",'<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10.5V15c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5"/></svg>']
+];
+var nav=$("#nav");
+TABS.forEach(function(t){var b=document.createElement("button");b.type="button";b.dataset.tab=t[0];b.innerHTML=t[2]+"<span>"+t[1]+"</span>";b.addEventListener("click",function(){show(t[0],true)});nav.appendChild(b)});
+function show(id,push){
+  if(!TABS.some(function(t){return t[0]===id}))id="plan";
+  $$("section.tab").forEach(function(s){s.classList.toggle("on",s.id===id)});
+  $$("#nav button").forEach(function(b){if(b.dataset.tab===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(push){try{history.replaceState(null,"","#"+id)}catch(e){try{location.hash=id}catch(e2){}}}
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",function(){show((location.hash||"").slice(1))});
+
+/* generic copy buttons */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-copy]");if(!b)return;
+  var n=document.getElementById(b.dataset.copy);if(n)copyText(n.textContent,n);
+});
+
+/* ---------- PLAN: model picker ---------- */
+var TIERS={
+ fast:{n:"Small and fast",m:"Claude Haiku 5.5, or a mini or flash model in ChatGPT and Copilot",why:"Cheapest and quickest. Plenty for jobs with one obvious answer."},
+ everyday:{n:"Everyday builder",m:"Claude Sonnet 5.5, or the standard model in ChatGPT and Copilot",why:"The best default for building features. Strong enough for most app work without burning your allowance."},
+ deep:{n:"Deep thinker",m:"Claude Opus 5.5, or a reasoning model in ChatGPT",why:"Use when the problem needs real thought: tangled bugs, design decisions, big refactors."},
+ top:{n:"Highest care",m:"Claude Fable 5.2 or Opus 5.5, in a fresh session",why:"For anything where a miss is costly. A fresh session means the reviewer has not seen the code being written, so it is not grading its own work."}
+};
+var TASKS=[
+ ["tiny","Small tweak","Copy change, rename, spacing, formatting","fast","Keep the prompt to one sentence and name the file."],
+ ["bulk","Repetitive edits","Same change across many files, boilerplate, converting formats","fast","Do one file by hand first, then say 'do the rest the same way'."],
+ ["learn","Explain this code","Understanding what a file or error means","fast","Paste only the relevant lines, not the whole file."],
+ ["build","Build a feature","A new screen, form, API route or integration","everyday","Use plan mode first, then build in small steps."],
+ ["bug","Stubborn bug","Failed twice already, or the AI keeps undoing fixes","deep","Restart the chat first. A long failed history makes every model worse."],
+ ["arch","Architecture or refactor","Choosing structure, data model, or restructuring a whole app","deep","Ask for a plan and trade-offs before any code."],
+ ["sec","Security or payments","Login, permissions, database rules, money, personal data","top","Run the Secure checklist, then have this model review the diff."]
+];
+var curTask="build";
+function renderTasks(){
+  var c=$("#taskChips");c.innerHTML="";
+  TASKS.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t[1];b.setAttribute("aria-pressed",t[0]===curTask?"true":"false");
+    b.addEventListener("click",function(){curTask=t[0];save("vc.task",curTask);renderTasks()});c.appendChild(b)});
+  var t=TASKS.filter(function(x){return x[0]===curTask})[0],tier=TIERS[t[3]];
+  $("#modelOut").innerHTML='<b class="big">'+esc(tier.n)+'</b><div>'+esc(tier.m)+'</div><p style="margin-top:6px">'+esc(tier.why)+'</p><p style="margin-top:6px"><span class="tag">tip</span>'+esc(t[4])+'</p><p class="small" style="margin-top:8px">Rule of thumb: move up a tier only after two failed attempts, and move back down once you are unstuck.</p>';
+}
+curTask=load("vc.task","build");renderTasks();
+
+/* ---------- PLAN: scoper ---------- */
+var SCOPE=[
+ ["I can say the task in one sentence.","Write the one sentence. If you cannot, the task is still a wish, not a task."],
+ ["It touches three files or fewer.","List the files you expect to change. More than three means split it."],
+ ["I know how I will check that it worked.","Write one thing you will click or see when it is done."],
+ ["It is one job, not two (feature plus redesign, say).","Pick the job that matters most and park the other."],
+ ["My last working version is committed.","Commit now so you can always roll back."]
+];
+var scopeState=load("vc.scope",[false,false,false,false,false]);
+function renderScope(){
+  var h="";SCOPE.forEach(function(s,i){h+='<label class="check"><input type="checkbox" data-i="'+i+'"'+(scopeState[i]?" checked":"")+'><span>'+esc(s[0])+'</span></label>'});
+  $("#scopeList").innerHTML=h;
+  $$("#scopeList input").forEach(function(c){c.addEventListener("change",function(){scopeState[+c.dataset.i]=c.checked;save("vc.scope",scopeState);scopeOut()})});
+  scopeOut();
+}
+function scopeOut(){
+  var n=scopeState.filter(Boolean).length,o=$("#scopeOut"),miss=[];
+  SCOPE.forEach(function(s,i){if(!scopeState[i])miss.push(s[1])});
+  var cls,head;
+  if(n===5){cls="good";head="Go. Send it."}
+  else if(n>=3){cls="warn";head="Nearly ready. Fix these first."}
+  else{cls="bad";head="Split it. This is too big or too vague."}
+  o.className="result "+cls;
+  o.innerHTML='<b class="big">'+head+'</b>'+(miss.length?'<ul>'+miss.map(function(m){return"<li>"+esc(m)+"</li>"}).join("")+'</ul>':"");
+}
+renderScope();
+
+/* ---------- PLAN: kickoff prompt ---------- */
+var FLAGS=[["auth","Has user logins"],["data","Stores user data"],["paid","Calls a paid API"],["pay","Takes payments"],["public","Public on the internet"]];
+var flagState=load("vc.flags",{public:true});
+function renderFlags(){
+  var c=$("#kFlags");c.innerHTML="";
+  FLAGS.forEach(function(f){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=f[1];b.setAttribute("aria-pressed",flagState[f[0]]?"true":"false");
+    b.addEventListener("click",function(){flagState[f[0]]=!flagState[f[0]];save("vc.flags",flagState);renderFlags()});c.appendChild(b)});
+}
+renderFlags();
+function buildKick(){
+  var idea=$("#kIdea").value.trim()||"[describe the app in two sentences]";
+  var stack=$("#kStack").value;
+  var L=[];
+  L.push("I want to build: "+idea);
+  L.push("");
+  L.push("Stack: "+stack+".");
+  L.push("");
+  L.push("How to work with me:");
+  L.push("1. Do not write code yet. First give me a short plan: the screens, the data, and the 3 riskiest parts. Ask me up to 5 questions if anything is unclear.");
+  L.push("2. Build the smallest version that works end to end, then stop and let me test it.");
+  L.push("3. Work in small steps. After each step, tell me in two sentences what changed and how to check it.");
+  L.push("4. Do not add libraries I did not agree to. If you want one, say why first.");
+  L.push("5. If you fail to fix the same problem three times, stop and explain what you have learned instead of trying again.");
+  L.push("6. Create a short CLAUDE.md (or README notes) with the decisions we make, so a new chat can pick up where we left off.");
+  L.push("");
+  L.push("Security rules:");
+  L.push("- Never put secrets or API keys in code. Use environment variables and add .env to .gitignore.");
+  L.push("- Anything with a secret key runs on the server, never in the browser.");
+  if(flagState.auth)L.push("- Use a proven auth provider. Do not write login or password handling yourself.");
+  if(flagState.data)L.push("- Every table gets access rules so users can only read and change their own rows. Show me how to test that with two accounts.");
+  if(flagState.paid)L.push("- Add rate limiting and a spending cap on every route that calls a paid API, and keep the API key server-side.");
+  if(flagState.pay)L.push("- Use the payment provider's hosted checkout and verify webhooks. Never store card details.");
+  if(flagState.public)L.push("- Validate and sanitize all input on the server. No raw HTML from users. Error messages must not leak internals.");
+  L.push("");
+  L.push("Start with the plan.");
+  $("#kOut").textContent=L.join("\n");
+}
+$("#kBuild").addEventListener("click",buildKick);
+$("#kCopy").addEventListener("click",function(){buildKick();copyText($("#kOut").textContent,$("#kOut"))});
+
+/* ---------- CONTEXT ---------- */
+var HEALTH=[
+ "The chat is very long (dozens of back and forth turns).",
+ "The AI forgets decisions we made earlier or asks things I already answered.",
+ "I have pasted whole files or long logs into it.",
+ "I switched to a different task in the same chat.",
+ "It undoes a fix it made earlier.",
+ "I have asked for the same fix three times.",
+ "Replies are getting slower or vaguer."
+];
+var hState=load("vc.health",HEALTH.map(function(){return false}));
+function renderHealth(){
+  var h="";HEALTH.forEach(function(s,i){h+='<label class="check"><input type="checkbox" data-i="'+i+'"'+(hState[i]?" checked":"")+'><span>'+esc(s)+'</span></label>'});
+  $("#healthList").innerHTML=h;
+  $$("#healthList input").forEach(function(c){c.addEventListener("change",function(){hState[+c.dataset.i]=c.checked;save("vc.health",hState);healthOut()})});
+  healthOut();
+}
+function healthOut(){
+  var n=hState.filter(Boolean).length,o=$("#healthOut");
+  if(n<=1){o.className="result good";o.innerHTML='<b class="big">Healthy. Keep going.</b>Stay on this one task. Start a fresh chat when it is done.'}
+  else if(n<=3){o.className="result warn";o.innerHTML='<b class="big">Getting heavy. Compact now.</b>In Claude Code, run <span class="sample">/compact</span> and say what to keep. In other tools, ask for a summary and continue in a new chat.'}
+  else{o.className="result bad";o.innerHTML='<b class="big">Restart with a handoff.</b>Copy the handoff note below, run it here, then open a new chat (in Claude Code, <span class="sample">/clear</span>) and paste the summary first.'}
+}
+renderHealth();
+$("#handoff").textContent=[
+"Write a handoff note so a brand new chat can continue this work. Keep it under 250 words.",
+"Include:",
+"1. Goal: what we are building, in two sentences.",
+"2. Done: what works now, with file names.",
+"3. Decisions: choices we made and why, so we do not revisit them.",
+"4. Open: the next 3 steps, in order.",
+"5. Traps: anything that failed, so we do not retry it.",
+"6. Rules: security and style rules we agreed on.",
+"Do not include code unless a snippet is essential."
+].join("\n");
+
+var HABITS=[
+ ["One task per chat","Finish, commit, then start fresh. A chat that did four things carries all four forever."],
+ ["Name files, do not paste them","Say 'look at src/Form.jsx' and let the tool read it. Pasting a whole file costs the same every turn after."],
+ ["Paste the error, not the log","Copy the first error line and the few lines around it. A 500-line log is mostly noise."],
+ ["Plan before you build","Plan mode, or 'plan first, no code'. A wrong plan costs a paragraph. A wrong build costs a rewrite."],
+ ["Clear between unrelated tasks","In Claude Code, /clear wipes the chat. Your files and CLAUDE.md stay."],
+ ["Compact at natural breaks","/compact summarizes a long chat. Do it after a feature works, not in the middle of a bug."],
+ ["Keep CLAUDE.md short","It is read every session. Ten sharp rules beat two pages of background."],
+ ["Send research to a subagent","'Find everywhere we handle login' fills your chat with file reads. A subagent returns only the answer."],
+ ["Commit after every working step","Then a bad AI edit costs you one undo, not an afternoon."],
+ ["Set a stop rule","'If it fails three times, stop and tell me why.' Loops are where allowances go to die."]
+];
+$("#habits").innerHTML=HABITS.map(function(h,i){return '<details><summary><span>'+(i+1)+'. '+esc(h[0])+'</span></summary><div class="body"><p>'+esc(h[1])+'</p></div></details>'}).join("");
+
+var SNIPS=[
+ ["Scoped task","Task: [one sentence].\nFiles: [names].\nDone when: [what I will see].\nDo not touch anything else. Show me a short plan first."],
+ ["Debug without spiralling","Here is the error: [first lines only].\nExplain the likely cause in plain words, then propose one fix. If it does not work after 3 tries, stop and summarize what you learned."],
+ ["Stop the over-building","Only do what I asked. No extra features, no refactors, no new dependencies. If you think something else is needed, list it at the end and wait."],
+ ["Check your own work","Before you say it is done: list what you changed, what you did not test, and one way it could break."]
+];
+$("#snippets").innerHTML=SNIPS.map(function(s,i){return '<details><summary>'+esc(s[0])+'</summary><div class="body"><pre class="prompt" id="sn'+i+'">'+esc(s[1])+'</pre><div class="row" style="margin-top:8px"><button class="btn small" data-copy="sn'+i+'">Copy</button></div></div></details>'}).join("");
+
+/* ---------- SECURE ---------- */
+var SEC=[
+ {g:"Secrets",items:[
+  ["s1","crit","No keys or passwords in the code or on GitHub","Bots scan public repos within minutes. A leaked key can run up a bill or leak data.","Search this project for API keys, tokens, passwords and connection strings. List every hit and tell me how to move each into an environment variable."],
+  ["s2","crit","The .env file is in .gitignore","Without this, one 'git add .' publishes every secret.","Check that .env and any key files are in .gitignore and were never committed in git history. If they were, tell me what to rotate."],
+  ["s3","crit","Secret keys only run on the server","Anything in browser code can be read by anyone with dev tools.","Show me every place a secret key is used. Confirm none of it ships to the browser. Only public or publishable keys may be in frontend code."],
+  ["s4","crit","Any key I ever pasted into a chat or committed is rotated","Treat it as burned. Make a new one and delete the old one.","List the services I use here and tell me how to rotate each key."],
+  ["s5","good","Paid APIs have a spending cap","A loop or a bot can drain an account overnight.","Which routes call paid APIs? Add rate limits and tell me where to set a monthly cap in each provider dashboard."]
+ ]},
+ {g:"Logins and permissions",items:[
+  ["a1","crit","Login comes from a trusted provider","Home-made password handling is where AI-written code is weakest.","Review how login works. If it is hand-rolled, replace it with a standard auth provider and show me the steps."],
+  ["a2","crit","Permissions are checked on the server, not just hidden in the screen","Hiding a button does not stop someone calling the route directly.","For every API route, show me where it checks who the user is and whether they may do this action."],
+  ["a3","good","Admin pages and routes are locked down","Guessable admin URLs get found.","List every admin or internal route and how each one is protected."]
+ ]},
+ {g:"Database",items:[
+  ["d1","crit","Row-level security or equivalent is on for every table","Without it, any logged-in user can read everyone's rows.","List every table and its access rules. Flag any table with no rules or with rules that allow everyone."],
+  ["d2","crit","I tested with two accounts: A cannot see B's data","This is the test that catches the most common AI-built app leak.","Write me a step-by-step manual test with two accounts to prove users cannot see each other's data."],
+  ["d3","crit","The admin or service key is never used in the browser","It bypasses all access rules.","Find every use of the service-role or admin database key. Confirm each one is server-only."]
+ ]},
+ {g:"Input and output",items:[
+  ["i1","good","Inputs are validated on the server","The browser can be bypassed. Server checks cannot.","Show me each place the server accepts input and add validation for type, length and allowed values."],
+  ["i2","good","User text is never inserted as raw HTML","That is how cross-site scripting happens.","Search for places user text is rendered as HTML (innerHTML, dangerouslySetInnerHTML). Replace them with safe rendering."],
+  ["i3","good","Uploads are limited by type and size","Unchecked uploads fill storage or carry malware.","Review file upload handling. Add type allow-lists, size limits and random file names."],
+  ["i4","good","Error messages do not show internals","Stack traces teach attackers how your app works.","Make production errors show a friendly message and log details only on the server."]
+ ]},
+ {g:"Packages and deploy",items:[
+  ["p1","good","I ran a dependency audit and checked every package is real","AI sometimes invents package names, and attackers register them.","Run an audit, list every dependency with what it is for, and flag any I do not recognise or that is barely used."],
+  ["p2","good","Secrets are set in the host dashboard, not the repo","Vercel and Cloudflare both have an environment variables page.","List the environment variables this app needs and which are secret."],
+  ["p3","good","The site is on HTTPS only","Browsers and logins depend on it. Hosts do this by default.","Confirm that HTTP redirects to HTTPS and cookies are marked secure."],
+  ["p4","good","Preview links do not expose real data","Preview deployments can be reachable by anyone with the link.","Check whether preview deployments use real data or secrets and how to protect them."]
+ ]},
+ {g:"If your app calls an AI",items:[
+  ["l1","good","User text cannot talk the AI into leaking secrets or running tools","This is called prompt injection.","Review where user or web content is put into a model prompt. List what the model could be tricked into doing, and how to limit it."],
+  ["l2","good","A second, fresh session reviewed the code","A reviewer that did not write the code catches more.","Review this diff as a security engineer. Look for exposed secrets, missing permission checks and unsafe input handling. Rank by severity."]
+ ]}
+];
+var ALLSEC=[];SEC.forEach(function(g){g.items.forEach(function(i){ALLSEC.push(i)})});
+var projects=load("vc.projects",["My app"]);
+var cur=load("vc.cur",projects[0]);
+if(projects.indexOf(cur)<0)cur=projects[0];
+var secState=load("vc.sec",{});
+function projKey(){return cur}
+function getChecked(){return secState[projKey()]||{}}
+function renderProj(){
+  var s=$("#projSel");s.innerHTML=projects.map(function(p){return '<option'+(p===cur?" selected":"")+' value="'+esc(p)+'">'+esc(p)+'</option>'}).join("");
+}
+function renderSec(){
+  var ck=getChecked(),h="";
+  SEC.forEach(function(g){
+    h+='<div class="card"><h2>'+esc(g.g)+'</h2>';
+    g.items.forEach(function(it){
+      var id=it[0];
+      h+='<details><summary><span style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-id="'+id+'" aria-label="Done: '+esc(it[2])+'" style="width:22px;height:22px;flex:none;accent-color:var(--accent);margin-top:1px"'+(ck[id]?" checked":"")+'><span><span class="tag '+(it[1]==="crit"?"crit":"good")+'">'+(it[1]==="crit"?"must":"should")+'</span>'+esc(it[2])+'</span></span></summary><div class="body"><p>'+esc(it[3])+'</p><p class="small" style="margin-top:8px">Ask your AI:</p><pre class="prompt" id="q-'+id+'">'+esc(it[4])+'</pre><div class="row" style="margin-top:8px"><button class="btn small" data-copy="q-'+id+'">Copy</button></div></div></details>';
+    });
+    h+='</div>';
+  });
+  $("#secList").innerHTML=h;
+  $$("#secList input[type=checkbox]").forEach(function(c){
+    c.addEventListener("click",function(e){e.stopPropagation()});
+    c.addEventListener("change",function(){var m=secState[projKey()]||{};m[c.dataset.id]=c.checked;secState[projKey()]=m;save("vc.sec",secState);secSummary()});
+  });
+  secSummary();
+}
+function secSummary(){
+  var ck=getChecked(),done=0,crit=0,critDone=0;
+  ALLSEC.forEach(function(i){if(ck[i[0]])done++;if(i[1]==="crit"){crit++;if(ck[i[0]])critDone++}});
+  var pct=Math.round(done/ALLSEC.length*100);
+  $("#secPct").textContent=pct+"%";
+  $("#secTxt").textContent=done+" of "+ALLSEC.length+" checks. "+critDone+" of "+crit+" must-haves.";
+  var m=$("#secMeter");m.firstElementChild.style.width=pct+"%";m.classList.toggle("ok",critDone===crit);
+  var o=$("#secOut");
+  if(critDone===crit){o.className="result good";o.innerHTML='<b class="big">Must-haves done for '+esc(cur)+'.</b>You can ship. Work through the rest when you can.'}
+  else{o.className="result bad";o.innerHTML='<b class="big">Not ready to ship '+esc(cur)+'.</b>'+(crit-critDone)+' must-have check'+(crit-critDone===1?"":"s")+' left. Tap a row to see why and what to ask your AI.'}
+}
+$("#projSel").addEventListener("change",function(){cur=this.value;save("vc.cur",cur);renderSec()});
+$("#projAdd").addEventListener("click",function(){
+  var v=$("#projNew").value.trim().slice(0,40);if(!v)return;
+  if(projects.indexOf(v)<0)projects.push(v);cur=v;save("vc.projects",projects);save("vc.cur",cur);$("#projNew").value="";renderProj();renderSec();
+});
+$("#projDel").addEventListener("click",function(){
+  if(projects.length<2){toast("Keep at least one project");return}
+  projects=projects.filter(function(p){return p!==cur});delete secState[cur];save("vc.projects",projects);save("vc.sec",secState);cur=projects[0];save("vc.cur",cur);renderProj();renderSec();
+});
+renderProj();renderSec();
+
+/* ---------- TOOLS ---------- */
+var WANTS=[
+ ["Stop re-explaining my project every chat","CLAUDE.md","A short file in your project folder that the AI reads at the start of every session.","Put in: stack, how to run it, your security rules, and what not to touch. Keep it under a page. Ask the AI to write it, then trim it."],
+ ["Repeat the same multi-step job reliably","Skill","A saved set of instructions for one kind of task, like building a deck, reviewing code or making a design.","Ask for the skill by name when you need it. Skills you do not use cost almost nothing."],
+ ["Let the AI work with my real apps","Connector (MCP)","Gives the AI tools for GitHub, Vercel, Supabase, Gmail and more.","Connect only what this project uses. Check what it is allowed to change before approving writes."],
+ ["Find things across a big codebase","Subagent","A helper that searches or researches in its own space and hands back only the summary.","Say 'use a subagent to find every place we call the payments API and summarize'."],
+ ["Agree on the approach before changes","Plan mode","The AI proposes steps and files to change, and touches nothing until you approve.","Use it for anything bigger than a small tweak. Read the plan and cut scope before you say go."],
+ ["Run tests or checks automatically","Hook","A rule that runs a command at set moments, like linting after each edit or tests before a commit.","Ask the AI to set one up. It is the cheapest safety net because it uses no context."],
+ ["Undo a mess","Git commit","A save point you can return to.","Commit before every AI task. 'git reset' or 'git checkout' brings back the last good version."],
+ ["Get a second opinion on security","Fresh-session review","A separate chat, ideally a stronger model, that reviews the diff without seeing how it was built.","Paste the diff or point at the files, and use the prompts in the Secure tab."],
+ ["Do something on a schedule","Scheduled task","The AI runs a prompt for you daily, weekly or once.","Write the prompt so it makes sense with no memory of today's chat."]
+];
+var ws=$("#wantSel");ws.innerHTML=WANTS.map(function(w,i){return '<option value="'+i+'">'+esc(w[0])+'</option>'}).join("");
+function wantOut(){var w=WANTS[+ws.value];$("#wantOut").innerHTML='<b class="big">'+esc(w[1])+'</b><p>'+esc(w[2])+'</p><p style="margin-top:6px"><span class="tag">how</span>'+esc(w[3])+'</p>'}
+ws.addEventListener("change",wantOut);wantOut();
+$("#auditP").textContent="List everything loaded into this session: connectors, skills, and instructions files. For each, say what it is for and whether this project needs it. Tell me what I could switch off to save context, and what you think my CLAUDE.md is missing.";
+
+/* ---------- LEARN ---------- */
+var LESSONS=[
+ ["Frontend vs backend","The frontend is what runs in the visitor's browser. The backend is code on a server you control.","Anything in the frontend can be read by anyone. Secrets and permission checks belong on the backend.","Explain which parts of my app run in the browser and which run on a server."],
+ ["APIs and API keys","An API is a door into another service. A key is the badge that proves it is you, and the service bills you for what comes through.","A key in browser code is a badge anyone can copy. Keep keys on the server and set spending caps.","List every API my app calls and where each key lives."],
+ ["Environment variables","Settings kept outside your code, such as keys and database addresses. The code reads them when it runs.","They keep secrets out of GitHub and let you use different values for testing and live.","Show me how env vars work in my stack and which ones my app needs."],
+ ["Git and commits","Git saves snapshots of your project. A commit is one snapshot. A branch is a safe copy to experiment on.","It is your undo button when the AI breaks something. Commit before every AI task.","Teach me the five git commands I need, using my project as the example."],
+ ["Databases and access rules","A database is organized storage. Access rules decide who may read or change each row.","Without rules, any logged-in user may read everyone's data. This is the top leak in AI-built apps.","Explain row-level security with an example from my app."],
+ ["Login vs permission","Authentication asks who you are. Authorization asks what you may do.","Apps get the first right and forget the second. Check permissions on every server route.","For each route in my app, list who is allowed to call it."],
+ ["Tokens and the context window","The AI reads text in chunks called tokens. The context window is how many it can hold in mind at once, including your whole chat.","Every turn re-reads the whole chat. Long chats cost more and get worse at following instructions.","Estimate how much of the context window this chat has used and what is taking the most room."],
+ ["Deploying","Deploying copies your code to a host such as Vercel or Cloudflare so others can open it by link.","Each deploy can use different settings than your laptop. Missing env vars are the number one cause of 'works here, broken live'.","Walk me through what happens between pushing code and the site updating."],
+ ["Reading an error","An error usually says what failed, where, and sometimes why. The top line and the first file name from your own code matter most.","Pasting only that part gets a better answer for less usage.","Teach me to read this error: [paste the top lines]."],
+ ["Dependencies and packages","Packages are code written by other people that your app pulls in.","Each one is trust you hand out. AI can suggest names that do not exist, and attackers register them.","List my dependencies, what each is for, and any I can remove."],
+ ["CORS","A browser rule that stops one website's code from calling another website's server unless that server allows it.","The AI often 'fixes' it by allowing everyone, which opens the door wider than you meant.","Why is my app getting a CORS error, and what is the narrowest safe fix?"],
+ ["Testing","Tests are small programs that check your app still works after a change.","They let the AI change code while you stay confident nothing else broke.","Write three tests for the most important thing my app does."],
+ ["HTTP status codes","Numbers a server replies with. 200 means fine. 401 means not logged in. 403 means not allowed. 404 means not found. 500 means the server broke.","Knowing these turns 'it is broken' into a precise bug report.","Explain what each status code my app returns means for the user."],
+ ["Prompt injection","Text from a user or website that tricks an AI into ignoring your rules.","If your app feeds outside text to an AI, that text can issue commands. Give the AI the least power it needs.","Where does my app put outside text into a prompt, and what could go wrong?"]
+];
+var learned=load("vc.learned",{});
+function renderLessons(){
+  var h="";
+  LESSONS.forEach(function(l,i){
+    h+='<details><summary><span style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-i="'+i+'" aria-label="Learned: '+esc(l[0])+'" style="width:22px;height:22px;flex:none;accent-color:var(--accent);margin-top:1px"'+(learned[i]?" checked":"")+'><span>'+esc(l[0])+'</span></span></summary><div class="body"><p><b>In plain words.</b> '+esc(l[1])+'</p><p><b>Why it bites.</b> '+esc(l[2])+'</p><p class="small" style="margin-top:8px">Go deeper:</p><pre class="prompt" id="ls'+i+'">'+esc(l[3])+'</pre><div class="row" style="margin-top:8px"><button class="btn small" data-copy="ls'+i+'">Copy</button></div></div></details>';
+  });
+  $("#lessons").innerHTML=h;
+  $$("#lessons input[type=checkbox]").forEach(function(c){
+    c.addEventListener("click",function(e){e.stopPropagation()});
+    c.addEventListener("change",function(){learned[c.dataset.i]=c.checked;save("vc.learned",learned);lrnSum()});
+  });
+  lrnSum();
+}
+function lrnSum(){
+  var n=Object.keys(learned).filter(function(k){return learned[k]}).length;
+  $("#lrnPct").textContent=n+" of "+LESSONS.length;
+  $("#lrnMeter").firstElementChild.style.width=Math.round(n/LESSONS.length*100)+"%";
+}
+renderLessons();
+(function(){
+  var d=new Date(),start=new Date(d.getFullYear(),0,0),day=Math.floor((d-start)/86400000),l=LESSONS[day%LESSONS.length];
+  $("#bite").innerHTML='<span class="tag good">today\'s bite</span><h2 style="margin-top:8px">'+esc(l[0])+'</h2><p style="margin-top:6px">'+esc(l[1])+'</p><p style="margin-top:8px;color:var(--mute)">'+esc(l[2])+'</p>';
+})();
+$("#quizP").textContent="Quiz me on these topics: [list the lessons you read]. Ask one question at a time, wait for my answer, then tell me what I got right and wrong in plain words. Use examples from my own app where you can. Stop after 5 questions and tell me what to review.";
+
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
+/* start */
+var d0=new Date();
+$("#clock").textContent=d0.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+show((location.hash||"").slice(1)||"plan");
+})();
+</script>
+</body>
+</html>
