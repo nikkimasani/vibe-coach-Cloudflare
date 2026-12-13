@@ -409,13 +409,48 @@ details>summary{list-style:none}summary::-webkit-details-marker{display:none}
 textarea.mono{font-family:var(--mono);font-size:13px;line-height:1.5}
 .frow .btn{flex:none}
 @media (min-width:960px){.crow .t small{font-size:13px}.callout.warnc{border:1px solid rgba(255,149,0,.35)}}
+/* v7.1 layout + navigation */
+.seg{display:flex;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 1 auto;padding:0 8px;text-align:center;white-space:nowrap}
+.cell .t b,.cell .t small,.opt .tx b{overflow-wrap:anywhere}
+.frow .fl{width:auto;min-width:92px;max-width:40%;flex:0 1 118px}
+.frow .inp{width:0}
+.frow.wrap{flex-wrap:wrap}
+.crow{flex-wrap:wrap;gap:4px 12px}
+.crow .ck{max-width:100%;word-break:normal;overflow-wrap:anywhere}
+.crow .t{flex:1 1 160px}
+.ex,.cells,.code{max-width:100%}
+.code pre{overflow-wrap:anywhere}
+.shead{row-gap:8px}
+.pselect span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+/* sticky iOS-style nav bar */
+main{padding-top:0}
+.navrow{position:sticky;top:0;z-index:30;margin:0 calc(-1*max(var(--pad),env(safe-area-inset-left)));padding:env(safe-area-inset-top) max(var(--pad),env(safe-area-inset-right)) 0 max(var(--pad),env(safe-area-inset-left));min-height:calc(44px + env(safe-area-inset-top));background:var(--bg);transition:background .2s,border-color .2s;border-bottom:.5px solid transparent}
+.scrolled .navrow{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom-color:var(--sep)}
+.navtitle{position:absolute;left:96px;right:96px;bottom:0;height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .18s;pointer-events:none}
+.scrolled .navtitle{opacity:1}
+.navback{position:relative;z-index:1;min-height:44px;max-width:45%}
+.navback span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navact{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end}
+/* page transitions */
+#view.push{animation:vpush .26s cubic-bezier(.2,.8,.2,1)}
+#view.pop{animation:vpop .26s cubic-bezier(.2,.8,.2,1)}
+#view.fade{animation:vfade .18s ease}
+@keyframes vpush{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes vpop{from{opacity:.4;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes vfade{from{opacity:0}to{opacity:1}}
+@media (min-width:960px){.tback[hidden]{display:none}.tback{margin-right:4px}.frow .fl{flex-basis:140px}#view.push,#view.pop{animation-name:vfade}}
+@media (max-width:959px){.frow.wrap .inp{flex-basis:150px}.frow.wrap .btn{margin-left:auto}}
+.scrolled .navback span{display:none}
+.navtitle{left:64px;right:64px}
 </style>
 </head>
 <body>
 <div class="shell">
 <aside class="side" id="side" aria-label="Navigation"></aside>
 <main>
-  <div class="topbar"><nav class="crumb" id="crumb" aria-label="Breadcrumb"></nav><span class="sp2"></span><button class="tbtn" data-act="pal">Search or ask <kbd>⌘K</kbd></button></div>
+  <div class="topbar"><button class="tbtn tback" id="tback" data-act="back" aria-label="Back" hidden><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M15 6l-6 6 6 6"/></svg>Back <kbd>esc</kbd></button><nav class="crumb" id="crumb" aria-label="Breadcrumb"></nav><span class="sp2"></span><button class="tbtn" data-act="pal">Search or ask <kbd>⌘K</kbd></button></div>
   <div id="view"></div>
 </main>
 </div>
@@ -1190,7 +1225,7 @@ const fmtMin=m=>m<60?m+" min":(m/60).toFixed(m%60?1:0)+" h";
 function mmss(ms){const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
 function projPick(id){return '<label class="pselect"'+(id?' id="'+id+'"':'')+'><span>'+esc(S.cur)+'</span><select class="projpick" aria-label="Current project">'+S.projects.map(p=>'<option'+(p===S.cur?" selected":"")+' value="'+esc(p)+'">'+esc(p)+'</option>').join("")+'</select></label>'}
 function mustCount(){const crit=ALLSEC.filter(i=>i[1]==="must"),ck=S.sec[S.cur]||{};return[crit.filter(i=>ck[i[0]]).length,crit.length]}
-const nav=(back,label,right)=>'<div class="navrow">'+(back?'<a class="navback" href="#'+back+'" data-go="'+back+'">'+I.chevL+label+'</a>':'<span></span>')+(right||'')+'</div>';
+const nav=(back,label,right)=>'<div class="navrow">'+(back?'<a class="navback" href="#'+back+'" data-act="back" data-parent="'+back+'">'+I.chevL+'<span>'+label+'</span></a>':'<span class="navsp"></span>')+'<b class="navtitle" aria-hidden="true"></b>'+(right||'')+'</div>';
 function secBody(gi){
   const g=SEC[gi],ck=S.sec[S.cur]||{};
   return '<p class="gf" style="padding-top:0;padding-bottom:8px">Tick each check once it is true for '+projPick()+'</p><div class="ex">'
@@ -1338,7 +1373,7 @@ function vProject(){
   let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">'+esc(S.cur)+'</h1><div class="shead">'+projPick()+'<button class="pillr" data-act="projnew">'+I.plus.replace('class="i"','class="i" style="width:14px;height:14px"')+'New project</button></div>'
    +'<div class="cells" id="projNewRow" hidden style="margin-top:10px"><div class="frow"><input id="projNew" class="inp" placeholder="Project name" aria-label="New project name"><button class="btn sm" id="projAdd">Add</button></div></div>';
   h+=grp("Status",cells([cell({go:"project",data:' data-anchor="ship"',t:"Security must-haves",v:cd+" of "+cn,vc:cd===cn?"ok":"bad"}),cell({go:"project",data:' data-anchor="scan"',t:"Last repo scan",v:last?(last.high?last.high+" high":"Clean"):"Not run",vc:last?(last.high?"bad":"ok"):""}),cell({go:"today",t:"Sessions this week",v:week.length+(week.length?" · "+fmtMin(week.reduce((a,e)=>a+(+e.min||0),0)):"")})]),"","status");
-  h+=grp("Memory",'<div class="ex">'+farea("about","What it is",m.about,"A recipe card app for YouTube cooking videos")+frow("stack","Stack",m.stack,"Plain HTML + Cloudflare Worker")+'<div class="frow"><span class="fl">GitHub repo</span><input class="inp pmf" data-pm="repo" value="'+esc(m.repo)+'" placeholder="owner/repo"><button class="btn sm sec" data-act="fillrepo">Fill from GitHub</button></div>'+frow("live","Live URL",m.live,"https://…")+frow("run","Run",m.run,"npm run dev")+frow("build","Build",m.build,"npm run build")+frow("test","Test",m.test,"npm test")+farea("where","Where I left off",m.where,"Login works; was fixing the sync bug on iPhone")+farea("next","Next",m.next,"Finish sync, then the ship checklist")+'</div>'
+  h+=grp("Memory",'<div class="ex">'+farea("about","What it is",m.about,"A recipe card app for YouTube cooking videos")+frow("stack","Stack",m.stack,"Plain HTML + Cloudflare Worker")+'<div class="frow wrap"><span class="fl">GitHub repo</span><input class="inp pmf" data-pm="repo" value="'+esc(m.repo)+'" placeholder="owner/repo"><button class="btn sm sec" data-act="fillrepo">Fill from GitHub</button></div>'+frow("live","Live URL",m.live,"https://…")+frow("run","Run",m.run,"npm run dev")+frow("build","Build",m.build,"npm run build")+frow("test","Test",m.test,"npm test")+farea("where","Where I left off",m.where,"Login works; was fixing the sync bug on iPhone")+farea("next","Next",m.next,"Finish sync, then the ship checklist")+'</div>'
    +'<div class="cells" style="margin-top:10px"><div class="frow"><input id="decIn" class="inp" placeholder="Add a decision, e.g. Use Supabase auth"><button class="btn sm sec" id="decAdd">Add</button></div><ul class="decs">'+m.decisions.map((d,i)=>'<li><span>'+esc(d)+'</span><button data-decdel="'+i+'" aria-label="Remove decision">×</button></li>').join("")+'</ul></div>',"Saved on this device as you type, and synced if sync is on.","memory");
   h+=grp("Handoff prompt",code("hand",handoffText(),"Paste into a new chat, any tool"),"","handoff");
   h+=grp("Instructions file",'<div class="seg" role="tablist" style="margin-top:0;margin-bottom:10px">'+FILES.map((x,i)=>'<button role="tab" data-ftarget="'+i+'" aria-selected="'+(i===fileTarget)+'">'+FILELAB[i]+'</button>').join("")+'</div>'
@@ -1520,7 +1555,7 @@ function crumbs(r){
   if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
   return parts.join('<span class="sl">/</span>');
 }
-function chrome(r){
+function chrome(r){const tb=$("#tback");if(tb){tb.hidden=!parentOf(r)}
   const a=areaOf(r),tm=timerOn();
   $$("#tabs button[data-go]").forEach(b=>{if(b.dataset.go===a)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#side").innerHTML='<div class="ws"><span class="mk">V</span>Vibe Coach</div>'+projPick()
@@ -1547,18 +1582,39 @@ function render(name,keep){
   else if(r.indexOf("g-")===0&&byId(r.slice(2)))html=vGuide(byId(r.slice(2)));
   else if(r.indexOf("s-")===0&&playById(r.slice(2))){startSession(r.slice(2));html=vSession(r.slice(2))}
   else{r="today";html=vToday()}
+  const prev=route,y=window.scrollY;if(prev&&!keep)SCROLL[prev]=y;
+  const dir=keep||!prev?"":depthOf(r)>depthOf(prev)?"push":depthOf(r)<depthOf(prev)?"pop":areaOf(r)!==areaOf(prev)?"fade":"push";
   route=r;if(r.indexOf("g-")===0||r.indexOf("s-")===0){S.last=r;save("vc.last",r)}
-  const v=$("#view"),y=window.scrollY;v.innerHTML=html;
+  const v=$("#view");v.innerHTML=html;
+  v.classList.remove("push","pop","fade");if(dir&&!reduce){void v.offsetWidth;v.classList.add(dir)}
+  const lt=$(".lt",v),nt=$(".navtitle",v);if(lt&&nt)nt.textContent=lt.textContent;navScroll();
   const g=r.indexOf("g-")===0?byId(r.slice(2)):null,p=r.indexOf("s-")===0?playById(r.slice(2)):null;
   const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
   chrome(r);
   if(keep)window.scrollTo(0,y);
   else if(pendingAnchor&&document.getElementById(pendingAnchor)){const el=document.getElementById(pendingAnchor);setTimeout(()=>{el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});el.classList.add("flash")},60)}
-  else window.scrollTo(0,0);
+  else window.scrollTo(0,dir==="pop"&&SCROLL[r]?SCROLL[r]:0);
   pendingAnchor="";
 }
-function go(name,anchor){pendingAnchor=anchor||"";render(name);try{if(location.hash.slice(1)!==route){skipHash=route;location.hash=route}}catch(e){}}
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h===skipHash){skipHash=null;return}if(h!==route)render(h)});
+const SCROLL={};
+const depthOf=r=>["today","library","project"].indexOf(r)>=0?0:1;
+function parentOf(r){if(r.indexOf("g-")===0||r.indexOf("c-")===0||r==="build")return "library";if(r.indexOf("s-")===0||r==="fix")return "today";return ""}
+let lastPrev="";
+function goBack(){
+  const par=parentOf(route);if(!par)return;
+  if(lastPrev===par&&history.length>1){history.back();return}
+  go(par);
+}
+function navScroll(){const lt=$("#view .lt");const on=!!lt&&lt.getBoundingClientRect().bottom<44;document.body.classList.toggle("scrolled",on)}
+window.addEventListener("scroll",navScroll,{passive:true});
+/* swipe from the left edge to go back */
+(function(){let sx=0,sy=0,tracking=false,moved=0;const v=()=>$("#view");
+  document.addEventListener("touchstart",e=>{if(PAL.on||!parentOf(route)||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>28)return;sx=t.clientX;sy=t.clientY;tracking=true;moved=0},{passive:true});
+  document.addEventListener("touchmove",e=>{if(!tracking)return;const t=e.touches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy>40&&dy>dx){tracking=false;v().style.transform="";return}moved=Math.max(0,dx);v().style.transition="none";v().style.transform="translateX("+Math.min(moved,window.innerWidth)*0.6+"px)"},{passive:true});
+  document.addEventListener("touchend",()=>{if(!tracking)return;tracking=false;const el=v();el.style.transition="transform .2s ease";el.style.transform="";setTimeout(()=>{el.style.transition=""},220);if(moved>70)goBack()});
+})();
+function go(name,anchor){lastPrev=route;pendingAnchor=anchor||"";render(name);try{if(location.hash.slice(1)!==route){skipHash=route;location.hash=route}}catch(e){}}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h===skipHash){skipHash=null;return}if(h!==route){lastPrev="";render(h)}});
 setInterval(()=>{$$(".tm").forEach(el=>{el.textContent=mmss(Date.now()-(+el.dataset.start))})},1000);
 
 /* ---------- interactions ---------- */
@@ -1587,6 +1643,8 @@ document.addEventListener("click",e=>{
   if(d.act==="rs+"||d.act==="rs-"){if(!S.timer)return;S.timer.rs=Math.max(0,Math.min(3,(S.timer.rs||0)+(d.act==="rs+"?1:-1)));save("vc.timer",S.timer);$("#rsN").textContent=S.timer.rs+(S.timer.rs===3?"+":"");return}
   if(d.act==="discard"){S.timer=null;save("vc.timer",null);toast("Session discarded");go("today");return}
   if(d.end){endSession(d.end);return}
+  if(d.act==="back"){e.preventDefault();goBack();return}
+  if(d.go!==undefined&&d.go===route&&!d.anchor&&(t.closest("#tabs")||t.closest(".side"))){e.preventDefault();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
   if(d.go!==undefined){e.preventDefault();if(t.dataset.palclose)palClose();if(d.ltab2)libTab=d.ltab2;go(d.go,d.anchor);return}
   if(d.copy){const n=document.getElementById(d.copy);if(n)copyText(n.textContent,n);return}
   if(d.save){const on=!S.saved[d.save];if(on)S.saved[d.save]=true;else delete S.saved[d.save];save("vc.saved",S.saved);t.setAttribute("aria-pressed",String(on));t.textContent=on?"Saved":"Save";toast(on?"Saved to Library":"Removed from saved");return}
@@ -1636,6 +1694,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"){if(tg.id==="syncIn")syncJoin();else if(tg.id==="scanRepo"){e.preventDefault();runScan()}else if(tg.id==="decIn"){e.preventDefault();$("#decAdd").click()}else if(tg.id==="projNew"){e.preventDefault();$("#projAdd").click()}return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==="/"){e.preventDefault();palOpen();return}
+  if(e.key==="Escape"&&parentOf(route)){e.preventDefault();goBack();return}
   if(e.key==="g"){gKey=Date.now();return}
   if(Date.now()-gKey<900){const k={t:"today",l:"library",p:"project"}[e.key];gKey=0;if(k){e.preventDefault();go(k)}}
 });
