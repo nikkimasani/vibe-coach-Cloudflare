@@ -38,6 +38,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: allowed ? 204 : 403, headers: cors });
 
     if (url.pathname === "/api/ai") return ai(req, env, cors);
+    if (url.pathname === "/api/scan") return scan(req, env, cors, url);
 
     const m = /^\/api\/sync\/([a-z2-7]{24})$/.exec(url.pathname);
     if (!m) return json({ error: "Not found" }, 404, cors);
@@ -123,4 +124,97 @@ async function ai(req, env, cors) {
   } catch (e) {
     return json({ error: "The AI is busy right now. Try again in a moment." }, 502, cors);
   }
+}
+
+// ---------- Repo security scan (public GitHub repos, current files only) ----------
+// Reports where a secret appears, with the value masked. It never returns a full secret.
+const SCAN_MAX_FILES = 40; // keeps the scan within Workers subrequest limits
+const TEXT_EXT = /\.(js|jsx|ts|tsx|mjs|cjs|py|json|ya?ml|toml|html?|vue|svelte|rb|go|php|java|kt|swift|cs|sh|txt|md|ini|cfg|conf|properties|tf)$/i;
+const SKIP_DIR = /(^|\/)(node_modules|dist|build|\.next|out|vendor|coverage|\.git|\.vercel|\.wrangler)\//;
+const SKIP_FILE = /(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|\.min\.js|\.map)$/i;
+const ENV_FILE = /(^|\/)\.env(\.[\w.-]+)?$/;
+const ENV_EXAMPLE = /\.(example|sample|template|dist)$/i;
+const RULES = [
+  ["Anthropic API key", /sk-ant-[A-Za-z0-9_-]{20,}/g, "high"],
+  ["OpenAI API key", /sk-(?:proj-|svcacct-)?(?!ant-)[A-Za-z0-9_-]{32,}/g, "high"],
+  ["Stripe live secret key", /sk_live_[0-9A-Za-z]{16,}/g, "high"],
+  ["Stripe test secret key", /sk_test_[0-9A-Za-z]{16,}/g, "medium"],
+  ["AWS access key", /AKIA[0-9A-Z]{16}/g, "high"],
+  ["GitHub token", /(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})/g, "high"],
+  ["Slack token", /xox[baprs]-[A-Za-z0-9-]{10,}/g, "high"],
+  ["Private key", /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/g, "high"],
+  ["Google API key", /AIza[0-9A-Za-z_-]{35}/g, "medium"],
+  ["Secret in a public (browser) env variable", /\b(?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|PUBLIC)_[A-Z0-9_]*(?:SECRET|PRIVATE|SERVICE_ROLE|PASSWORD)[A-Z0-9_]*/g, "high"],
+  ["Hard-coded secret", /\b(?:api[_-]?key|secret|token|password|passwd|client[_-]?secret|auth[_-]?key)["']?\s*[:=]\s*["']([A-Za-z0-9_\-\/+=.]{16,})["']/gi, "medium"]
+];
+const FIX = {
+  high: "Remove it from the code, rotate it in the provider's dashboard (treat it as leaked), and load it from a server-side environment variable.",
+  medium: "Check whether this is a real secret. If it is, move it to a server-side environment variable and rotate it.",
+  env: "Delete the file from the repo, add .env to .gitignore, and rotate every key it contained.",
+  gitignore: "Add .env and .env.* to .gitignore so secrets can't be committed by accident."
+};
+const PLACEHOLDER = /(your[_-]|xxx|example|placeholder|changeme|<|\$\{|process\.env|import\.meta\.env|dummy|test123|sk-\.\.\.)/i;
+function mask(v) { v = String(v); return v.length <= 8 ? v.slice(0, 2) + "…" : v.slice(0, 4) + "…" + v.slice(-2) + " (" + v.length + " chars)"; }
+function b64url(s) { try { return JSON.parse(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4))); } catch (e) { return null; } }
+
+async function scan(req, env, cors, url) {
+  if (req.method !== "GET") return json({ error: "Use GET" }, 405, cors);
+  const repo = (url.searchParams.get("repo") || "").trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/+$/, "");
+  if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repo)) return json({ error: "Enter a repo as owner/name, for example nikkimasani/vibe-coach." }, 400, cors);
+  const ip = req.headers.get("CF-Connecting-IP") || "anon";
+  if (env.AI_LIMIT) { const { success } = await env.AI_LIMIT.limit({ key: "scan:" + ip }); if (!success) return json({ error: "Too many scans. Wait a minute and try again." }, 429, cors); }
+  const headers = { "User-Agent": "vibe-coach-scan", Accept: "application/vnd.github+json" };
+  if (env.GITHUB_TOKEN) headers.Authorization = "Bearer " + env.GITHUB_TOKEN;
+  const gh = (p) => fetch("https://api.github.com" + p, { headers });
+  const info = await gh("/repos/" + repo);
+  if (info.status === 404) return json({ error: "Repo not found. The scan only works on public repos." }, 404, cors);
+  if (info.status === 403 || info.status === 429) return json({ error: "GitHub's limit for anonymous scans was reached. Try again later, or add a GITHUB_TOKEN secret to the Cloudflare worker." }, 503, cors);
+  if (!info.ok) return json({ error: "GitHub didn't respond. Try again in a moment." }, 502, cors);
+  const meta = await info.json();
+  if (meta.private) return json({ error: "That repo is private. The scan only works on public repos." }, 400, cors);
+  const branch = meta.default_branch || "main";
+  const treeRes = await gh("/repos/" + repo + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1");
+  if (!treeRes.ok) return json({ error: "Couldn't read the file list from GitHub. Try again later." }, 502, cors);
+  const tree = await treeRes.json();
+  const blobs = (tree.tree || []).filter((f) => f.type === "blob");
+  const findings = [];
+  const envFiles = blobs.filter((f) => ENV_FILE.test(f.path) && !ENV_EXAMPLE.test(f.path));
+  for (const f of envFiles) findings.push({ sev: "high", rule: "A .env file is committed", path: f.path, line: 0, sample: "", fix: FIX.env });
+  for (const f of blobs.filter((f) => /\.(pem|p12|pfx|key)$|(^|\/)id_(rsa|ed25519)$/.test(f.path))) findings.push({ sev: "high", rule: "Key file is committed", path: f.path, line: 0, sample: "", fix: FIX.env });
+  const gi = blobs.find((f) => f.path === ".gitignore");
+  const raw = (p) => fetch("https://raw.githubusercontent.com/" + repo + "/" + encodeURIComponent(branch) + "/" + p.split("/").map(encodeURIComponent).join("/"), { headers: { "User-Agent": "vibe-coach-scan" } });
+  let gitignoreOk = false;
+  if (gi) { try { const t = await (await raw(".gitignore")).text(); gitignoreOk = /(^|\n)\s*\/?\.env(\*|\.\*|\b)/.test(t); } catch (e) {} }
+  if (!gitignoreOk) findings.push({ sev: "medium", rule: gi ? ".gitignore doesn't cover .env files" : "No .gitignore file", path: ".gitignore", line: 0, sample: "", fix: FIX.gitignore });
+  const candidates = blobs.filter((f) => (TEXT_EXT.test(f.path) || ENV_FILE.test(f.path)) && !SKIP_DIR.test(f.path) && !SKIP_FILE.test(f.path) && (f.size || 0) < 150000);
+  const score = (p) => (ENV_FILE.test(p) ? 0 : /(config|secret|key|env|auth|api|supabase|firebase|stripe|server|worker|lib)/i.test(p) ? 1 : /\.(md|txt)$/i.test(p) ? 3 : 2);
+  candidates.sort((a, b) => score(a.path) - score(b.path) || a.path.length - b.path.length);
+  const pick = candidates.slice(0, SCAN_MAX_FILES);
+  const texts = await Promise.all(pick.map(async (f) => { try { const r = await raw(f.path); return r.ok ? [f.path, await r.text()] : null; } catch (e) { return null; } }));
+  for (const item of texts) {
+    if (!item) continue;
+    const [path, text] = item;
+    const lines = text.split("\n");
+    const seen = new Set();
+    lines.forEach((ln, i) => {
+      if (ln.length > 2000) return;
+      for (const [name, re, sev] of RULES) {
+        re.lastIndex = 0; let m;
+        while ((m = re.exec(ln))) {
+          const val = m[1] || m[0];
+          if (name === "Hard-coded secret" && PLACEHOLDER.test(ln)) continue;
+          if (name !== "Secret in a public (browser) env variable" && PLACEHOLDER.test(val)) continue;
+          const key = name + ":" + i; if (seen.has(key)) continue; seen.add(key);
+          const browser = /(^|\/)(public|static|www)\//.test(path) || /\.html?$/.test(path);
+          findings.push({ sev, rule: name + (browser ? " (in browser code)" : ""), path, line: i + 1, sample: name.startsWith("Secret in a public") ? m[0] : mask(val), fix: name.startsWith("Secret in a public") ? "Variables with this prefix are bundled into browser code. Rename it without the public prefix and read it only on the server." : FIX[sev] });
+        }
+      }
+      const jwts = ln.match(/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g) || [];
+      for (const t of jwts) { const p = b64url(t.split(".")[1]); if (p && p.role === "service_role") findings.push({ sev: "high", rule: "Supabase service_role key", path, line: i + 1, sample: mask(t), fix: "This key bypasses all database rules. Rotate it in Supabase now and use it only in server code." }); }
+    });
+    if (findings.length > 60) break;
+  }
+  const order = { high: 0, medium: 1 };
+  findings.sort((a, b) => order[a.sev] - order[b.sev]);
+  return json({ repo, branch, url: meta.html_url, totalFiles: blobs.length, scanned: texts.filter(Boolean).length, candidates: candidates.length, gitignoreOk, envCommitted: envFiles.length > 0, findings: findings.slice(0, 60), scannedAt: Date.now() }, 200, cors);
 }
