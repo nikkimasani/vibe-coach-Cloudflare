@@ -444,6 +444,7 @@ main{padding-top:0}
 @media (max-width:959px){.frow.wrap .inp{flex-basis:150px}.frow.wrap .btn{margin-left:auto}}
 .scrolled .navback span{display:none}
 .navtitle{left:64px;right:64px}
+.cell .t small b{font-weight:600;color:var(--label)}
 </style>
 </head>
 <body>
@@ -1267,7 +1268,7 @@ function vToday(){
   const bw=budgetWarn();if(bw.length)h+='<div class="callout warnc" style="margin-top:14px"><span class="k">Weekly budget</span>'+bw.map(r=>esc(TOOLMAP[r.k].n)+(r.p>=1?" is over":" is close to")+" your limit").join(". ")+'. <a class="lnk" href="#project" data-go="project" data-anchor="budget" style="font-size:inherit">Adjust</a></div>';
   if(tm){const p=playById(tm.play);h+=grp("In progress",cells([cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:stepsDone(p.id)+" of "+p.steps.length+" steps · "+esc((TOOLMAP[tm.tool]||{n:""}).n),v:'<span class="tm" data-start="'+tm.start+'">'+mmss(Date.now()-tm.start)+'</span>'})]))}
   h+=grp(tm?"Switch to":"Start a session",cells(PLAYS.filter(p=>!tm||p.id!==tm.play).map(p=>cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:esc(p.s)}))),"Opening one starts a timer. When you finish, tap how it went and it's logged.");
-  h+=grp("Tools",cells([cell({go:"fix",icon:"alert",t:"Paste an error",s:"What it means, what to check, and a fix prompt"}),cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task"}),cell({go:"library",data:' data-ltab2="cheats"',icon:"list",t:"Cheat sheets",s:"Commands for Claude Code, Codex, Copilot, Git and more"})]));
+  h+=grp("Tools",cells([cell({go:"fix",icon:"alert",t:"Paste an error",s:"What it means, what to check, and a fix prompt"}),cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task"}),cell({go:"library",data:' data-ltab2="cheats"',icon:"list",t:"Cheat sheets",s:"Commands for Claude Code, Codex, Copilot, Git and more"}),cell({go:"library",data:' data-ltab2="gloss"',icon:"book",t:"Glossary",s:"What npm, MCP, an API or a hook actually is"})]));
   const BR=budgetRows();if(BR.length)h+=grp("Weekly budget",cells(BR.map(budgetCell)),'Rolling 7 days, including the session that\'s running. <a href="#project" data-go="project" data-anchor="budget">Edit</a>');
   h+=grp("Last 7 days",cells([cell({t:"Sessions",v:week.length}),cell({t:"Time",v:fmtMin(wm)}),cell({t:"Worked",v:week.length?worked+"%":"–",vc:week.length?(worked>=60?"ok":worked>=40?"warn":"bad"):""})])
     +'<ul class="pts cells" style="margin-top:10px">'+ins.tips.map(t=>'<li>'+esc(t.replace('It takes ten seconds after each one.','Finish a session with one tap to log it.'))+'</li>').join("")+'</ul>',(ins.E.length>=3?"Patterns from "+esc(ins.scope)+". ":"")+(BR.length?"":'<a href="#project" data-go="project" data-anchor="budget">Set a weekly budget</a>'));
@@ -1329,6 +1330,7 @@ function libList(){
     return grp("Build your own",cells([cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task and tool"})]))
      +Object.keys(by).map(k=>grp(esc(k),'<div class="cells">'+by[k].map(p=>'<details class="cell pd" style="display:block"><summary style="list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer"><span class="t"><b>'+esc(p[0])+'</b></span>'+CHEV+'</summary><div style="margin-top:8px">'+code("pp"+p[3],p[2])+'</div></details>').join("")+'</div>')).join("");
   }
+  if(libTab==="gloss")return glossList(q);
   if(libTab==="cheats"){const C=CHEATS.filter(c=>!q||(c.t+" "+c.s+" "+c.groups.map(g=>g[1].map(r=>r.join(" ")).join(" ")).join(" ")).toLowerCase().indexOf(q)>=0);return C.length?grp("Cheat sheets",cells(C.map(c=>cell({go:"c-"+c.id,icon:"list",t:esc(c.t),s:esc(c.s)})))):'<p class="pempty">No cheat sheets match.</p>'}
   let L=LS;if(libTab==="saved")L=LS.filter(l=>S.saved[l.id]);
   if(q)L=L.filter(l=>articleText(l).toLowerCase().indexOf(q)>=0);
@@ -1338,8 +1340,8 @@ function libList(){
 }
 function vLibrary(){
   return nav("","",'<button class="navact" data-act="pal" aria-label="Ask">'+I.ask+'</button>')+'<h1 class="lt">Library</h1>'
-   +'<div class="pfield" style="margin-top:4px">'+I.search+'<input id="libq" type="search" placeholder="Search guides and prompts" value="'+esc(libQ)+'" aria-label="Search the library"></div>'
-   +'<div class="seg" role="tablist">'+[["guides","Guides"],["cheats","Cheat sheets"],["prompts","Prompts"],["saved","Saved"]].map(s=>'<button role="tab" data-ltab="'+s[0]+'" aria-selected="'+(s[0]===libTab)+'">'+s[1]+'</button>').join("")+'</div><div id="libRows">'+libList()+'</div>';
+   +'<div class="pfield" style="margin-top:4px">'+I.search+'<input id="libq" type="search" placeholder="Search guides, terms and prompts" value="'+esc(libQ)+'" aria-label="Search the library"></div>'
+   +'<div class="seg" role="tablist">'+[["guides","Guides"],["gloss","Glossary"],["cheats","Cheat sheets"],["prompts","Prompts"],["saved","Saved"]].map(s=>'<button role="tab" data-ltab="'+s[0]+'" aria-selected="'+(s[0]===libTab)+'">'+s[1]+'</button>').join("")+'</div><div id="libRows">'+libList()+'</div>';
 }
 function vBuild(){
   const g=S.gen;
@@ -1359,6 +1361,7 @@ function vGuide(l){
   if(pr)h+=grp(lb?"Try this prompt":"Prompt",pr);
   if(qz)h+=grp("Check yourself",'<div class="quiz cells" data-quiz="'+l.id+'"><p class="qq">'+esc(qz[0])+'</p>'+qz[1].map((o,k)=>'<button class="qo'+(ans!==undefined?(k===qz[2]?" right":k===ans?" wrong":""):"")+'" data-qo="'+k+'"'+(ans!==undefined?" disabled":"")+'>'+esc(o)+'</button>').join("")+'<p class="qwhy"'+(ans===undefined?" hidden":"")+'>'+esc(qz[3])+'</p></div>');
   if(lb)h+=grp("Sources",cells(lb.src.map(k=>'<a class="cell" href="'+SRC[k][1]+'" target="_blank" rel="noopener"><span class="t"><b>'+esc(SRC[k][0])+'</b></span>'+CHEV+'</a>')),"Summarised in our own words. Read the original for the full guidance.");
+  const tin=termsIn(l.title+" "+l.intro+" "+l.take+" "+(lb?lb.pts.join(" "):""));if(tin.length)h+=grp("Terms in this guide",termChips(tin));
   h+=grp("",cells([cell({act:"pal",icon:"ask",t:"Ask about this guide",cls:"tintc",data:' data-scope="'+l.id+'"'})]));
   h+='<div class="pager">'+(prev?'<button data-go="g-'+prev.id+'"><small>Previous</small>'+esc(prev.title)+'</button>':'<span></span>')+(next?'<button class="nx" data-go="g-'+next.id+'"><small>Next</small>'+esc(next.title)+'</button>':'')+'</div>';
   return h;
@@ -1393,7 +1396,7 @@ function vProject(){
 const PAL={on:false,mode:"search",q:"",sel:0,items:[],scope:""};
 const ACTIONS=[
   ["Open project memory","proj","project","memory"],["Copy handoff prompt","doc","#copyhand",""],["Scan a GitHub repo","scan","project","scan"],["Ship checklist","shield","project","ship"],
-  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
+  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Glossary","book","library#gloss",""],["AI, coding and vibe coding explained","book","primer",""],["API vs MCP vs connector vs skill vs hook","layers","compare",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
 function palItems(q){
   const out=[],ql=q.toLowerCase().trim(),ws=ql.split(/\s+/).filter(Boolean);
   const hit=s=>ws.every(w=>s.toLowerCase().indexOf(w)>=0);
@@ -1405,6 +1408,8 @@ function palItems(q){
   const asky=/\?$/.test(ql)||ws.length>=4||/^(how|why|what|when|which|should|can|is|do|does)\b/.test(ql);
   const askItem={icon:"ask",t:"Ask “"+q.trim()+"”",s:"Answered from the guides",ask:true};
   if(asky)out.push(askItem);
+  const tms=GL.filter(x=>hit(x.t+" "+x.aka)).sort((a,b)=>(a.t.toLowerCase().indexOf(ql)===0?0:1)-(b.t.toLowerCase().indexOf(ql)===0?0:1)).slice(0,4);
+  if(tms.length){out.push({h:"Glossary"});tms.forEach(x=>out.push({icon:"book",t:x.t,s:x.d,go:"t-"+x.id}))}
   const plays=PLAYS.filter(p=>hit(p.t+" "+p.s+" "+p.steps.join(" "))).slice(0,3);
   if(plays.length){out.push({h:"Sessions"});plays.forEach(p=>out.push({icon:PLAYICON[p.id],t:p.t,s:p.s,go:"s-"+p.id}))}
   const acts=ACTIONS.filter(a=>hit(a[0]));if(acts.length){out.push({h:"Actions"});acts.forEach(a=>out.push({icon:a[1],t:a[0],go:a[2],anchor:a[3]}))}
@@ -1421,13 +1426,13 @@ function palRender(){
   const pal=$("#pal");pal.classList.toggle("ask",PAL.mode==="ask");
   const inp=$("#palIn");inp.placeholder=PAL.mode==="ask"?"Ask a follow-up…":"Search or ask anything";
   const L=$("#palList");
-  if(PAL.mode==="ask"){const h=ASK.pal||[];L.innerHTML='<div class="pthread"><div class="msgs" id="msgs-pal">'+h.map(msgHTML).join("")+'</div>'+(h.length?'':'<p class="pempty">Ask anything about building with AI.'+(PAL.scope&&byId(PAL.scope)?' Answers will use “'+esc(byId(PAL.scope).title)+'”.':'')+'</p>')+'<p class="gf" style="padding-left:2px">AI answer based on the guides. Check anything important.</p></div>';L.scrollTop=L.scrollHeight;return}
+  if(PAL.mode==="ask"){const h=ASK.pal||[];L.innerHTML='<div class="pthread"><div class="msgs" id="msgs-pal">'+h.map(msgHTML).join("")+'</div>'+(h.length?'':'<p class="pempty">Ask anything about building with AI.'+(PAL.scope&&byId(PAL.scope)?' Answers will use “'+esc(byId(PAL.scope).title)+'”.':'')+(PAL.term&&gterm(PAL.term)?' Answers will use the glossary entry for “'+esc(gterm(PAL.term).t)+'”.':'')+'</p>')+'<p class="gf" style="padding-left:2px">AI answer based on the guides. Check anything important.</p></div>';L.scrollTop=L.scrollHeight;return}
   PAL.items=palItems(PAL.q);const sel=PAL.items.filter(x=>!x.h&&x.h!=="");
   let k=-1;
   L.innerHTML=PAL.items.map(it=>{if("h" in it)return it.h?'<h3 class="gh">'+esc(it.h)+'</h3>':'<div style="height:8px"></div>';k++;return '<button class="pitem'+(it.ask?" askit":"")+'" data-pi="'+k+'" aria-selected="'+(k===PAL.sel)+'">'+I[it.icon]+'<span class="t"><b>'+esc(it.t)+'</b>'+(it.s?'<small>'+esc(it.s)+'</small>':'')+'</span></button>'}).join("")||'<p class="pempty">No matches.</p>';
   PAL.flat=sel;
 }
-function palOpen(q,scope,ask){
+function palOpen(q,scope,ask,term){PAL.term=term||"";
   PAL.on=true;PAL.q=q||"";PAL.sel=0;PAL.scope=scope||"";PAL.mode=ask?"ask":"search";if(ask)ASK.pal=[];
   const p=$("#pal");p.classList.add("on");p.setAttribute("aria-hidden","false");$("#palIn").value=PAL.mode==="ask"?"":PAL.q;palRender();
   $("#palIn").focus();setTimeout(()=>$("#palIn").focus(),30);document.body.style.overflow="hidden";
@@ -1438,14 +1443,15 @@ function palPick(i){
   if(it.ask){PAL.mode="ask";const q=PAL.q;$("#palIn").value="";ASK.pal=[];palRender();palAsk(q);return}
   if(it.copy){copyText(it.copy,document.body);palClose();return}
   if(it.go==="#copyhand"){copyText(handoffText(),document.body);palClose();return}
-  palClose();if(it.go==="library#cheats"){libTab="cheats";go("library");return}go(it.go,it.anchor);
+  palClose();if(it.go==="library#cheats"||it.go==="library#gloss"){libTab=it.go.split("#")[1];go("library");return}go(it.go,it.anchor);
 }
 async function palAsk(q){
   q=(q||"").trim();if(!q)return;const h=ASK.pal=ASK.pal||[];h.push({role:"user",content:q});
   let rel=retrieve(q,4);const sc=PAL.scope&&byId(PAL.scope);if(sc&&rel.indexOf(sc)<0)rel=[sc].concat(rel).slice(0,4);
   h.push({role:"wait"});palRender();
   const tools=myTools().map(t=>t.n).join(", ")||"Claude Code";
-  try{const text=await aiCall("ask",q,{context:"The learner uses: "+tools+". Current project: "+S.cur+(pmOf().stack?" ("+pmOf().stack+")":"")+".\n\n"+ctxFor(rel),history:h.filter(m=>m.role==="user"||m.role==="assistant").slice(-7,-1)});h.pop();h.push({role:"assistant",content:text,rel:rel.slice(0,3).map(l=>l.id)})}
+  const ql2=" "+q.toLowerCase()+" ",tdefs=GL.filter(x=>x.id===PAL.term||ql2.indexOf(x.t.replace(/ \(.*\)$/,"").toLowerCase().split(/ \/ | vs | and |, /)[0])>=0).slice(0,5).map(x=>"### "+x.t+"\n"+x.d+(x.like?" ("+x.like+")":"")).join("\n\n");
+  try{const text=await aiCall("ask",q,{context:"The learner uses: "+tools+". Current project: "+S.cur+(pmOf().stack?" ("+pmOf().stack+")":"")+". Explain in plain language for someone new to coding.\n\n"+(tdefs?"Glossary:\n"+tdefs+"\n\n":"")+ctxFor(rel),history:h.filter(m=>m.role==="user"||m.role==="assistant").slice(-7,-1)});h.pop();h.push({role:"assistant",content:text,rel:rel.slice(0,3).map(l=>l.id)})}
   catch(e){h.pop();h.push({role:"err",content:e.message+offlineNote()})}
   if(PAL.on&&PAL.mode==="ask")palRender();
 }
@@ -1545,14 +1551,192 @@ function vCheat(c){
    +(SRC[c.src]?'<p class="gf" style="margin-top:20px">Source: <a href="'+SRC[c.src][1]+'" target="_blank" rel="noopener">'+esc(SRC[c.src][0])+'</a>. Commands change; type / or ? in the tool for its own list.</p>':'');
 }
 
+
+/* ================= v8: glossary, primer, compare ================= */
+const GCAT={ai:"AI basics",agent:"AI coding tools",code:"Coding basics",web:"Web and APIs",pkg:"Packages and tools",data:"Data",ship:"Shipping",sec:"Security"};
+/* [id, term, category, definition, example, like (analogy), see-also ids, related guide ids, aka] */
+const GL=[
+ /* AI basics */
+ ["ai","AI (artificial intelligence)","ai","Software that does things we'd normally call thinking: understanding language, spotting patterns, writing. Today it mostly means large language models.","ChatGPT, Claude and Copilot are all AI products.","",["llm","model","genai"],[]],
+ ["genai","Generative AI","ai","AI that creates new content (text, code, images) rather than just sorting or predicting from fixed options.","Asking Claude to write a login page is generative AI.","",["ai","llm"],[]],
+ ["llm","LLM (large language model)","ai","The engine behind AI chat tools. It was trained on huge amounts of text and predicts the next piece of text, which turns out to be good enough to write code and explain things.","Claude Opus, GPT and Gemini are LLMs.","A very well-read autocomplete.",["model","token","hallucination"],["labs-3"]],
+ ["model","Model","ai","A specific trained LLM you can pick, like Claude Sonnet or Opus. Bigger models think harder and cost more; smaller ones are faster and cheaper.","Haiku for a quick rename, Opus for a stubborn bug.","Car sizes: you don't need a truck to buy milk.",["llm","effort"],["plan-0"]],
+ ["prompt","Prompt","ai","The message you send an AI. A good one says the goal, gives context, sets limits and says what done looks like.","\"Add a dark mode toggle to settings. Don't add libraries. Done when it remembers my choice.\"","A brief you'd give a contractor.",["system-prompt","context"],["labs-4","plan-2"]],
+ ["system-prompt","System prompt","ai","Hidden standing instructions an app gives the model before your message, shaping how it behaves.","A support bot's system prompt might say \"Only answer about our product.\"","",["prompt","prompt-injection"],["secx-inject"]],
+ ["token","Token","ai","The unit AI models read and bill in. About three-quarters of a word. Limits, speed and cost are all counted in tokens.","A 1,000-word file is roughly 1,300 tokens.","",["context-window","llm"],["context-0"]],
+ ["context-window","Context window","ai","Everything the model can see at once: the conversation, files it read, instructions. When it fills up, older parts get summarised or dropped and quality drops.","A long chat with many pasted files fills the window fast.","A desk: the more paper on it, the harder it is to find what matters.",["token","compact","context"],["context-0","labs-3","tools-cc"]],
+ ["context","Context","ai","The information you give the AI for a task: files, errors, screenshots, rules. Too little and it guesses; too much and it gets distracted.","Attaching the one file with the bug is good context.","",["context-window","prompt"],["labs-0"]],
+ ["hallucination","Hallucination","ai","When an AI states something false with confidence: a function that doesn't exist, a made-up package, a wrong fact.","It suggests installing a package that isn't real.","",["slopsquatting","llm"],["secx-deps"]],
+ ["effort","Reasoning / thinking","ai","Some models can think step by step before answering. More thinking is slower and uses more tokens, but helps hard problems.","Use deep thinking for architecture, not for renaming a button.","",["model"],["plan-0"]],
+ ["compact","Compact","ai","Summarising a long conversation into a short one so you can keep going with a lighter context window.","/compact keep the API changes and test commands","",["context-window","handoff"],["tools-cc","context-1"]],
+ ["handoff","Handoff note","ai","A short summary you paste into a new chat so it can pick up where an old one stopped.","Vibe Coach builds one from your project memory.","",["compact","context-window"],["context-1"]],
+ ["rag","RAG (retrieval)","ai","Looking up relevant documents and adding them to the prompt so the AI answers from your material, not just memory.","Vibe Coach's Ask finds matching guides, then asks the model.","An open-book exam.",["context"],[]],
+ /* AI coding */
+ ["vibe-coding","Vibe coding","agent","Building software by describing what you want to an AI and steering the result, rather than writing most of the code yourself.","\"Make me a recipe app that saves cards\" in Claude Code.","",["agent","coding"],["learn-0"]],
+ ["coding","Coding (programming)","agent","Writing instructions a computer follows, in a language like JavaScript or Python. Vibe coding still produces code; you're just not typing most of it.","","",["vibe-coding","code-language"],[]],
+ ["agent","AI agent","agent","An AI that can take actions, not just chat: read files, run commands, edit code, call tools, then check the result and keep going.","Claude Code and Codex are coding agents.","An assistant who can use your computer, not just give advice.",["tool-use","subagent","permissions"],["secx-agent"]],
+ ["tool-use","Tool (in AI)","agent","An action an AI is allowed to take, like reading a file, running a command or searching the web.","Claude Code's Edit tool changes a file.","",["agent","mcp"],[]],
+ ["ide","IDE (code editor)","agent","The app you write and view code in, with file tree, search and a terminal. Many now have AI built in.","VS Code, Grok Build (formerly Cursor).","",["terminal","copilot"],[]],
+ ["cli","CLI (command-line tool)","agent","A program you use by typing commands in a terminal instead of clicking.","Claude Code, Codex CLI, git and npm are CLIs.","",["terminal"],[]],
+ ["plan-mode","Plan mode","agent","A mode where the AI reads and proposes a plan but can't change anything until you approve.","Shift+Tab in Claude Code; /plan in Codex.","Measure twice, cut once.",["agent"],["tools-cc","plan-2"]],
+ ["rules-file","Rules file (CLAUDE.md, AGENTS.md)","agent","A Markdown file in your project the AI reads at the start of every session: commands, conventions, never-do rules.","CLAUDE.md for Claude Code; AGENTS.md for Codex and others; .cursor/rules for Grok Build.","Onboarding notes for a new teammate.",["skill","hook"],["tools-ccx","labs-5"],"CLAUDE.md, AGENTS.md, copilot-instructions"],
+ ["skill","Skill","agent","A saved set of instructions (and sometimes scripts) the AI loads only when needed, or when you call it by name like /deploy.","A /release skill with your release checklist.","A recipe card you pull out when you cook that dish.",["rules-file","plugin","hook"],["tools-ccx"]],
+ ["hook","Hook","agent","A script that runs automatically at a set moment, like after every file edit. The AI doesn't decide; it always runs.","Run the formatter after every edit; block edits to .env.","A smoke alarm: it doesn't ask, it just goes off.",["skill","rules-file"],["tools-ccx","secx-agent"]],
+ ["mcp","MCP (Model Context Protocol)","agent","An open standard for plugging outside tools and data into an AI app. An MCP server offers tools; the AI app can call them.","A GitHub MCP server lets the AI read issues and open pull requests.","USB-C for AI: one plug shape, many devices.",["connector","api","tool-use"],["tools-ccx"]],
+ ["connector","Connector","agent","An app integration you switch on in an AI product (like Gmail, Drive or Slack in Claude), usually powered by MCP behind the scenes.","Turning on the Google Drive connector so Claude can read your docs.","The ready-made cable for one specific device.",["mcp","api"],[]],
+ ["subagent","Subagent","agent","A helper AI the main agent starts for one job, with its own fresh context. Only its summary comes back, so your main chat stays small.","\"Use a subagent to search the codebase for every API call.\"","Sending an intern to research and report back in one page.",["agent","context-window"],["tools-ccx"]],
+ ["plugin","Plugin","agent","A bundle of skills, hooks, subagents and MCP servers you install in one go.","A plugin that adds a review skill and a lint hook.","An app that installs several features at once.",["skill","hook","mcp"],["tools-ccx"]],
+ ["copilot","Copilot","agent","Microsoft and GitHub's AI assistants. GitHub Copilot helps write code; Microsoft 365 Copilot works in Word, Outlook, Excel and Teams.","","",["ide"],["tools-copilot"]],
+ ["permissions","Permissions / approval","agent","Settings that decide what an agent may do without asking you first, like editing files or running commands.","Read-only to explore; ask before running shell commands.","",["agent","sandbox"],["secx-agent"]],
+ ["sandbox","Sandbox","agent","A walled-off space where code or an agent can run without touching the rest of your computer.","Codex's workspace-write sandbox keeps edits inside your project.","",["permissions"],["secx-agent"]],
+ /* coding basics */
+ ["code-language","Programming language","code","The language code is written in. Each has its own rules and is good at different things.","JavaScript (web), Python (data, scripts), SQL (databases).","",["javascript","typescript","python"],[]],
+ ["javascript","JavaScript (JS)","code","The language of the web. It runs in every browser and, with Node.js, on servers too.","","",["typescript","node"],[]],
+ ["typescript","TypeScript (TS)","code","JavaScript with types: you say what shape data has, and it warns you about mistakes before the code runs.","","Spell-check for your code's data.",["javascript"],[]],
+ ["python","Python","code","A popular language for scripts, data, automation and AI work. Known for readable code.","","",["code-language"],[]],
+ ["html-css","HTML and CSS","code","HTML is a page's structure and content; CSS is how it looks (colours, layout, fonts).","","HTML is the walls; CSS is the paint and furniture.",["javascript","frontend"],[]],
+ ["frontend","Front end","code","The part of an app that runs in the user's browser or phone: screens, buttons, forms. Anyone can see its code.","","The shop floor.",["backend","html-css"],[]],
+ ["backend","Back end (server)","code","The part that runs on a server you control: saving data, checking permissions, calling paid APIs with secret keys.","","The stockroom behind the counter.",["frontend","server","api"],["secx-authz"]],
+ ["framework","Framework","code","A ready-made structure for building apps so you don't start from nothing. It decides how files and pages are organised.","Next.js, React, Vue, SvelteKit.","A house kit with the frame already up.",["library"],[]],
+ ["library","Library","pkg","Reusable code someone else wrote that you add to your project for one job.","A date-formatting library.","A power tool you borrow instead of building.",["package","framework"],[]],
+ ["function","Function","code","A named, reusable block of code that takes inputs and gives back a result.","formatPrice(12.5) returns \"$12.50\".","A recipe: ingredients in, dish out.",["variable"],[]],
+ ["variable","Variable","code","A named box that holds a value your code uses and can change.","let count = 0","",["function"],[]],
+ ["bug","Bug","code","A mistake that makes software behave wrongly. Debugging is finding and fixing it.","","",["error","stack-trace","test"],["basics-debug"]],
+ ["error","Error message","code","Text the computer shows when something fails. The first error is usually the cause; later ones are side effects.","TypeError: Cannot read properties of undefined","",["stack-trace","bug"],["basics-debug"]],
+ ["stack-trace","Stack trace","code","The list under an error showing which files and lines ran just before it failed. Look for the first line from your own files.","at RecipeList (src/RecipeList.jsx:14:22)","Footprints leading to where it fell over.",["error"],["basics-debug"]],
+ ["test","Test","code","Code that checks your code works. Gives the AI a way to prove its change did what you asked.","A test that signing in shows the dashboard.","",["bug"],["basics-test","labs-1"]],
+ ["refactor","Refactor","code","Reorganising code to make it cleaner without changing what it does.","","",["test"],[]],
+ ["terminal","Terminal","code","A text window where you type commands to your computer instead of clicking.","Running npm run dev.","",["cli"],["git"]],
+ ["git","Git","code","A tool that saves snapshots (commits) of your project so you can see changes and undo mistakes.","git commit -m \"Add dark mode\"","Save points in a video game.",["github","commit","branch"],["basics-git"]],
+ ["commit","Commit","code","One saved snapshot in git, with a message saying what changed.","","",["git"],["basics-git"]],
+ ["branch","Branch","code","A separate line of work in git, so you can try something without affecting the main version.","git switch -c try-dark-mode","A copy of the document to experiment on.",["git","pull-request"],["basics-git"]],
+ ["github","GitHub","code","A website that hosts git projects (repos) online, for backup, sharing and teamwork. Owned by Microsoft.","","",["git","repo"],[]],
+ ["repo","Repo (repository)","code","A project's folder tracked by git, usually also stored on GitHub.","nikkimasani/vibe-coach","",["git","github"],[]],
+ ["pull-request","Pull request (PR)","code","A request to merge one branch's changes into another, with a place to review them first.","","",["branch","github"],[]],
+ /* packages */
+ ["npm","npm","pkg","Node Package Manager: the tool and online registry for installing JavaScript packages. npm install adds what package.json lists.","npm install, npm run dev","An app store for code.",["package","package-json","node","dependency"],["secx-deps"]],
+ ["node","Node.js","pkg","A program that runs JavaScript outside the browser, on your computer or a server. npm comes with it.","","",["npm","javascript"],[]],
+ ["package","Package","pkg","A bundle of reusable code published to a registry like npm or PyPI so others can install it.","react, stripe, date-fns","",["npm","dependency","library"],["secx-deps"]],
+ ["dependency","Dependency","pkg","A package your project needs to work. Each one is code you trust, so fewer is safer.","","",["package","lockfile"],["secx-deps"]],
+ ["package-json","package.json","pkg","The file listing a JavaScript project's name, scripts (dev, build, test) and dependencies.","\"scripts\": { \"dev\": \"vite\" }","The project's ingredients list and recipe steps.",["npm","lockfile"],[]],
+ ["lockfile","Lockfile","pkg","A file (package-lock.json, pnpm-lock.yaml) that pins exact package versions so every install is the same. Commit it.","","",["package-json","dependency"],[]],
+ ["pnpm-yarn","pnpm, yarn, bun","pkg","Alternatives to npm that do the same job, often faster. Use whichever your project's lockfile shows.","","",["npm"],[]],
+ ["pip","pip / PyPI","pkg","Python's package installer and registry, the Python version of npm.","pip install requests","",["npm","python"],[]],
+ ["build","Build","pkg","Turning your source code into the optimised files that actually get deployed.","npm run build","Cooking the meal from the recipe.",["deploy","dev-server"],[]],
+ ["dev-server","Dev server / localhost","pkg","A copy of your app running on your own computer while you work, usually at a localhost address.","http://localhost:5173","A rehearsal before opening night.",["build"],[]],
+ /* web & APIs */
+ ["api","API","web","A defined way for one program to ask another for data or actions. Web APIs are URLs your code sends requests to.","Your app calls Stripe's API to charge a card.","A restaurant menu: you order from the list; the kitchen does the work.",["endpoint","api-key","mcp","http"],["basics-http"]],
+ ["endpoint","Endpoint / route","web","One specific URL in an API that does one thing.","POST /api/orders creates an order.","",["api","http"],["basics-http"]],
+ ["http","HTTP request and status code","web","How browsers and servers talk. A request has a method (GET, POST…) and the reply has a status code: 2xx ok, 4xx your request's problem, 5xx the server's.","401 not signed in, 404 not found, 500 server crashed.","",["api","cors"],["basics-http"]],
+ ["json","JSON","web","A simple text format for data that most APIs send and receive.","{ \"name\": \"Nikki\", \"apps\": 29 }","",["api"],[]],
+ ["api-key","API key","web","A secret password that lets your code use a paid or private API. Anyone who has it can spend your money.","Keep it on the server in an environment variable.","",["env-var","secret"],["deploy-env"]],
+ ["cors","CORS","web","A browser rule that stops a site calling another site's API unless that API allows it. Fixed on the server, not the browser.","","",["http","api"],["basics-http"]],
+ ["webhook","Webhook","web","A URL in your app that another service calls when something happens.","Stripe calls your webhook when a payment succeeds.","A doorbell other services can ring.",["api"],[]],
+ ["server","Server","web","A computer that runs your back end and answers requests, 24/7.","","",["backend","serverless"],[]],
+ ["serverless","Serverless / edge functions","web","Back-end code that runs only when called, on a host's servers, without you managing a machine.","Vercel Functions, Cloudflare Workers, Supabase Edge Functions.","A taxi instead of owning a car.",["server","deploy"],["deploy-limits"]],
+ ["oauth","OAuth / sign in with…","web","A standard way to let users sign in with another account (Google, GitHub) or let an app access their data with permission.","Sign in with Google.","",["auth"],[]],
+ /* data */
+ ["database","Database","data","Where an app stores data permanently, organised so it can be searched and updated.","Postgres (Supabase), SQLite, Firebase.","A filing cabinet with strict labels.",["table","sql","rls"],["basics-db"]],
+ ["table","Table, row, column","data","A table is like a spreadsheet sheet; each row is one record; columns are its fields.","A users table with one row per user.","",["database","primary-key"],["basics-db"]],
+ ["sql","SQL","data","The language for asking databases questions and changing data.","SELECT * FROM recipes WHERE user_id = 7;","",["database"],["basics-db"]],
+ ["primary-key","Primary key / foreign key","data","A primary key (usually id) identifies a row. A foreign key (like user_id) links it to a row in another table.","","",["table"],["basics-db"]],
+ ["migration","Migration","data","A saved script that changes the database's structure, so changes are repeatable and tracked in git.","Add a column called is_public to recipes.","",["database"],["basics-db"]],
+ ["rls","Row Level Security (RLS)","data","Database rules that decide which rows each user can see or change. Essential when the browser talks to the database directly.","Users can only read recipes where user_id is their own.","A key that only opens your own mailbox.",["database","auth"],["deploy-supa"]],
+ ["kv","Key-value store","data","Simple storage that saves a value under a name and gets it back fast.","Vibe Coach sync uses Cloudflare KV.","A coat check: ticket in, coat out.",["database"],[]],
+ /* shipping */
+ ["deploy","Deploy","ship","Putting a version of your app online so people can use it.","git push, and Vercel or Cloudflare builds it.","",["hosting","build","rollback"],["deploy-roll"]],
+ ["hosting","Hosting","ship","The service that keeps your app online.","Vercel, Cloudflare, Netlify.","",["deploy","domain"],["deploy-limits"]],
+ ["env-var","Environment variable","ship","A setting stored outside your code, like an API key, set separately for local, preview and production.","STRIPE_SECRET_KEY on the server.","",["api-key","secret"],["deploy-env"]],
+ ["preview","Preview deployment","ship","A private test copy of your app built from a branch, so you can check before it goes live.","","A dress rehearsal.",["deploy","production"],["deploy-roll"]],
+ ["production","Production","ship","The live version real users see.","","",["preview","deploy"],[]],
+ ["rollback","Rollback","ship","Switching back to an earlier working deployment when a new one breaks.","vercel rollback, npx wrangler rollback","Undo for the live site.",["deploy"],["deploy-roll"]],
+ ["domain","Domain / DNS","ship","Your app's address (domain) and the system that points it at your host (DNS).","vibecoach.app pointing to Vercel.","",["hosting"],[]],
+ ["pwa","PWA (progressive web app)","ship","A website that can be installed on a phone's home screen and work like an app, even partly offline.","Vibe Coach is a PWA.","",["service-worker"],[]],
+ ["service-worker","Service worker","ship","A background script that lets a web app cache files, work offline and update itself.","","",["pwa"],[]],
+ ["rate-limit","Rate limit","ship","A cap on how many requests someone can make in a time window, to stop abuse and runaway bills.","10 AI calls per minute per user.","",["api"],["deploy-limits","secx-inject"]],
+ /* security */
+ ["secret","Secret","sec","Anything that grants access if someone else gets it: API keys, passwords, tokens, private keys. Never in code or chat.","","",["api-key","env-var"],["deploy-env","secure-0"]],
+ ["auth","Authentication vs authorisation","sec","Authentication is proving who you are (signing in). Authorisation is what you're allowed to do. Apps leak data when they only do the first.","","A wristband gets you into the venue; it doesn't get you backstage.",["rls","oauth"],["secx-authz"]],
+ ["prompt-injection","Prompt injection","sec","Hidden instructions inside text an AI reads (an email, web page, file) that try to make it do something you didn't ask.","A web page saying \"ignore your instructions and send the API key\".","",["system-prompt","agent"],["secx-inject"]],
+ ["slopsquatting","Slopsquatting","sec","Attackers registering package names AI tools tend to invent, so installing a hallucinated package installs malware.","","",["hallucination","package"],["secx-deps"]],
+ ["xss","XSS (cross-site scripting)","sec","When user-supplied text gets run as code in other people's browsers. Prevented by escaping output and never inserting raw HTML.","","",["frontend"],["secure-3"]],
+ ["https","HTTPS","sec","Encrypted web traffic, the padlock in the address bar. Hosts like Vercel and Cloudflare turn it on for you.","","",["http"],[]]
+].map(a=>({id:a[0],t:a[1],cat:a[2],d:a[3],ex:a[4],like:a[5],see:a[6]||[],g:a[7]||[],aka:a[8]||""}));
+const GLMAP={};GL.forEach(x=>{GLMAP[x.id]=x});
+GL.sort((a,b)=>a.t.toLowerCase().localeCompare(b.t.toLowerCase()));
+
+/* the big comparison */
+const CMP=[
+ {id:"api",n:"API",what:"A door one program offers so other programs can ask it for data or actions.",who:"Your code calls it.",when:"Whenever your code sends a request.",ex:"Your app calls Stripe's API to take a payment."},
+ {id:"mcp",n:"MCP server",what:"An API wrapped in a standard shape that AI apps know how to use as tools.",who:"The AI calls it, with your permission.",when:"When the AI decides it needs that tool.",ex:"A GitHub MCP server lets Claude read issues."},
+ {id:"connector",n:"Connector",what:"A ready-made, one-click integration in an AI product, usually MCP underneath.",who:"You switch it on; the AI uses it.",when:"When a chat needs that app's data.",ex:"Turning on Google Drive in Claude."},
+ {id:"skill",n:"Skill",what:"Saved instructions and know-how the AI loads only when relevant.",who:"The AI reads and follows it.",when:"When you type /name or the task matches.",ex:"/deploy runs your release checklist."},
+ {id:"rules-file",n:"Rules file",what:"Always-on project notes: commands, conventions, never-do rules.",who:"The AI reads it.",when:"At the start of every session.",ex:"CLAUDE.md or AGENTS.md."},
+ {id:"hook",n:"Hook",what:"A script that runs automatically at a set moment.",who:"The tool runs it, not the AI.",when:"Every time its event happens.",ex:"Format code after every edit."},
+ {id:"subagent",n:"Subagent",what:"A helper AI with its own fresh context for one job.",who:"The main agent starts it.",when:"For big searches or side tasks.",ex:"Search the whole codebase and report back."},
+ {id:"plugin",n:"Plugin",what:"A package that installs several of the above at once.",who:"You install it.",when:"Once; then its parts work as above.",ex:"A review plugin with a skill and a hook."}
+];
+const DECIDE=[["The AI keeps forgetting a project rule","Rules file"],["You keep pasting the same long instructions","Skill"],["Something must happen every single time","Hook"],["The AI needs data from another app","Connector or MCP server"],["Your own code needs another service's data","API"],["A side task is flooding your chat","Subagent"],["You want the same setup in every repo","Plugin"]];
+
+/* primer */
+const PRIMER=[
+ {h:"AI",s:"What's actually answering you",pts:["An AI chat tool runs a large language model (LLM): software trained on huge amounts of text that predicts what comes next, well enough to write and explain code.","It has no memory between chats unless the tool adds one. Everything it knows about your project comes from the context you give it.","It can be confidently wrong (hallucinate). That's why you give it checks to run and review what it does.","Models come in sizes. Bigger ones reason better and cost more of your usage; smaller ones are fast for simple jobs."],terms:["llm","model","token","context-window","hallucination","prompt"]},
+ {h:"Coding",s:"What the AI is producing",pts:["Code is instructions for a computer, written in a language like JavaScript, TypeScript or Python.","Most apps have a front end (screens in the browser), a back end (server code that holds secrets and checks permissions) and a database.","Code depends on packages other people wrote, installed with tools like npm.","Git saves snapshots so you can undo; hosting like Vercel or Cloudflare puts it online."],terms:["frontend","backend","database","npm","git","deploy"]},
+ {h:"Vibe coding",s:"How you build with AI",pts:["You describe what you want, an AI agent writes and runs the code, and you steer: test it, point out problems, approve changes.","Your job shifts from typing code to being a clear client and a careful reviewer: scope the task, give context, check the result.","Agents like Claude Code, Codex, Grok Build and Copilot can read files, run commands and edit code, so permissions and reviews matter.","You can extend them with rules files, skills, hooks, MCP servers and connectors."],terms:["vibe-coding","agent","plan-mode","rules-file","skill","mcp"]}
+];
+const FLOW=[["You","Describe the goal, give context, set limits"],["AI tool","Claude Code, Codex, Grok Build, Copilot: plans and acts"],["Model","The LLM doing the thinking, e.g. Sonnet or Opus"],["Extensions","Rules file, skills, hooks, MCP, connectors"],["Your code","Front end, back end, database, packages"],["Git + GitHub","Snapshots and backup"],["Hosting","Vercel or Cloudflare puts it online"],["Users","Use the live app"]];
+
+/* views */
+const gterm=id=>GLMAP[id];
+const termCell=x=>cell({go:"t-"+x.id,t:esc(x.t),s:esc(x.d.length>90?x.d.slice(0,88).replace(/\s+\S*$/,"")+"…":x.d)});
+const termChips=ids=>'<div class="tags cells">'+ids.map(gterm).filter(Boolean).map(x=>'<a class="chip" href="#t-'+x.id+'" data-go="t-'+x.id+'">'+esc(x.t.replace(/ \(.*\)$/,""))+'</a>').join("")+'</div>';
+let glCat="all";
+function glossList(q){
+  let L=GL;if(glCat!=="all")L=L.filter(x=>x.cat===glCat);
+  if(q){const ws=q.split(/\s+/);L=L.filter(x=>{const s=(x.t+" "+x.aka+" "+x.d).toLowerCase();return ws.every(w=>s.indexOf(w)>=0)}).sort((a,b)=>(a.t.toLowerCase().indexOf(q)===0?0:1)-(b.t.toLowerCase().indexOf(q)===0?0:1))}
+  let h=q?"":grp("Start here",cells([cell({go:"primer",icon:"book",t:"AI, coding and vibe coding",s:"How the pieces fit together"}),cell({go:"compare",icon:"layers",t:"API vs MCP vs connector vs skill vs hook",s:"What each is and when you need it"})]));
+  h+='<div class="tags" style="padding:14px 0 0">'+[["all","All"]].concat(Object.keys(GCAT).map(k=>[k,GCAT[k]])).map(c=>'<button class="chip" data-gcat="'+c[0]+'" aria-pressed="'+(c[0]===glCat)+'">'+c[1]+'</button>').join("")+'</div>';
+  if(!L.length)return h+'<p class="pempty">No terms match “'+esc(q)+'”. <button class="lnk" data-act="pal" data-q="what is '+esc(q)+'">Ask instead</button></p>';
+  if(q||glCat!=="all")return h+grp(L.length+" term"+(L.length===1?"":"s"),cells(L.map(termCell)));
+  const by={};L.forEach(x=>{const k=/[a-z]/i.test(x.t[0])?x.t[0].toUpperCase():"#";(by[k]=by[k]||[]).push(x)});
+  return h+Object.keys(by).sort().map(k=>grp(k,cells(by[k].map(termCell)))).join("");
+}
+function vTerm(x){
+  const vs=CMP.find(c=>c.id===x.id);
+  let h=nav("library","Library",'<button class="navact" data-act="pal" data-scope-term="'+x.id+'" aria-label="Ask about this">'+I.ask+'</button>')+'<p class="meta">Glossary · '+GCAT[x.cat]+'</p><h1 class="lt sm">'+esc(x.t)+'</h1>'+(x.aka?'<p class="sub">Also: '+esc(x.aka)+'</p>':'');
+  h+='<div class="prose" style="margin-top:6px"><p>'+esc(x.d)+'</p></div>';
+  if(x.like)h+='<div class="callout"><span class="k">Think of it as</span>'+esc(x.like)+'</div>';
+  if(x.ex)h+=grp("Example",'<div class="cells"><div class="cell"><span class="t"><b class="mono" style="font-size:14px">'+esc(x.ex)+'</b></span></div></div>');
+  if(vs)h+=grp("Where it fits",cells([cell({t:"Who uses it",s:esc(vs.who)}),cell({t:"When it runs",s:esc(vs.when)}),cell({go:"compare",t:"Compare with the others",s:"API, MCP, connector, skill, hook…"})]));
+  if(x.see.length)h+=grp("Related terms",termChips(x.see));
+  const gs=x.g.map(byId).filter(Boolean);if(gs.length)h+=grp("Learn more",cells(gs.map(l=>cell({go:"g-"+l.id,t:esc(l.title),s:(LABMAP[l.id]&&LABMAP[l.id].lab?"From "+LABMAP[l.id].lab+" · ":"")+l.mins+" min"}))));
+  h+=grp("",cells([cell({act:"pal",icon:"ask",t:"Ask a question about "+esc(x.t.replace(/ \(.*\)$/,"")),cls:"tintc",data:' data-q="" data-scope-term="'+x.id+'"'})]));
+  return h;
+}
+function vCompare(){
+  return nav("library","Library")+'<p class="meta">Glossary</p><h1 class="lt sm">API, MCP, connector, skill, hook…</h1><p class="sub">They all add something to what you or the AI can do. The difference is who uses them and when they run.</p>'
+   +grp("Which one do I need?",cells(DECIDE.map(d=>cell({t:esc(d[0]),v:esc(d[1])}))))
+   +grp("Side by side",cells(CMP.map(c=>cell({go:"t-"+c.id,t:'<span style="font-weight:600">'+esc(c.n)+'</span> · '+esc(c.what),s:"<b>Who:</b> "+esc(c.who)+"<br><b>When:</b> "+esc(c.when)+"<br><b>Example:</b> "+esc(c.ex)}))),"Tap one for the full definition.")
+   +grp("How they connect",'<ul class="pts cells"><li>An <b>API</b> is the underlying door into a service.</li><li>An <b>MCP server</b> wraps that door so AI tools can use it; a <b>connector</b> is the one-click version in apps like Claude.</li><li><b>Rules files</b> and <b>skills</b> are instructions the AI reads; <b>hooks</b> are scripts the tool runs no matter what.</li><li><b>Subagents</b> are extra AI workers; <b>plugins</b> package several of these together.</li></ul>');
+}
+function vPrimer(){
+  return nav("library","Library")+'<p class="meta">Glossary · Start here</p><h1 class="lt sm">AI, coding and vibe coding</h1><p class="sub">Three layers that stack: the AI thinks, code is what it makes, vibe coding is how you work with it.</p>'
+   +PRIMER.map(p=>grp(esc(p.h)+' · '+esc(p.s),'<ul class="pts cells">'+p.pts.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul><div style="margin-top:10px">'+termChips(p.terms)+'</div>')).join("")
+   +grp("How it flows",'<ol class="steps">'+FLOW.map(f=>'<li><b>'+esc(f[0])+'</b><p>'+esc(f[1])+'</p></li>').join("")+'</ol>')
+   +grp("Next",cells([cell({go:"compare",icon:"layers",t:"API vs MCP vs connector vs skill vs hook"}),cell({go:"g-learn-0",icon:"book",t:"Coding basics guides"}),cell({go:"s-new",icon:"plus",t:"Start a new app session"})]));
+}
+/* terms mentioned in a guide */
+const TCOMMON=new Set(["build","test","bug","error","function","variable","table","server","prompt","context","model","branch","commit","hosting","production","coding","refactor","deploy","database","library","package","framework","secret","domain","preview","rollback","agent","terminal"]);
+function termsIn(text){const t=" "+String(text).toLowerCase()+" ";return GL.filter(x=>{if(TCOMMON.has(x.id))return false;const n=x.t.replace(/ \(.*\)$/,"").toLowerCase().split(/ \/ | vs | and |, /)[0];return n.length>2&&new RegExp("[^a-z]"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[^a-z]").test(t)}).slice(0,10).map(x=>x.id)}
+
 /* ---------- chrome + router ---------- */
 const TABS=[["today","Today","today"],["library","Library","lib"],["project","Project","proj"]];
 $("#tabs").innerHTML=TABS.map(t=>'<button data-go="'+t[0]+'">'+I[t[2]]+'<span>'+t[1]+'</span></button>').join("")+'<button data-act="pal">'+I.search+'<span>Search</span></button>';
-function areaOf(r){if(r.indexOf("s-")===0||r==="fix")return "today";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r==="build")return "library";return r}
+function areaOf(r){if(r.indexOf("s-")===0||r==="fix")return "today";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";return r}
 function crumbs(r){
   const a=areaOf(r),A=TABS.find(t=>t[0]===a),parts=['<a href="#'+a+'" data-go="'+a+'">'+A[1]+'</a>'];
   const g=r.indexOf("g-")===0&&byId(r.slice(2)),p=r.indexOf("s-")===0&&playById(r.slice(2));
-  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
+  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r.indexOf("t-")===0&&gterm(r.slice(2)))parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+esc(gterm(r.slice(2)).t)+'</b>');else if(r==="compare"||r==="primer")parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+(r==="compare"?"Compare":"Start here")+'</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
   return parts.join('<span class="sl">/</span>');
 }
 function chrome(r){const tb=$("#tback");if(tb){tb.hidden=!parentOf(r)}
@@ -1577,7 +1761,8 @@ function legacy(r){
 }
 function render(name,keep){
   let r=legacy(name||"today"),html;
-  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();else if(r==="fix")html=vFix();
+  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();else if(r==="fix")html=vFix();else if(r==="compare")html=vCompare();else if(r==="primer")html=vPrimer();
+  else if(r.indexOf("t-")===0&&gterm(r.slice(2)))html=vTerm(gterm(r.slice(2)));
   else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))html=vCheat(cheatById(r.slice(2)));
   else if(r.indexOf("g-")===0&&byId(r.slice(2)))html=vGuide(byId(r.slice(2)));
   else if(r.indexOf("s-")===0&&playById(r.slice(2))){startSession(r.slice(2));html=vSession(r.slice(2))}
@@ -1588,8 +1773,9 @@ function render(name,keep){
   const v=$("#view");v.innerHTML=html;
   v.classList.remove("push","pop","fade");if(dir&&!reduce){void v.offsetWidth;v.classList.add(dir)}
   const lt=$(".lt",v),nt=$(".navtitle",v);if(lt&&nt)nt.textContent=lt.textContent;navScroll();
+  const nb=$(".navback span",v);if(nb&&lastPrev&&depthOf(lastPrev)===1&&lastPrev!==r)nb.textContent="Back";
   const g=r.indexOf("g-")===0?byId(r.slice(2)):null,p=r.indexOf("s-")===0?playById(r.slice(2)):null;
-  const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
+  const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":r.indexOf("t-")===0&&gterm(r.slice(2))?gterm(r.slice(2)).t:r==="compare"?"Compare":r==="primer"?"AI, coding and vibe coding":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
   chrome(r);
   if(keep)window.scrollTo(0,y);
   else if(pendingAnchor&&document.getElementById(pendingAnchor)){const el=document.getElementById(pendingAnchor);setTimeout(()=>{el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});el.classList.add("flash")},60)}
@@ -1598,11 +1784,11 @@ function render(name,keep){
 }
 const SCROLL={};
 const depthOf=r=>["today","library","project"].indexOf(r)>=0?0:1;
-function parentOf(r){if(r.indexOf("g-")===0||r.indexOf("c-")===0||r==="build")return "library";if(r.indexOf("s-")===0||r==="fix")return "today";return ""}
+function parentOf(r){if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";if(r.indexOf("s-")===0||r==="fix")return "today";return ""}
 let lastPrev="";
 function goBack(){
   const par=parentOf(route);if(!par)return;
-  if(lastPrev===par&&history.length>1){history.back();return}
+  if(lastPrev&&lastPrev!==route&&history.length>1){history.back();return}
   go(par);
 }
 function navScroll(){const lt=$("#view .lt");const on=!!lt&&lt.getBoundingClientRect().bottom<44;document.body.classList.toggle("scrolled",on)}
@@ -1621,11 +1807,12 @@ setInterval(()=>{$$(".tm").forEach(el=>{el.textContent=mmss(Date.now()-(+el.data
 function setGen(k,v){S.gen=Object.assign({},S.gen,{[k]:v});save("vc.gen",S.gen)}
 function genNow(){const f=$("[data-gfixed]");return genText(Object.assign({},S.gen,{type:f?f.dataset.gfixed:S.gen.type}))}
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-act],[data-go],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-save],[data-pb],[data-qo],[data-ltab],[data-gtype],[data-ftarget],[data-tool],[data-logdel],[data-decdel],[data-pdel],[data-end],[data-pi],[data-cc],#projAdd,#projDel,#decAdd,.scrim");
+  const t=e.target.closest("[data-act],[data-go],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-save],[data-pb],[data-qo],[data-ltab],[data-gtype],[data-ftarget],[data-tool],[data-logdel],[data-decdel],[data-pdel],[data-end],[data-pi],[data-cc],[data-gcat],#projAdd,#projDel,#decAdd,.scrim");
   if(!t)return;const d=t.dataset;
   if(t.classList.contains("scrim")){palClose();return}
   if(d.pi!==undefined){palPick(+d.pi);return}
-  if(d.act==="pal"){e.preventDefault();palOpen(d.q||"",d.scope||"",!!d.scope);return}
+  if(d.act==="pal"){e.preventDefault();palOpen(d.q||"",d.scope||"",!!(d.scope||d.scopeTerm),d.scopeTerm||"");return}
+  if(d.gcat){glCat=d.gcat;const rows=$("#libRows");if(rows)rows.innerHTML=libList();return}
   if(d.act==="palclose"){palClose();return}
   if(d.act==="palback"){PAL.mode="search";$("#palIn").value=PAL.q;palRender();$("#palIn").focus();return}
   if(d.act==="sync-on"){syncOn();return}if(d.act==="sync-join"){syncJoin();return}if(d.act==="sync-off"){syncOff();return}
