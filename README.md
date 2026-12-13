@@ -5,4 +5,4 @@ A pocket coach for building apps with AI: model picker, task scoper, kickoff pro
 Everything runs in the browser. Progress is saved in localStorage. No API keys or backend.
 
 ## Deploy
-Cloudflare Pages: build command none, output directory `/`.
+Cloudflare Pages: build command none, the site is in `public/`, deployed by `wrangler.jsonc`.
