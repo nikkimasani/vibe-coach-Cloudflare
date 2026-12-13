@@ -264,11 +264,21 @@ details.more[open]>.mb{animation:enter .3s var(--ease)}
 .pitem .pb{padding:0 16px 16px}
 .pitem[open] .pb{animation:enter .3s var(--ease)}
 @media (max-width:520px){.pitem>summary{flex-wrap:wrap}.pitem .cat{width:100%}}
+.ssl{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:.8rem;color:var(--mute)}
+.ssl:hover{color:var(--ink)}
+.sdot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--line2)}.sdot.on{background:var(--good)}.sdot.bad{background:var(--bad)}
+.sstat{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.92rem}
+.sp{font-size:.88rem;color:var(--mute);margin-top:8px}
+.sjoin{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sjoin label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
+.srow{display:flex;gap:8px}.srow .inp{flex:1;min-width:0;font-family:var(--mono);font-size:16px}
+.smsg{font-size:.85rem;color:var(--bad);margin-top:10px}
+#syncCodeTxt{font-size:.9rem;text-align:center;padding:14px 8px;white-space:nowrap;overflow-x:auto}
 footer.legal{font-size:.8rem;color:var(--mute);text-align:center;padding:12px 20px 32px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<main id="main"><div id="view"></div><footer class="legal" id="legal">Progress is saved in this browser on this device.</footer></main>
+<main id="main"><div id="view"></div><footer class="legal" id="legal">Progress saves on this device. Turn on sync on the course overview to use it on others.</footer></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -279,7 +289,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const reduce=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}})();
 const mem={};
 function load(k,d){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return (k in mem)?mem[k]:d}
-function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(typeof syncTouch==="function")syncTouch(k)}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
 function copyText(text,node){
   const fallback=()=>{try{const r=document.createRange();r.selectNodeContents(node);const s=getSelection();s.removeAllRanges();s.addRange(r);const ok=document.execCommand&&document.execCommand("copy");toast(ok?"Copied to clipboard":"Text selected. Copy it from your keyboard or menu.")}catch(e){toast("Select the text to copy it")}};
@@ -468,6 +478,63 @@ const pct=()=>Math.round(doneN()/LS.length*100);
 const modDone=mi=>COURSE[mi].lessons.filter(l=>S.done[l[0]]).length;
 const nextLesson=()=>LS.find(l=>!S.done[l.id])||null;
 
+/* ---------- cross-device sync ---------- */
+const SYNC_API="https://vibe-coach-cloudflare.nikkimasani.workers.dev/api/sync/";
+const SKEYS=["task","scope","flags","health","projects","sec","done","idea","stack","want","cur"];
+const SY={code:load("vc.sync",""),updated:load("vc.updated",0),last:load("vc.lastsync",0),state:"idle",msg:"",busy:false};
+let pushT=null,applying=false;
+function raw(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function syncTouch(k){try{if(applying||k.indexOf("vc.")!==0||SKEYS.indexOf(k.slice(3))<0)return;SY.updated=Date.now();raw("vc.updated",SY.updated);if(SY.code){clearTimeout(pushT);pushT=setTimeout(push,2500)}}catch(e){}}
+function snapshot(){const d={};SKEYS.forEach(k=>{d[k]=S[k]});return d}
+function applySnap(rec){
+  if(!rec||!rec.data)return;applying=true;
+  SKEYS.forEach(k=>{if(k in rec.data){S[k]=rec.data[k];raw("vc."+k,rec.data[k])}});
+  if(!Array.isArray(S.projects)||!S.projects.length)S.projects=["My app"];if(S.projects.indexOf(S.cur)<0)S.cur=S.projects[0];
+  SY.updated=rec.updated;raw("vc.updated",SY.updated);applying=false;render(route,true);
+}
+function genCode(){const a="abcdefghijklmnopqrstuvwxyz234567",b=new Uint8Array(24);crypto.getRandomValues(b);let c="";b.forEach(x=>{c+=a[x&31]});return c}
+const fmtCode=c=>c.replace(/(.{4})(?=.)/g,"$1-");
+const normCode=v=>String(v||"").toLowerCase().replace(/[^a-z2-7]/g,"");
+function stamp(){SY.last=Date.now();raw("vc.lastsync",SY.last);SY.state="ok";SY.msg=""}
+async function api(method,code,body){const r=await fetch(SYNC_API+code,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j}}
+async function push(){
+  if(!SY.code)return;
+  try{const r=await api("PUT",SY.code,{updated:SY.updated||Date.now(),data:snapshot()});
+    if(r.status===200)stamp();else if(r.status===409&&r.j){applySnap(r.j);stamp()}else{SY.state="error";SY.msg="Sync failed. Your progress is still saved on this device."}}
+  catch(e){SY.state="error";SY.msg="Could not reach the sync service. Your progress is still saved on this device, and it will sync when you are back online."}
+  syncUI();
+}
+async function pull(){
+  if(!SY.code)return;
+  try{const r=await api("GET",SY.code);
+    if(r.status===200&&r.j){if(r.j.updated>SY.updated)applySnap(r.j);else if(r.j.updated<SY.updated){await push();return}stamp()}
+    else if(r.status===404){await push();return}
+    else{SY.state="error";SY.msg="Sync failed. Try again in a moment."}}
+  catch(e){SY.state="error";SY.msg="Could not reach the sync service. Your progress is still saved on this device, and it will sync when you are back online."}
+  syncUI();
+}
+async function syncOn(){SY.code=genCode();raw("vc.sync",SY.code);if(!SY.updated){SY.updated=Date.now();raw("vc.updated",SY.updated)}SY.busy=true;syncUI();await push();SY.busy=false;syncUI();if(SY.state==="ok")toast("Sync is on")}
+async function syncJoin(){
+  const inp=$("#syncIn"),c=normCode(inp&&inp.value);
+  if(c.length!==24){SY.msg="That code is not complete. It has 24 letters and numbers.";SY.state="error";syncUI();return}
+  SY.busy=true;SY.msg="";syncUI();
+  try{const r=await api("GET",c);
+    if(r.status===200&&r.j){SY.code=c;raw("vc.sync",c);applySnap(r.j);stamp();toast("Connected. Progress loaded.")}
+    else if(r.status===404){SY.state="error";SY.msg="No progress was found for that code. Check it and try again."}
+    else{SY.state="error";SY.msg="Could not connect. Try again in a moment."}}
+  catch(e){SY.state="error";SY.msg="Could not reach the sync service. Check your connection and try again."}
+  SY.busy=false;syncUI();
+}
+function syncOff(){SY.code="";raw("vc.sync","");SY.state="idle";SY.msg="";syncUI();toast("Sync is off on this device")}
+function ago(t){if(!t)return"never";const s=Math.round((Date.now()-t)/1000);if(s<60)return"just now";if(s<3600)return Math.round(s/60)+" min ago";return new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function syncStatus(){if(!SY.code)return'<span class="sdot off"></span>Sync is off';if(SY.state==="error")return'<span class="sdot bad"></span>Not synced';return'<span class="sdot on"></span>Synced '+ago(SY.last)}
+function syncCard(){
+  const msg=SY.msg?'<p class="smsg" role="alert">'+esc(SY.msg)+'</p>':"";
+  if(!SY.code)return'<h2>Sync across devices</h2><p class="sp">Keep your progress the same on your phone, tablet and computer. No account needed. You get a private sync code.</p><button class="btn sm" style="width:100%;margin-top:12px" data-act="sync-on"'+(SY.busy?" disabled":"")+'>Turn on sync</button><div class="sjoin"><label for="syncIn">Already have a code?</label><div class="srow"><input id="syncIn" class="inp" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"><button class="btn sec sm" data-act="sync-join"'+(SY.busy?" disabled":"")+'>Connect</button></div></div>'+msg;
+  return'<h2>Sync across devices</h2><p class="sstat">'+syncStatus()+'</p><div class="code" style="margin-top:12px"><div class="code-h"><span>Your sync code</span><button class="copy" data-copy="syncCodeTxt">'+I.copy+'Copy</button></div><pre id="syncCodeTxt">'+fmtCode(SY.code)+'</pre></div><p class="sp" style="margin-top:10px">Enter this code on your other devices. Anyone with the code can see and change this progress, so keep it private.</p>'+msg+'<div class="srow" style="margin-top:12px"><button class="btn sec sm" data-act="sync-now">Sync now</button><button class="btn sec sm" data-act="sync-off">Turn off here</button></div>';
+}
+function syncUI(){const c=$("#syncCard");if(c)c.innerHTML=syncCard();const st=$("#syncStat");if(st)st.innerHTML=syncStatus()}
+
 /* ---------- results ---------- */
 function modelRes(){const t=TASKS.find(x=>x[0]===S.task)||TASKS[3],tier=TIERS[t[3]];return["",'<span class="lab">Recommended tier</span><b class="big">'+esc(tier.n)+'</b><p>'+esc(tier.m)+'.</p><p>'+esc(tier.why)+'</p><p><b>Tip:</b> '+esc(t[4])+'</p>']}
 function scopeRes(){const n=S.scope.filter(Boolean).length,miss=SCOPE.filter((s,i)=>!S.scope[i]).map(s=>s[1]);const c=n===5?["good","Ready to send."]:n>=3?["warn","Nearly ready. Fix these first."]:["bad","Split this task. It is too big or too vague."];
@@ -528,7 +595,7 @@ function bodyFor(l){if(BODY[l.id])return BODY[l.id]();if(l.id.indexOf("secure-")
 
 /* ---------- outline ---------- */
 function outline(curId){
-  return '<div class="oh"><div class="k">Course</div><div class="t">Vibe coding, done properly</div><div class="pbar"><i data-w="'+pct()+'"></i></div><div class="s">'+pct()+'% complete · '+doneN()+' of '+LS.length+' lessons</div></div>'
+  return '<div class="oh"><div class="k">Course</div><div class="t">Vibe coding, done properly</div><div class="pbar"><i data-w="'+pct()+'"></i></div><div class="s">'+pct()+'% complete · '+doneN()+' of '+LS.length+' lessons</div><a class="ssl" id="syncStat" href="#home" data-go="home" data-anchor="syncCard">'+syncStatus()+'</a></div>'
   +COURSE.map((m,mi)=>'<div class="omod"><h3>Module '+(mi+1)+'<b>'+esc(m.title)+'</b></h3><ul class="ol">'+m.lessons.map(l=>{const d=S.done[l[0]],c=l[0]===curId;return '<li><a href="#l-'+l[0]+'" data-go="l-'+l[0]+'"'+(c?' aria-current="page"':"")+'>'+ST.replace('class="st"','class="st'+(d?" done":c?" cur":"")+'"')+'<span>'+esc(l[1])+'</span><span class="m">'+l[2]+' min</span></a></li>'}).join("")+'</ul></div>').join("");
 }
 
@@ -542,7 +609,7 @@ function vOverview(){
    +COURSE.map((m,mi)=>{const d=modDone(mi),t=m.lessons.length,mins=m.lessons.reduce((a,l)=>a+l[2],0);return '<details class="mod"'+(mi===curMi?" open":"")+'><summary><span class="no">'+String(mi+1).padStart(2,"0")+'</span><span class="mt">'+esc(m.title)+'</span><span class="chev">'+I.chevR+'</span><span class="mm">'+t+' lessons · '+mins+' min · '+d+' done</span><span class="pbar"><i data-w="'+Math.round(d/t*100)+'"></i></span></summary><p style="padding:0 20px 14px 70px;color:var(--mute);font-size:.92rem" class="mdesc">'+esc(m.desc)+'</p><ul class="ol">'+m.lessons.map(l=>'<li><a href="#l-'+l[0]+'" data-go="l-'+l[0]+'">'+ST.replace('class="st"','class="st'+(S.done[l[0]]?" done":"")+'"')+'<span>'+esc(l[1])+'</span><span class="m">'+l[2]+' min</span></a></li>').join("")+'</ul></details>'}).join("")+'</div>';
   const aside='<div class="aside"><div class="card pc"><h2>Your progress</h2><div class="num" style="margin-top:10px">'+p+'%</div><div class="of">'+doneN()+' of '+LS.length+' lessons complete</div><div class="pbar"><i data-w="'+p+'"></i></div>'
    +(nx?'<a class="btn" href="#l-'+nx.id+'" data-go="l-'+nx.id+'">'+(doneN()?"Continue course":"Start course")+'</a><span class="nexttitle">Next: '+esc(nx.title)+'</span>':'<a class="btn sec" href="#prompts" data-go="prompts">Open the prompt library</a><span class="nexttitle">Course complete. Well done.</span>')+'</div>'
-   +'<div class="card"><h2>This course includes</h2><ul class="inc"><li>'+I.doc+LS.length+' short lessons, about '+TOTALMIN+' minutes in total</li><li>'+I.tool+'Exercises that give you an answer for your own work</li><li>'+I.shield+'A security checklist you can run for each app</li><li>'+I.key+'A library of ready-to-copy prompts</li></ul></div>'
+   +'<div class="card" id="syncCard">'+syncCard()+'</div>'+'<div class="card"><h2>This course includes</h2><ul class="inc"><li>'+I.doc+LS.length+' short lessons, about '+TOTALMIN+' minutes in total</li><li>'+I.tool+'Exercises that give you an answer for your own work</li><li>'+I.shield+'A security checklist you can run for each app</li><li>'+I.key+'A library of ready-to-copy prompts</li></ul></div>'
    +'<div class="card"><h2>Ready to ship?</h2><div class="ready">'+S.projects.map(pr=>{const ck=S.sec[pr]||{},cd=crit.filter(i=>ck[i[0]]).length;return '<div class="r"><b>'+esc(pr)+'</b>'+(cd===crit.length?'<span class="ok">Ready</span>':'<span class="no">'+cd+' of '+crit.length+' must-haves</span>')+'</div>'}).join("")+'</div><a class="btn sec sm" style="margin-top:14px;width:100%" href="#l-secure-0" data-go="l-secure-0">Open the checklist</a></div></div>';
   return '<div class="ov">'+main+aside+'</div>';
 }
@@ -598,7 +665,7 @@ function closeMenu(){$("#side").classList.remove("open");$("#scrim").classList.r
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act],[data-go],[data-next],[data-undo],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-filter],#projAdd,#projDel");
   if(!t)return;const d=t.dataset;
-  if(d.act==="menu"){openMenu();return}if(d.act==="close"){closeMenu();return}
+  if(d.act==="menu"){openMenu();return}if(d.act==="sync-on"){syncOn();return}if(d.act==="sync-join"){syncJoin();return}if(d.act==="sync-off"){syncOff();return}if(d.act==="sync-now"){SY.busy=true;pull().then(()=>{SY.busy=false;if(SY.state==="ok")toast("Synced")});return}if(d.act==="close"){closeMenu();return}
   if(d.go!==undefined){e.preventDefault();go(d.go,d.anchor);return}
   if(d.next){const l=byId(d.next),idx=LS.indexOf(l),nx=LS[idx+1];if(!S.done[l.id]){S.done[l.id]=true;save("vc.done",S.done);toast(nx?"Lesson complete":"Course complete")}go(nx?"l-"+nx.id:"home");return}
   if(d.undo){delete S.done[d.undo];save("vc.done",S.done);render(route,true);return}
@@ -622,6 +689,10 @@ window.addEventListener("resize",()=>{if(window.innerWidth>=1024)closeMenu()});
 
 try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 render((location.hash||"").slice(1)||"home");
+if(SY.code)pull();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SY.code)pull()});
+window.addEventListener("online",()=>{if(SY.code)push()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="syncIn")syncJoin()});
 })();
 </script>
 </body>

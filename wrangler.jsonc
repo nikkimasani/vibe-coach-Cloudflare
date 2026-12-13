@@ -1,5 +1,8 @@
 {
   "name": "vibe-coach-cloudflare",
+  "main": "worker.js",
   "compatibility_date": "2025-01-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // Stores synced progress, keyed by a hash of each private sync code.
+  "kv_namespaces": [{ "binding": "SYNC", "id": "00c20899bc2d428f98d59b428bf207f6" }]
 }
