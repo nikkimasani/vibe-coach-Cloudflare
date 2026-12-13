@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vibe Coach</title>
-<meta name="claude:search" content="Vibe Coach is a self-paced course app on building apps with AI the right way. On phones it has a warm cream 'Welcome to your programme' home with a lifestyle photo, a course library with photo thumbnails, and lesson pages with a listen button, lesson notes, a hands-on exercise and mark as complete. On desktop it becomes a course dashboard with a sidebar, a navy banner, continue-learning cards and a progress panel with weekly activity. Also called a vibe coding course, AI coding guardrails or an e-learning programme.">
+<meta name="claude:search" content="Vibe Coach is a companion app for building apps with AI. Its home asks what you are working on and offers playbooks for starting an app, adding a feature, fixing a bug, a long chat and shipping, each with steps, a model pick and a ready prompt. It has a searchable knowledge base of guides including lessons drawn from Anthropic, OpenAI and Microsoft, a Studio with an AI prompt generator, prompt checker and ask-anything assistant, and per-project security checks. Warm cream design with lifestyle photos; also called a vibe coding companion or AI coding guide.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14161b" media="(prefers-color-scheme: dark)">
@@ -82,9 +82,9 @@ main{padding:calc(14px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-
 <div class="shell">
 <aside class="side" aria-label="Main navigation">
   <div class="logo"><span class="m">V</span>Vibe Coach</div>
-  <div class="sgroup">Overview</div>
+  <div class="sgroup">Menu</div>
   <div id="sideNav"></div>
-  <div class="sgroup">Modules</div>
+  <div class="sgroup">Situations</div>
   <div id="sideMods"></div>
   <div class="grow"></div>
   <div class="sgroup">Settings</div>
@@ -341,9 +341,76 @@ details.more p{font-size:.9rem;color:var(--ink2);margin:8px 0 10px}
 .un .phw{width:38px;height:38px;border-radius:50%;flex:none}
 .un .t{flex:1;min-width:0}.un b{display:block;font-size:.85rem;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.un small{font-size:.72rem;color:var(--mute)}
 .seeall{display:block;width:100%;margin-top:10px;padding:10px;border-radius:999px;background:var(--lilac);color:var(--violet);font-weight:700;font-size:.85rem;text-align:center}
+/* companion pieces */
+.situ{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+@media (min-width:1024px){.situ{grid-template-columns:repeat(3,1fr)}}
+.scard{position:relative;display:block;border-radius:18px;overflow:hidden;aspect-ratio:4/4.4;box-shadow:0 14px 30px -24px rgba(40,30,15,.6);transition:transform .3s var(--ease)}
+@media (min-width:1024px){.scard{aspect-ratio:4/3}}
+.scard:hover{transform:translateY(-3px)}.scard:hover .ph{transform:scale(1.05)}
+.scard .phw{position:absolute;inset:0}
+.sov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff;background:linear-gradient(180deg,transparent 35%,rgba(15,12,8,.72))}
+.sov b{font-family:var(--serif);font-size:1.3rem;font-weight:600;line-height:1.05}
+.sov small{font-size:.75rem;opacity:.85;margin-top:4px;line-height:1.3}
+.projchip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:10px 14px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:.85rem}
+.projchip span{color:var(--mute)}.projchip b{font-weight:700}
+.projchip em{margin-left:auto;font-style:normal;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.projchip em.ok{background:var(--good-soft);color:var(--good)}.projchip em.no{background:var(--bad-soft);color:var(--bad)}
+.ask{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px}
+.msgs{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
+.msgs:empty{display:none}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:.92rem;line-height:1.5;animation:enter .3s var(--ease)}
+.msg.me{align-self:flex-end;background:var(--btn);color:var(--btn-ink);border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--bg);border-bottom-left-radius:6px}
+.msg.ai ul{margin:6px 0;padding-left:18px}
+.msg.err{color:var(--bad);background:var(--bad-soft)}
+.msg.wait{display:flex;gap:5px;padding:14px 16px}
+.msg.wait span{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1.1s infinite ease-in-out}
+.msg.wait span:nth-child(2){animation-delay:.15s}.msg.wait span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.rel{margin-top:8px;font-size:.78rem;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rel a{color:var(--violet);font-weight:600;background:var(--lilac);padding:3px 9px;border-radius:999px}
+.askf{display:flex;gap:8px;margin-top:10px}.askf .inp{flex:1;min-width:0;border-radius:999px}
+.msgs:empty+.askf{margin-top:0}
+.aifine{font-size:.72rem;color:var(--mute);margin-top:8px;padding:0 6px}
+.tier{display:grid;gap:2px;margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--lilac)}
+.tier .k{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--violet)}
+.tier b{font-family:var(--serif);font-size:1.35rem;line-height:1.1}.tier small{font-size:.85rem;color:var(--ink2)}
+.segc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:16px 0;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.segc button{height:38px;border-radius:999px;font-weight:600;font-size:.9rem;color:var(--mute);transition:background .25s,color .25s}
+.segc button[aria-selected="true"]{background:var(--btn);color:var(--btn-ink)}
+.studio>*+*{margin-top:14px}
+.meter{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 10px}
+.meter i{display:block;height:100%;background:currentColor;border-radius:6px;transition:width .5s var(--ease)}
+.res.good .meter{color:var(--good)}.res.warn .meter{color:var(--warn)}.res.bad .meter{color:var(--bad)}
+.cklist{list-style:none;padding:0!important;margin:0}
+.cklist li{padding:4px 0;font-size:.9rem}.cklist li.y{color:var(--good)}.cklist li.n{color:var(--ink2)}
+.cklist small{display:block;color:var(--mute);font-size:.8rem;padding-left:18px}
+.takeaway{margin-top:16px;padding:14px 16px;border-left:3px solid var(--bronze);background:var(--paper);border-radius:0 12px 12px 0}
+.takeaway .k{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bronze)}
+.takeaway p{font-family:var(--serif);font-size:1.25rem;line-height:1.25;margin-top:2px}
+.h3{font-size:1.5rem;margin:28px 0 10px}
+.pts{margin:0;padding-left:20px;color:var(--ink2)}.pts li{padding:5px 0}
+.quiz{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:16px}
+.qq{font-weight:600;margin-bottom:10px}
+.qo{display:block;width:100%;text-align:left;padding:12px 14px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);transition:background .2s,border-color .2s}
+.qo:hover:not(:disabled){border-color:var(--ink2)}
+.qo.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:600}
+.qo.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.qwhy{margin-top:12px;font-size:.9rem;color:var(--ink2);animation:enter .3s var(--ease)}
+.srcs{margin:0;padding-left:18px}.srcs li{padding:4px 0}.srcs a{color:var(--violet);text-decoration:underline;text-underline-offset:3px}
+.labtag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--lilac);color:var(--violet);margin-right:4px}
+.savebtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:.85rem;font-weight:600;transition:background .2s,color .2s}
+.savebtn[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.savebtn[aria-pressed="true"] path{fill:currentColor}
+.gh{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:22px 0 2px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:2px 20px 8px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .ccard{flex:0 0 230px;min-width:0;scroll-snap-align:start}
+.lnk{color:var(--violet);font-weight:600;font-size:.85rem}
+.smod[aria-current="page"]{background:var(--lilac)}
 </style>
 <main>
-  <div class="dtop"><div class="searchbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input class="inp" id="dq" type="search" placeholder="Search lessons and prompts" aria-label="Search lessons and prompts"></div></div>
+  <div class="dtop"><div class="searchbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input class="inp" id="dq" type="search" placeholder="Search guides, e.g. secrets, CORS, compact" aria-label="Search guides"></div></div>
   <div id="view"></div>
 </main>
 <aside class="rail" id="rail" aria-label="Your progress"></aside>
@@ -380,6 +447,7 @@ const I={
   steps:sv('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>'),
   prompt:sv('<path d="M5 6.5h14v9H10l-5 4z"/>'),
   grid:sv('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+  spark:sv('<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
   chart:sv('<path d="M5 19V11M10 19V5M15 19v-6M20 19V8"/>')
 };
 const CB='<span class="cb"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4l2.6 2.6L11 4.4"/></svg></span>';
@@ -391,8 +459,9 @@ const PH={hero:"1790567927946-604eaaaf44f5",video:"1610473199899-fc0ec6e204bb",p
 const LEARNPH=["learn","extra","plan","secure","tools","context"];
 function img(key,w,h,eager){const id=PH[key]||PH.extra;return '<img class="ph" src="https://images.unsplash.com/photo-'+id+'?auto=format&fit=crop&w='+w+'&h='+h+'&q=70" alt="" '+(eager?"":'loading="lazy" ')+'decoding="async" onerror="this.classList.add(\'broken\')">'}
 function photo(key,w,h,cls,eager){return '<span class="phw '+(cls||"")+'">'+img(key,w,h,eager)+'</span>'}
-const modPh=mi=>["plan","context","secure","tools","learn"][mi];
-const lessonPh=l=>l.mi===4?LEARNPH[l.k%LEARNPH.length]:modPh(l.mi);
+const modPh=mi=>({plan:"plan",context:"context",secure:"secure",tools:"tools",labs:"video",learn:"learn"})[COURSE[mi].id];
+const LABPH=["video","hero","context","plan","secure","tools","extra","learn"];
+const lessonPh=l=>{const id=COURSE[l.mi].id;return id==="learn"?LEARNPH[l.k%LEARNPH.length]:id==="labs"?LABPH[l.k%LABPH.length]:modPh(l.mi)};
 
 /* ---------- content ---------- */
 const TIERS={
@@ -516,6 +585,77 @@ const MODS=[
 ];
 
 
+/* ---------- lessons from the AI labs (summarised in our own words; each links to its source) ---------- */
+const SRC={
+  ccbp:["Anthropic · Best practices for Claude Code","https://code.claude.com/docs/en/best-practices"],
+  ctx:["Anthropic · Effective context engineering for AI agents","https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"],
+  apr:["Anthropic · Prompting best practices","https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/be-clear-and-direct"],
+  codex:["OpenAI · Codex best practices","https://developers.openai.com/codex/learn/best-practices"],
+  ghpe:["GitHub (Microsoft) · Prompt engineering for Copilot","https://docs.github.com/en/copilot/concepts/prompting/prompt-engineering"],
+  ghbp:["GitHub (Microsoft) · Best practices for using Copilot","https://docs.github.com/en/copilot/get-started/best-practices"],
+  mspe:["Microsoft Learn · Prompt engineering techniques","https://learn.microsoft.com/azure/ai-foundry/openai/concepts/prompt-engineering"],
+  msaz:["Microsoft Learn · GitHub Copilot for Azure best practices","https://learn.microsoft.com/azure/developer/github-copilot-azure/introduction#best-practices"],
+  msvibe:["Microsoft Learn · Introduction to vibe coding (free module)","https://learn.microsoft.com/training/modules/introduction-vibe-coding/"]
+};
+const LABS=[
+ {id:"labs-0",lab:"Anthropic",t:"Tell the AI what it can't see",m:4,
+  intro:"Anthropic's guide for Claude Code says current models are very good at reading your code. What they can't find is the knowledge that was never written down.",
+  take:"Write down only what the AI can't learn by reading your repo, and say what 'fixed' looks like up front.",
+  pts:["Skip explaining your folder layout or code style. The AI works that out by reading.","Do write down decisions made outside the code: a deploy process, an environment variable, a rule from a meeting.","In each prompt, name the file, describe the symptom, and say what success looks like. That saves a round of corrections.","If you have a screenshot, an error log or a file, hand it over instead of describing it.","Models tend to build the smallest thing that satisfies a request. If you want empty states, error states and polish, say so."],
+  try:"Users report [symptom]. Look at [file or folder]. Write a failing test that reproduces it, then fix it. Done when the test passes and nothing else changes.",
+  q:["Which of these belongs in your CLAUDE.md or AGENTS.md?",["The folder structure of your project","The command that deploys to production, which only you know","A list of every component in the app"],1,"The AI can read the folder structure and components itself. A deploy step that lives only in your head is exactly what it can't see."],
+  src:["ccbp"]},
+ {id:"labs-1",lab:"Anthropic",t:"Give the AI a check to run",m:4,
+  intro:"Without a way to test its work, the AI stops when the work looks done, and you become the test suite. Anthropic's advice is to give it something that comes back pass or fail.",
+  take:"Every task needs a pass-or-fail check, and you should ask to see the evidence, not just 'all tests pass'.",
+  pts:["A check can be a test file, a build, a linter, or a screenshot compared with your design.","Put the command that runs your checks in CLAUDE.md. Anthropic calls it the single most useful line there.","Say it in the prompt: 'run the tests after, and keep going until they pass'.","Ask for evidence: the command it ran and the output. A claim that tests pass tells you little on its own.","For important changes, have a fresh session that didn't write the code review it."],
+  try:"After making the change, run [test or build command]. Keep going until it passes. Then show me the exact command you ran and its output.",
+  q:["The AI says 'Done, all tests pass.' What should you ask for?",["Nothing, it said they pass","The command it ran and the output","A longer explanation of the code"],1,"Evidence beats claims. Reading the real output is faster than rerunning the check yourself."],
+  src:["ccbp"]},
+ {id:"labs-2",lab:"Anthropic",t:"Steer early, restart after two misses",m:3,
+  intro:"Anthropic recommends watching the first minute of a task, stopping the AI as soon as it drifts, and starting over rather than correcting a third time.",
+  take:"After two failed corrections, clear the chat and write one better prompt that includes what you learned.",
+  pts:["Press Esc in Claude Code to stop mid-action without losing the work so far.","Rewind to an earlier point when an approach doesn't work out. Commit to git as well, because rewind doesn't cover every change.","A third correction adds to a conversation already full of failed attempts. A fresh start with a better prompt usually wins.","Clear between unrelated tasks. Every turn re-reads the whole conversation, so old tasks keep costing you.","When you compact, say what to keep, for example the API changes and the test commands."],
+  try:"/clear\nWe tried [approach A] and [approach B]; both failed because [reason]. New task: [one sentence]. Avoid [what failed]. Plan first, then implement.",
+  q:["You've corrected the same bug twice and it's still wrong. What's the best next move?",["Correct it a third time with more detail","Clear the chat and write one new prompt that includes what you learned","Switch to a bigger model and keep the same chat"],1,"The failed attempts stay in the conversation and keep being re-read. A clean start with a better prompt usually works better."],
+  src:["ccbp"]},
+ {id:"labs-3",lab:"Anthropic",t:"Context is an attention budget",m:5,
+  intro:"Anthropic's engineering team describes context as a limited budget. As a conversation grows, a model gets worse at recalling what's in it, an effect they call context rot.",
+  take:"Give the AI the smallest set of high-value information it needs, not everything you have.",
+  pts:["More text in the chat doesn't mean better answers. Past a point, recall gets worse.","Aim for instructions at the right level: not rigid if-this-then-that rules, and not vague 'be helpful' either.","Keep the set of tools you switch on small and distinct. If you can't tell which tool should be used, neither can the AI.","For long work, keep notes outside the chat (a plan file or to-do list) and reload only what you need.","Send big searches to a subagent so only the summary comes back into your main chat."],
+  try:"Before we continue, write a short NOTES.md with: the goal, what's done, decisions made, and the next three steps. Keep it under 200 words.",
+  q:["Why can pasting your whole codebase into a chat make results worse?",["It can't; more context is always better","Models recall less accurately as context grows, so key details get lost","The AI refuses long messages"],1,"Anthropic calls this context rot: attention is spread thinner as the context grows."],
+  src:["ctx"]},
+ {id:"labs-4",lab:"OpenAI",t:"Goal, context, constraints, done when",m:4,
+  intro:"OpenAI's Codex guide suggests four parts for a good coding prompt, and recommends asking for a plan first when a task is complex or fuzzy.",
+  take:"Every prompt: what you want, where to look, what not to do, and how you'll know it's finished.",
+  pts:["Goal: what you're trying to change or build.","Context: the files, folders, docs, examples or errors that matter.","Constraints: your standards, architecture, safety rules and conventions.","Done when: what must be true to finish, such as tests passing.","For a fuzzy idea, ask the AI to interview you first, then plan, then build."],
+  try:"Goal: [what to build or change]\nContext: [files, errors, examples]\nConstraints: [no new libraries, keep the current design, etc.]\nDone when: [tests pass / I can click X and see Y]\nStart with a short plan and wait for my OK.",
+  q:["Which part do most vibe-coding prompts leave out?",["The goal","Done when: how to know it's finished","The name of the AI tool"],1,"Without a finish line, the AI decides for itself when to stop, which is often too early or too late."],
+  src:["codex"]},
+ {id:"labs-5",lab:"OpenAI",t:"Make your rules reusable",m:4,
+  intro:"Once a way of prompting works, stop retyping it. OpenAI's Codex guide calls AGENTS.md an open-format README for AI agents. Claude Code reads CLAUDE.md and GitHub Copilot reads custom instruction files in the same way.",
+  take:"Keep one short instructions file per project, and add a rule only when the AI makes the same mistake twice.",
+  pts:["Cover: the project layout, how to run it, the build, test and lint commands, conventions, do-not rules, and what 'done' means.","Short and precise beats long and vague.","When the AI repeats a mistake, ask it for a quick retrospective and add the lesson as a rule.","If the file grows, keep the main file short and point to separate files for things like code review.","The same idea works across tools: AGENTS.md (Codex), CLAUDE.md (Claude Code), custom instructions (Copilot)."],
+  try:"Draft an AGENTS.md (or CLAUDE.md) for this project under 40 lines: layout, run/build/test commands, conventions, do-not rules, and what 'done' means. Don't include anything you can learn by reading the code.",
+  q:["When should you add a new rule to AGENTS.md or CLAUDE.md?",["Whenever you think of one","When the AI makes the same mistake twice","Never; the file should stay empty"],1,"Rules based on real, repeated problems stay short and useful."],
+  src:["codex","ghpe"]},
+ {id:"labs-6",lab:"Microsoft",t:"Be specific, break it down, iterate",m:4,
+  intro:"GitHub's Copilot docs and Microsoft Learn agree on the basics: be specific, split big tasks into small ones, give examples, and refine instead of expecting perfection first time.",
+  take:"Small, specific requests in a clean thread beat one giant request in a cluttered one.",
+  pts:["Break complex tasks into simple steps, then ask for one step at a time.","Give an example of the input or output you want.","Start a new thread for a new task, and remove history that's no longer relevant.","Give the model an 'out': say 'answer not found if it isn't in the file' so it doesn't make something up.","Clean, consistently styled code gets better suggestions, because the AI copies what it sees."],
+  try:"Step 1 only: [first small step]. Here is an example of the output I want: [example]. If you are unsure about anything, say so instead of guessing.",
+  q:["What does giving the model an 'out' mean?",["Letting it end the chat","Telling it what to say when it can't find the answer, so it doesn't invent one","Asking it to log out of tools"],1,"Microsoft Learn suggests an alternative answer like 'not found' to reduce made-up responses."],
+  src:["ghpe","ghbp","mspe"]},
+ {id:"labs-7",lab:"Microsoft",t:"Review everything, share no secrets",m:3,
+  intro:"Microsoft's guidance for GitHub Copilot sets a few rules that apply to every AI coding tool: check what it produces before you act on it, and keep secrets out of both code and prompts.",
+  take:"Treat AI output like a pull request from a fast new teammate: review it, and never hand it your keys.",
+  pts:["Review every AI response for correctness and consequences, including cost and security, before acting on it.","Never save secrets or credentials in source code.","Never paste secrets into a prompt or a question.","Use agent modes carefully: set limits on what the AI may change before letting it act for you.","For a structured next step, Microsoft Learn has a free 'Introduction to vibe coding' module."],
+  try:"Review this diff as a security engineer before I merge it. List exposed secrets, missing permission checks and unsafe input handling, ranked by severity. Don't change any code yet.",
+  q:["Where is it safe to put an API key?",["In the prompt, so the AI can test it","In the source code, in a file named config.js","In an environment variable on the server, and never in the chat"],2,"Keys belong in server-side environment variables. Anything in a prompt or in the code can leak."],
+  src:["msaz","msvibe"]}
+];
+
 /* ---------- course structure ---------- */
 const SECX={
  "Secrets":["Leaked keys are the most common and most expensive mistake in AI-built apps. Work through each check for the project you are about to ship.","Keys live in environment variables on the server, and any key that has ever been exposed gets rotated."],
@@ -540,6 +680,7 @@ const COURSE=[
   ["tools-0","Match the tool to the job",4,"Skills, connectors, subagents, plan mode and hooks each solve one problem. Picking the wrong one costs context or adds risk.","Choose by goal, and switch on only what the current project uses."],
   ["tools-1","How the tools compare",3,"What each tool is for, and what it costs you in context.","Hooks and subagents are the cheapest. CLAUDE.md is read every session, so keep it short."],
   ["tools-2","Audit your setup",2,"Ask your AI to list what it has loaded and what you could switch off.","Review your setup whenever a project changes direction."]]},
+ {id:"labs",title:"From the AI labs",desc:"What Anthropic, OpenAI and Microsoft recommend for coding with AI.",lessons:LABS.map(b=>[b.id,b.t,b.m,b.intro,b.take])},
  {id:"learn",title:"Coding fundamentals",desc:"Short lessons on the parts of an app that AI hides from you, and that cause problems later.",lessons:LESSONS.map((l,i)=>["learn-"+i,l[0],3,l[1],l[2]]).concat([["learn-14","Check your understanding",5,"Use your AI as a tutor. It quizzes you on what you have read, using your own app as the example.","Review any lesson you missed, then quiz yourself again in a week."]])}
 ];
 const LS=[];COURSE.forEach((m,mi)=>m.lessons.forEach((l,k)=>LS.push({id:l[0],mi,k,title:l[1],mins:l[2],intro:l[3],take:l[4]})));
@@ -547,11 +688,11 @@ const byId=id=>LS.find(l=>l.id===id);
 const TOTALMIN=LS.reduce((a,l)=>a+l.mins,0);
 
 
-const MODSHORT=["Plan","Context","Security","Tools","Basics"];
+const LABMAP={};LABS.forEach(b=>{LABMAP[b.id]=b});
 
 /* ---------- state (keys kept from earlier versions) ---------- */
 const S={task:load("vc.task","build"),scope:load("vc.scope",SCOPE.map(()=>false)),flags:load("vc.flags",{public:true}),health:load("vc.health",HEALTH.map(()=>false)),
-  projects:load("vc.projects",["My app"]),sec:load("vc.sec",{}),done:load("vc.done",{}),doneAt:load("vc.doneAt",{}),idea:load("vc.idea",""),stack:load("vc.stack",STACKS[0]),want:load("vc.want",0)};
+  projects:load("vc.projects",["My app"]),sec:load("vc.sec",{}),done:load("vc.done",{}),doneAt:load("vc.doneAt",{}),idea:load("vc.idea",""),stack:load("vc.stack",STACKS[0]),want:load("vc.want",0),saved:load("vc.saved",{}),pb:load("vc.pb",{}),quiz:load("vc.quiz",{}),gen:Object.assign({type:"feature",what:"",ctx:"",done:"",tool:"Claude Code"},load("vc.gen",{})),checkDraft:load("vc.check","")};
 if(!Array.isArray(S.projects)||!S.projects.length)S.projects=["My app"];
 S.cur=load("vc.cur",S.projects[0]);if(S.projects.indexOf(S.cur)<0)S.cur=S.projects[0];
 (function migrate(){const L=load("vc.learned",{});let ch=false;Object.keys(L).forEach(k=>{if(L[k]&&!S.done["learn-"+k]){S.done["learn-"+k]=true;ch=true}});if(ch)save("vc.done",S.done)})();
@@ -563,7 +704,7 @@ function setDone(id,on){if(on){S.done[id]=true;S.doneAt[id]=Date.now()}else{dele
 
 /* ---------- cross-device sync ---------- */
 const SYNC_API="https://vibe-coach-cloudflare.nikkimasani.workers.dev/api/sync/";
-const SKEYS=["task","scope","flags","health","projects","sec","done","doneAt","idea","stack","want","cur"];
+const SKEYS=["task","scope","flags","health","projects","sec","done","doneAt","saved","pb","quiz","gen","idea","stack","want","cur"];
 const SY={code:load("vc.sync",""),updated:load("vc.updated",0),last:load("vc.lastsync",0),state:"idle",msg:"",busy:false};
 let pushT=null,applying=false;
 function raw(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -677,94 +818,239 @@ function secBody(gi){
 function bodyFor(l){if(BODY[l.id])return BODY[l.id]();if(l.id.indexOf("secure-")===0)return secBody(+l.id.slice(7));return ""}
 function promptFor(l){if(l.id.indexOf("learn-")===0&&l.id!=="learn-14")return code("ls"+l.k,LESSONS[l.k][3],"Ask your AI to go deeper");return ""}
 
-/* ---------- views ---------- */
-function greeting(){const h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
-function vHome(){
-  const nx=nextLesson(),started=doneN()>0;
-  const phone='<div class="phoneonly"><div class="hello"><div><p class="greet">'+greeting()+',</p><h1 class="h1">Welcome to<br>your programme</h1></div><span class="avatar" aria-hidden="true">'+I.user+'</span></div>'
-   +photo("hero",1000,780,"herop",true)
-   +'<h2 class="h2">You\'re in the right place.</h2><p class="lead">Practical lessons, clear guidance and ready-to-use prompts to help you build apps with AI, safely and without wasting your usage.</p>'
-   +(nx?'<a class="pill" href="#l-'+nx.id+'" data-go="l-'+nx.id+'">'+(started?"Continue your journey":"Start your journey")+I.arrow+'</a>':'<a class="pill" href="#library" data-go="library">Review the library'+I.arrow+'</a>')
-   +(nx&&started?'<div class="sechead"><h2>Up next</h2></div><a class="next" href="#l-'+nx.id+'" data-go="l-'+nx.id+'">'+photo(lessonPh(nx),200,200)+'<span style="flex:1;min-width:0"><span class="k">Module '+(nx.mi+1)+' · Lesson '+(nx.k+1)+'</span><b>'+esc(nx.title)+'</b><span class="bar"><i data-w="'+pct()+'"></i></span></span></a>':'')
-   +'<div class="sechead"><h2>Your modules</h2><a href="#library" data-go="library">See all</a></div><div class="rows">'+COURSE.map((m,mi)=>modRow(mi)).join("")+'</div></div>';
-  return phone+dashHome();
+/* ---------- AI helpers ---------- */
+const AI_API="https://vibe-coach-cloudflare.nikkimasani.workers.dev/api/ai";
+async function aiCall(mode,input,extra){
+  const r=await fetch(AI_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({mode,input},extra||{}))});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||!j||!j.text)throw new Error((j&&j.error)||"The AI couldn't answer right now. Try again in a moment.");
+  return j.text;
 }
-function modRow(mi){const m=COURSE[mi],d=modDone(mi),t=m.lessons.length;return '<a class="row" href="#m-'+m.id+'" data-go="m-'+m.id+'">'+photo(modPh(mi),200,200)+'<span class="t"><span class="k">Module '+(mi+1)+'</span><b>'+esc(m.title)+'</b><small>'+t+' lessons'+(d?' · '+d+' done':'')+'</small></span>'+(d===t?'<span class="ok">'+sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'</span>':I.chevR)+'</a>'}
-const star=(x,y,s)=>'<svg class="star" viewBox="0 0 24 24" style="left:'+x+'%;top:'+y+'%;width:'+s+'px;height:'+s+'px" aria-hidden="true"><path d="M12 1c.6 6 5 10.4 11 11-6 .6-10.4 5-11 11-.6-6-5-10.4-11-11 6-.6 10.4-5 11-11z"/></svg>';
-function dashHome(){
-  const nx=nextLesson();
-  const cont=LS.filter(l=>!S.done[l.id]).slice(0,3);
-  return '<div class="dash"><div class="banner">'+star(52,14,26)+star(62,62,18)+star(44,70,12)
-   +'<div><small>Online course</small><h1>Build with AI the right way, one lesson at a time</h1>'+(nx?'<a class="pill" href="#l-'+nx.id+'" data-go="l-'+nx.id+'">'+(doneN()?"Continue":"Start now")+I.arrow+'</a>':'')+'</div>'+photo("hero",480,360,"",true)+'</div>'
-   +'<div class="statrow">'+[0,1,2].map(mi=>{const m=COURSE[mi];return '<a class="stat" href="#m-'+m.id+'" data-go="m-'+m.id+'">'+photo(modPh(mi),100,100)+'<span><small>'+modDone(mi)+'/'+m.lessons.length+' done</small><b>'+esc(m.title)+'</b></span></a>'}).join("")+'</div>'
-   +'<div class="sechead"><h2>Continue learning</h2><a href="#library" data-go="library">See all</a></div>'
-   +'<div class="cards">'+cont.map(l=>'<a class="ccard" href="#l-'+l.id+'" data-go="l-'+l.id+'">'+photo(lessonPh(l),600,380)+'<span class="cb2"><span class="tag">'+MODSHORT[l.mi]+'</span><b>'+esc(l.title)+'</b><small>Lesson '+(l.k+1)+' of '+COURSE[l.mi].lessons.length+' · '+l.mins+' min</small></span></a>').join("")+'</div>'
-   +'<div class="sechead"><h2>Your lessons</h2><a href="#library" data-go="library">See all</a></div>'
-   +'<table class="ltable"><thead><tr><th>Lesson</th><th>Module</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody>'
-   +LS.filter(l=>!S.done[l.id]).slice(0,6).map(l=>'<tr><td><span class="lk">'+photo(lessonPh(l),80,80)+esc(l.title)+'</span></td><td><span class="tag">'+MODSHORT[l.mi]+'</span></td><td>'+l.mins+' min</td><td><span class="st n">Not started</span></td><td><a class="open" href="#l-'+l.id+'" data-go="l-'+l.id+'">Open</a></td></tr>').join("")+'</tbody></table></div>';
+const STOP=new Set("the and for you your with that this what how when why are can does into from have about should will just make made use using get got not but was its it's i'm my me our".split(" "));
+function words(s){return String(s).toLowerCase().match(/[a-z0-9.]+/g)||[]}
+function articleText(l){const lb=LABMAP[l.id];return l.title+". "+l.intro+" "+l.take+(lb?" "+lb.pts.join(" "):"")}
+function retrieve(q,k){
+  const qs=words(q).filter(w=>w.length>2&&!STOP.has(w));if(!qs.length)return [];
+  return LS.map(l=>{const t=words(l.title).join(" "),b=words(articleText(l)).join(" ");let s=0;qs.forEach(w=>{if(t.indexOf(w)>=0)s+=3;if(b.indexOf(w)>=0)s+=1});return{l,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k||4).map(x=>x.l);
 }
-let libFilter="All",libQ="";
-function vLibrary(){
-  const f=["All","In progress","Not started","Completed"];
-  const mods=COURSE.map((m,mi)=>mi).filter(mi=>{const d=modDone(mi),t=COURSE[mi].lessons.length;return libFilter==="All"||(libFilter==="Completed"&&d===t)||(libFilter==="Not started"&&d===0)||(libFilter==="In progress"&&d>0&&d<t)});
-  const q=libQ.toLowerCase().trim();
-  const list=q?LS.filter(l=>(l.title+" "+l.intro).toLowerCase().indexOf(q)>=0).map(lessonRow).join("")||'<p class="pcount">No lessons match "'+esc(libQ)+'".</p>':(mods.map(modRow).join("")||'<p class="pcount">No modules here yet.</p>');
-  return '<div class="toptitle"><h1>Course Library</h1><button class="iconbtn phoneonly" data-act="libsearch" aria-label="Search lessons">'+I.search+'</button></div>'
-   +'<div class="searchbox" id="libSearch"'+(q?"":' hidden')+'>'+I.search+'<input class="inp" id="lq" type="search" placeholder="Search lessons" value="'+esc(libQ)+'" aria-label="Search lessons"></div>'
-   +'<div class="chips" role="group" aria-label="Filter modules">'+f.map(c=>'<button class="chip" data-lib="'+c+'" aria-pressed="'+(c===libFilter)+'">'+c+'</button>').join("")+'</div><div class="rows" id="libRows">'+list+'</div>';
+const ctxFor=ls=>ls.map(l=>"### "+l.title+"\n"+articleText(l)).join("\n\n");
+const ASK={};
+function askBox(id,placeholder,scope){
+  const h=ASK[id]||[];
+  return '<div class="ask" data-scope="'+(scope||"")+'"><div class="msgs" id="msgs-'+id+'">'+h.map(m=>msgHTML(m)).join("")+'</div><form class="askf" data-askform="'+id+'"><input class="inp" id="askIn-'+id+'" type="text" autocomplete="off" placeholder="'+esc(placeholder||"Ask anything about building with AI")+'" aria-label="Your question"><button class="btn" type="submit">Ask</button></form><p class="aifine">Answers come from an AI using this guide\'s knowledge base. Check anything important.</p></div>';
 }
-function lessonRow(l){const d=S.done[l.id];return '<a class="row" href="#l-'+l.id+'" data-go="l-'+l.id+'">'+photo(lessonPh(l),200,200)+'<span class="t"><span class="k">Module '+(l.mi+1)+' · Lesson '+(l.k+1)+'</span><b>'+esc(l.title)+'</b><small>'+l.mins+' min'+(d?' · Completed':'')+'</small></span>'+(d?'<span class="ok">'+sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'</span>':I.chevR)+'</a>'}
-function vModule(id){
-  const mi=COURSE.findIndex(c=>c.id===id),m=COURSE[mi],d=modDone(mi),t=m.lessons.length;
-  return '<a class="back" href="#library" data-go="library">'+I.chevL+'Course Library</a>'
-   +'<div class="mbanner phw">'+img(modPh(mi),1200,680,true)+'<div class="ov"><small>Module '+(mi+1)+' · '+t+' lessons</small><h1>'+esc(m.title)+'</h1></div></div>'
-   +'<p class="mdesc">'+esc(m.desc)+'</p><div class="mprog"><span class="bar"><i data-w="'+Math.round(d/t*100)+'"></i></span><span>'+d+' of '+t+' done</span></div>'
-   +'<div class="rows" style="margin-top:14px">'+LS.filter(l=>l.mi===mi).map(lessonRow).join("")+'</div>';
+function msgHTML(m){
+  if(m.role==="user")return '<div class="msg me">'+esc(m.content)+'</div>';
+  if(m.role==="wait")return '<div class="msg ai wait" aria-label="Thinking"><span></span><span></span><span></span></div>';
+  if(m.role==="err")return '<div class="msg ai err">'+esc(m.content)+'</div>';
+  return '<div class="msg ai">'+fmt(m.content)+(m.rel&&m.rel.length?'<div class="rel">Related: '+m.rel.map(id=>{const l=byId(id);return l?'<a href="#g-'+id+'" data-go="g-'+id+'">'+esc(l.title)+'</a>':""}).join("")+'</div>':"")+'</div>';
 }
-function vLesson(l){
-  const m=COURSE[l.mi],d=!!S.done[l.id],idx=LS.indexOf(l),prev=LS[idx-1],next=LS[idx+1];
-  const notesLab=l.id.indexOf("learn-")===0&&l.id!=="learn-14"?"Why it matters":"Key takeaway";
-  const body=bodyFor(l),pr=promptFor(l),dur=Math.max(30,Math.round((l.title+" "+l.intro+" "+l.take).split(/\s+/).length/2.5));
-  return '<div class="ltop"><a class="back" href="#m-'+m.id+'" data-go="m-'+m.id+'">'+I.chevL+'Module '+(l.mi+1)+'</a><a class="iconbtn" href="#m-'+m.id+'" data-go="m-'+m.id+'" aria-label="All lessons in this module">'+I.grid+'</a></div>'
-   +'<div class="player">'+img(l.mi===4?lessonPh(l):"video",1200,750,true)+'<span class="shade"></span><span class="plabel">Listen · '+l.mins+' min lesson</span>'
-   +'<button class="play" data-act="listen" aria-label="Listen to this lesson"><svg viewBox="0 0 24 24" id="playIc"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>'
+function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,'<span class="kbd">$1</span>').replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g,m=>"<ul>"+m.replace(/\n/g,"")+"</ul>").replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>")}
+async function doAsk(id){
+  const inp=document.getElementById("askIn-"+id);if(!inp)return;const q=inp.value.trim();if(!q)return;inp.value="";
+  const box=inp.closest(".ask"),scope=box&&box.dataset.scope;
+  const h=ASK[id]=ASK[id]||[];h.push({role:"user",content:q});
+  let rel=retrieve(q,4);if(scope&&byId(scope)&&rel.indexOf(byId(scope))<0)rel=[byId(scope)].concat(rel).slice(0,4);
+  const paint=()=>{const m=document.getElementById("msgs-"+id);if(m){m.innerHTML=(ASK[id]||[]).map(msgHTML).join("");m.lastElementChild&&m.lastElementChild.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"})}};
+  h.push({role:"wait"});paint();
+  try{const text=await aiCall("ask",q,{context:ctxFor(rel),history:h.filter(m=>m.role==="user"||m.role==="assistant").slice(-7,-1)});h.pop();h.push({role:"assistant",content:text,rel:rel.slice(0,3).map(l=>l.id)})}
+  catch(e){h.pop();h.push({role:"err",content:e.message+(location.protocol.indexOf("http")!==0?" (The assistant works on the live site, not in this preview.)":"")})}
+  paint();
+}
+
+/* ---------- playbooks: the companion part ---------- */
+const PLAYS=[
+ {id:"new",t:"Starting a new app",s:"From idea to a first working version",ph:"hero",tier:"everyday",
+  steps:["Have the AI interview you about the idea before any code. Ask it to write a short SPEC.md.","Open a fresh chat and paste the kickoff prompt below.","Approve a short plan before it builds.","Ask for the smallest version that works end to end, then test it yourself.","Commit to git as soon as it works.","Have it draft a short CLAUDE.md or AGENTS.md with the decisions you made.","Before anyone else sees it, run the security must-haves."],
+  tool:"kickoff",rel:["labs-0","labs-4","labs-5","plan-2"]},
+ {id:"feature",t:"Adding a feature",s:"Small, planned steps on a working app",ph:"plan",tier:"everyday",
+  steps:["Commit the current working version.","Run the scope check below. If it says split, split it.","Ask for a plan first (plan mode in Claude Code, Codex or Copilot) and cut anything you didn't ask for.","Paste the prompt below with your details filled in.","Give it a check to run, and ask for the command and its output.","Read the diff before you accept it, then commit."],
+  tool:"scope",gen:"feature",rel:["labs-1","labs-4","plan-1","context-3"]},
+ {id:"bug",t:"Fixing a bug",s:"Reproduce it, fix once, verify",ph:"tools",tier:"deep",
+  steps:["Copy only the first lines of the error and the file it names.","Ask the AI to reproduce the bug with a failing test before fixing it.","Allow one fix at a time, and check it against the test.","If two attempts fail, clear the chat and write one new prompt that says what failed.","When it passes, ask what caused it, so you recognise it next time.","Commit the fix with a clear message."],
+  tool:"none",gen:"bug",rel:["learn-8","labs-2","labs-1","context-3"]},
+ {id:"long",t:"My chat is getting long",s:"Decide: keep going, compact or restart",ph:"context",tier:"fast",
+  steps:["Run the health check below.","If it says compact, tell it what to keep, for example: /compact keep the API changes and test commands.","If it says restart, paste the handoff prompt into the old chat.","Open a fresh chat and paste the handoff note first.","From now on, use one chat per task."],
+  tool:"health",rel:["labs-3","context-0","context-1","context-2"]},
+ {id:"ship",t:"Getting ready to ship",s:"Security must-haves for this project",ph:"secure",tier:"top",
+  steps:["Tick each must-have below for this project.","Move any key you find into environment variables in Vercel or Cloudflare.","Rotate any key that was ever pasted into a chat or committed.","Test with two accounts that neither can see the other's data.","Have a fresh session review the diff as a security engineer.","Deploy, then open the live site and try the main flow yourself."],
+  tool:"ship",rel:["labs-7","secure-0","secure-2","learn-2"]},
+ {id:"learn",t:"Understanding the code",s:"Make sense of what the AI wrote",ph:"learn",tier:"fast",
+  steps:["Pick one file or error you don't understand.","Paste only the relevant lines, not the whole file.","Ask for a plain-language explanation and one way it could break.","Look up any term you don't know in Guides.","Ask the AI to quiz you on it with three short questions."],
+  tool:"none",gen:"explain",rel:["learn-0","learn-8","learn-6","learn-14"]}
+];
+const playById=id=>PLAYS.find(p=>p.id===id);
+function shipList(){
+  const ck=S.sec[S.cur]||{};
+  return '<div class="ex"><div class="projbar"><select id="projSel" class="inp" aria-label="Project">'+S.projects.map(p=>'<option'+(p===S.cur?" selected":"")+' value="'+esc(p)+'">'+esc(p)+'</option>').join("")+'</select><button class="btn sec" data-go="more" data-anchor="projects">Manage</button></div>'
+   +ALLSEC.filter(i=>i[1]==="must").map(it=>'<div class="sitem" id="it-'+it[0]+'"><button class="opt" data-sec="'+it[0]+'" aria-pressed="'+!!ck[it[0]]+'">'+CB+'<span class="tx"><b>'+esc(it[2])+'</b></span></button><details class="more"><summary>Why it matters</summary><p>'+esc(it[3])+'</p>'+code("q-"+it[0],it[4],"Ask your AI")+'</details></div>').join("")+res("secOut",secRes())+'</div><p class="sp">The "should" checks are in Guides › Security.</p>';
+}
+function vPlay(id){
+  const p=playById(id),st=S.pb[id]||{},n=p.steps.filter((x,i)=>st[i]).length,tier=TIERS[p.tier];
+  let tool="";
+  if(p.tool==="kickoff")tool=BODY["plan-2"]();
+  else if(p.tool==="scope")tool='<div class="ex">'+SCOPE.map((s,i)=>chk("scope",i,s[0],S.scope[i])).join("")+res("scopeOut",scopeRes())+'</div>';
+  else if(p.tool==="health")tool='<div class="ex">'+HEALTH.map((s,i)=>chk("health",i,s,S.health[i])).join("")+res("healthOut",healthRes())+'</div>'+code("handoff",HANDOFF,"Handoff prompt");
+  else if(p.tool==="ship")tool=shipList();
+  const gen=p.gen?code("pgen",genText(Object.assign({},S.gen,{type:p.gen})),"Prompt for this situation")+'<p class="sp">Want it tailored? <a class="lnk" href="#studio" data-go="studio" data-stype="'+p.gen+'">Open it in Studio</a> to fill in your details.</p>':"";
+  return '<a class="back" href="#home" data-go="home">'+I.chevL+'Home</a>'
+   +'<div class="mbanner phw">'+img(p.ph,1200,680,true)+'<div class="ov"><small>Playbook</small><h1>'+esc(p.t)+'</h1></div></div>'
+   +'<div class="tier"><span class="k">Model to use</span><b>'+esc(tier.n)+'</b><small>'+esc(tier.m)+'</small></div>'
+   +'<div class="sechead"><h2>Steps</h2><button class="lnk" data-pbreset="'+id+'">Start over</button></div><div class="ex" id="pbsteps">'
+   +p.steps.map((s,i)=>'<button class="opt" data-pb="'+id+'" data-i="'+i+'" aria-pressed="'+!!st[i]+'">'+CB+'<span class="tx"><b>'+esc(s)+'</b></span></button>').join("")
+   +'<div class="res" id="pbOut"><span class="lab">'+n+' of '+p.steps.length+' done</span></div></div>'
+   +(tool?'<div class="sechead"><h2>'+(p.tool==="kickoff"?"Kickoff prompt":p.tool==="scope"?"Scope check":p.tool==="health"?"Health check":"Must-haves for "+esc(S.cur))+'</h2></div>'+tool:"")
+   +(gen?'<div class="sechead"><h2>Prompt</h2></div>'+gen:"")
+   +'<div class="sechead"><h2>Read more</h2></div><div class="rows">'+p.rel.map(r=>byId(r)).filter(Boolean).map(guideRow).join("")+'</div>'
+   +'<div class="sechead"><h2>Ask about this</h2></div>'+askBox("pb-"+id,"e.g. what should my SPEC.md include?");
+}
+
+/* ---------- prompt generator + checker ---------- */
+const GTYPES=[["new","New app"],["feature","Feature"],["bug","Bug fix"],["refactor","Refactor"],["review","Review"],["explain","Explain"]];
+const GTOOLS=["Claude Code","Claude chat","Cursor","ChatGPT / Codex","GitHub Copilot"];
+const TOOLTIP={"Claude Code":"In Claude Code, press Shift+Tab for plan mode, and type @ to attach a file.","Claude chat":"In Claude chat, attach the files or screenshots, and start a new chat for each task.","Cursor":"In Cursor, type @ to attach files, and plan before switching to an agent.","ChatGPT / Codex":"In Codex, use /plan for a plan first, and keep AGENTS.md short.","GitHub Copilot":"In Copilot Chat, use #file or @workspace to add context, and start a new thread per task."};
+const GTIER={new:"everyday",feature:"everyday",bug:"deep",refactor:"deep",review:"top",explain:"fast"};
+function genText(g){
+  g=g||S.gen;const what=(g.what||"").trim()||"[what you want, in one or two sentences]",ctx=(g.ctx||"").trim(),done=(g.done||"").trim();
+  if(g.type==="new"){const keep=S.idea;S.idea=g.what||S.idea;const t=kickText();S.idea=keep;return t}
+  if(g.type==="explain")return "Explain this in plain language for someone who builds with AI but is new to code:\n"+(ctx||"[paste the lines or the error]")+"\n\n"+(g.what?"What I want to understand: "+g.what+"\n":"")+"Then tell me one way this could break, and one question to check I understood.";
+  if(g.type==="review")return "Review "+(ctx||"[the diff or files]")+" as a careful senior engineer who did not write it.\nFocus: "+what+"\nList problems ranked by severity: bugs, missing permission checks, exposed secrets, unsafe input handling, and anything that breaks existing behaviour.\nFor each, say where it is and the smallest fix. Don't change any code yet.";
+  const L=["Goal: "+what,"Context: "+(ctx||"[files, folders, error lines or screenshots to look at]"),"Constraints:","- Only change what this task needs. No new libraries unless you ask me first."];
+  if(g.type==="bug")L.push("- Reproduce the bug with a failing test before fixing it.","- One fix at a time.");
+  if(g.type==="feature")L.push("- Follow the patterns already used in this codebase.");
+  if(g.type==="refactor")L.push("- Behaviour must not change. Tests must pass before and after.");
+  if(S.flags.data)L.push("- Keep data access rules in place: users only see their own rows.");
+  if(S.flags.auth)L.push("- Check permissions on the server for any route you touch.");
+  L.push("- Never put secrets in code. Use environment variables.","Done when: "+(done||"[a test passes / I can click X and see Y]"),"How to work:");
+  if(g.type!=="bug")L.push("- Give me a short plan first and wait for my OK.");
+  L.push("- After the change, run the relevant test or build and show me the command and its output.","- If the same fix fails twice, stop and tell me what you learned.");
+  return L.join("\n");
+}
+const CHECKS=[
+ ["goal","Clear goal",t=>t.trim().split(/\s+/).length>=8,"Say what you want in one or two full sentences."],
+ ["ctx","Points to context",t=>/[\w-]+\.(js|ts|tsx|jsx|py|html|css|md|json|sql|go|rb|php|swift|kt)\b|@\w|#file|\bsrc\/|\/[\w-]+\/|error|screenshot|log/i.test(t),"Name the files, folders or error to look at."],
+ ["cons","Has constraints",t=>/\b(don't|do not|only|no new|avoid|must|never|without|keep)\b/i.test(t),"Add limits, like 'no new libraries' or 'don't touch other files'."],
+ ["done","Says when it's done",t=>/(done when|until|passes|should (show|return|work)|expect|so that i can|success)/i.test(t),"Say what 'done' looks like: a test passes, or what you'll see."],
+ ["plan","Asks for a plan or check",t=>/\b(plan|run the|test|verify|check|show me the (command|output))\b/i.test(t),"Ask for a plan first, or for it to run a test and show the output."],
+ ["stop","Has a stop rule",t=>/(stop|if (it|this|the fix) fails|three times|twice|ask me)/i.test(t),"Add a stop rule: 'if it fails twice, stop and explain'."]
+];
+function checkRes(t){
+  if(!t.trim())return["",'<span class="lab">Score</span><b class="big">Paste a prompt to check it</b><p>It updates as you type. Nothing is sent anywhere until you choose to rewrite it with AI.</p>'];
+  const ok=CHECKS.filter(c=>c[2](t)),miss=CHECKS.filter(c=>!c[2](t)),n=ok.length,cls=n>=5?"good":n>=3?"warn":"bad";
+  return[cls,'<span class="lab">Score · '+n+' of '+CHECKS.length+'</span><b class="big">'+(n>=5?"Strong prompt.":n>=3?"Good start. A few gaps.":"Too vague. Add the basics.")+'</b><div class="meter"><i style="width:'+Math.round(n/CHECKS.length*100)+'%"></i></div><ul class="cklist">'+CHECKS.map(c=>'<li class="'+(c[2](t)?"y":"n")+'">'+(c[2](t)?"✓ ":"○ ")+c[1]+(c[2](t)?"":' <small>'+c[3]+'</small>')+'</li>').join("")+'</ul>'];
+}
+let stab="generate";
+function vStudio(){
+  const g=S.gen,seg=[["generate","Generate"],["check","Check"],["ask","Ask"]];
+  let body="";
+  if(stab==="generate"){const tier=TIERS[GTIER[g.type]||"everyday"];
+    body='<div class="ex"><div class="field"><label>What kind of task?</label></div><div class="tags">'+GTYPES.map(t=>'<button class="chip" data-gtype="'+t[0]+'" aria-pressed="'+(t[0]===g.type)+'">'+t[1]+'</button>').join("")+'</div>'
+     +'<div class="field"><label for="gWhat">'+(g.type==="new"?"What are you building?":g.type==="explain"?"What do you want to understand?":"What do you want?")+'</label><textarea id="gWhat" class="inp" placeholder="'+(g.type==="bug"?"Login fails after the session times out":"Add a dark mode toggle to the settings page")+'">'+esc(g.what||"")+'</textarea></div>'
+     +(g.type==="new"?'':'<div class="field"><label for="gCtx">'+(g.type==="explain"?"The code or error":"Files, errors or screenshots (optional)")+'</label><textarea id="gCtx" class="inp" style="min-height:60px" placeholder="src/auth/session.js, the first lines of the error">'+esc(g.ctx||"")+'</textarea></div>')
+     +(["new","explain","review"].indexOf(g.type)<0?'<div class="field"><label for="gDone">Done when (optional)</label><input id="gDone" class="inp" type="text" value="'+esc(g.done||"")+'" placeholder="The auth tests pass and I stay logged in after 30 minutes"></div>':'')
+     +'<div class="field" style="padding-bottom:16px"><label for="gTool">Tool</label><select id="gTool" class="inp">'+GTOOLS.map(t=>'<option'+(t===g.tool?" selected":"")+'>'+t+'</option>').join("")+'</select></div></div>'
+     +'<div class="tier"><span class="k">Model to use</span><b>'+esc(tier.n)+'</b><small>'+esc(tier.m)+'</small></div>'
+     +code("gOut",genText(),"Your prompt")+'<p class="sp" id="gTip">'+esc(TOOLTIP[g.tool]||"")+'</p>'
+     +'<div class="srow" style="margin-top:12px"><button class="btn" data-act="polish">'+I.spark+'Polish with AI</button></div><div id="gAI"></div>';
+  }else if(stab==="check"){
+    body='<div class="ex"><div class="field" style="padding-bottom:16px"><label for="cIn">Paste a prompt you are about to send</label><textarea id="cIn" class="inp" style="min-height:140px" placeholder="fix the login bug">'+esc(S.checkDraft||"")+'</textarea></div>'+res("cOut",checkRes(S.checkDraft||""))+'</div>'
+     +'<div class="srow" style="margin-top:12px"><button class="btn" data-act="rewrite">'+I.spark+'Rewrite with AI</button></div><div id="cAI"></div>';
+  }else body=askBox("studio","e.g. when should I use a subagent?");
+  return '<div class="toptitle"><h1>Studio</h1></div><p class="lead">Write better prompts before you send them.</p><div class="segc" role="tablist">'+seg.map(s=>'<button role="tab" data-stab="'+s[0]+'" aria-selected="'+(s[0]===stab)+'">'+s[1]+'</button>').join("")+'</div><div class="studio">'+body+'</div>';
+}
+async function aiInto(boxId,mode,input,label){
+  const b=document.getElementById(boxId);if(!b)return;
+  if(!input.trim()){toast("Add some text first");return}
+  b.innerHTML='<div class="msg ai wait" style="margin-top:14px"><span></span><span></span><span></span></div>';
+  try{const text=await aiCall(mode,input,{tool:S.gen.tool});b.innerHTML='<div style="margin-top:14px">'+code(boxId+"T",text,label)+'</div>'}
+  catch(e){b.innerHTML='<p class="smsg">'+esc(e.message)+(location.protocol.indexOf("http")!==0?" The AI works on the live site, not in this preview.":"")+'</p>'}
+}
+
+/* ---------- guides (knowledge base) ---------- */
+const TOPIC={plan:"Planning",context:"Context window",secure:"Security",tools:"Tools & setup",labs:"From the AI labs",learn:"Coding basics"};
+const topicOf=l=>COURSE[l.mi].id;
+function guideRow(l){const lb=LABMAP[l.id],sv=S.saved[l.id];return '<a class="row" href="#g-'+l.id+'" data-go="g-'+l.id+'">'+photo(lessonPh(l),200,200)+'<span class="t"><span class="k">'+(lb?"From "+lb.lab:TOPIC[topicOf(l)])+'</span><b>'+esc(l.title)+'</b><small>'+l.mins+' min read'+(sv?' · Saved':'')+'</small></span>'+I.chevR+'</a>'}
+let gTopic="all",gQ="";
+function vGuides(){
+  const chips=[["all","All"],["saved","Saved"]].concat(COURSE.map(c=>[c.id,TOPIC[c.id]]));
+  const q=gQ.toLowerCase().trim();let list;
+  if(q){const hits=LS.filter(l=>articleText(l).toLowerCase().indexOf(q)>=0||l.title.toLowerCase().indexOf(q)>=0);list=hits.length?hits.map(guideRow).join(""):'<p class="pcount">Nothing matches "'+esc(gQ)+'". Try Ask in Studio.</p>'}
+  else if(gTopic==="saved"){const s=LS.filter(l=>S.saved[l.id]);list=s.length?s.map(guideRow).join(""):'<p class="pcount">Tap Save on any guide to keep it here.</p>'}
+  else list=COURSE.filter(c=>gTopic==="all"||c.id===gTopic).map((c,ci)=>'<h3 class="gh">'+TOPIC[c.id]+'</h3>'+LS.filter(l=>topicOf(l)===c.id).map(guideRow).join("")).join("");
+  return '<div class="toptitle"><h1>Guides</h1><a class="iconbtn" href="#prompts" data-go="prompts" aria-label="Prompt library">'+I.res+'</a></div><p class="lead">Short, practical answers. Search, or browse by topic.</p>'
+   +'<div class="searchbox">'+I.search+'<input class="inp" id="gq" type="search" placeholder="Search guides, e.g. CORS, secrets, compact" value="'+esc(gQ)+'" aria-label="Search guides"></div>'
+   +'<div class="chips" role="group" aria-label="Topics">'+chips.map(c=>'<button class="chip" data-gtopic="'+c[0]+'" aria-pressed="'+(c[0]===gTopic)+'">'+c[1]+'</button>').join("")+'</div><div class="rows" id="gRows">'+list+'</div>';
+}
+function vGuide(l){
+  const lb=LABMAP[l.id],t=topicOf(l),sib=LS.filter(x=>topicOf(x)===t),i=sib.indexOf(l),prev=sib[i-1],next=sib[i+1];
+  const body=lb?'':bodyFor(l),pr=lb?code("try-"+l.id,lb.try,"Try this prompt"):promptFor(l);
+  const dur=Math.max(30,Math.round(articleText(l).split(/\s+/).length/2.5)),qz=lb&&lb.q,ans=S.quiz[l.id];
+  return '<div class="ltop"><a class="back" href="#guides" data-go="guides">'+I.chevL+'Guides</a><button class="savebtn" data-save="'+l.id+'" aria-pressed="'+!!S.saved[l.id]+'">'+sv('<path d="M7 4.5h10v15l-5-3.5-5 3.5z"/>')+'<span>'+(S.saved[l.id]?"Saved":"Save")+'</span></button></div>'
+   +'<div class="player">'+img(t==="learn"?lessonPh(l):lessonPh(l),1200,750,true)+'<span class="shade"></span><span class="plabel">Listen · '+l.mins+' min</span>'
+   +'<button class="play" data-act="listen" aria-label="Listen to this guide"><svg viewBox="0 0 24 24" id="playIc"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>'
    +'<div class="ptrack"><span id="pt0">0:00</span><span class="bar"><i id="pbar"></i></span><span>'+Math.floor(dur/60)+':'+String(dur%60).padStart(2,"0")+'</span></div></div>'
-   +'<p class="lnum">Lesson '+(l.k+1)+' of '+m.lessons.length+' · '+esc(m.title)+'</p><h1 class="ltitle">'+esc(l.title)+'</h1><p class="lintro">'+esc(l.intro)+'</p>'
-   +'<div class="lrows"><details><summary><span class="ic">'+I.notes+'</span>Lesson notes<span class="chev">'+I.chevR+'</span></summary><div class="db"><p><b>'+notesLab+':</b> '+esc(l.take)+'</p></div></details>'
-   +(body?'<details open><summary><span class="ic">'+I.steps+'</span>Action steps<span class="chev">'+I.chevR+'</span></summary><div class="db">'+body+'</div></details>':'')
-   +(pr?'<details'+(body?'':' open')+'><summary><span class="ic">'+I.prompt+'</span>Prompt to copy<span class="chev">'+I.chevR+'</span></summary><div class="db">'+pr+'</div></details>':'')
-   +'<button class="donerow" data-done="'+l.id+'" aria-pressed="'+d+'">'+DC+'<span class="dl">'+(d?"Completed":"Mark as complete")+'</span></button></div>'
-   +'<div class="pager"><button data-go="'+(prev?"l-"+prev.id:"home")+'"'+'>'+I.chevL+(prev?"Previous":"Home")+'</button><button class="nx" data-go="'+(next?"l-"+next.id:"more")+'">'+(next?"Next lesson":"See your progress")+I.chevR+'</button></div>';
+   +'<p class="lnum">'+(lb?'<span class="labtag">From '+lb.lab+'</span> ':'')+esc(TOPIC[t])+'</p><h1 class="ltitle">'+esc(l.title)+'</h1><p class="lintro">'+esc(l.intro)+'</p>'
+   +'<div class="takeaway"><span class="k">'+(t==="learn"&&l.id!=="learn-14"?"Why it matters":"In short")+'</span><p>'+esc(l.take)+'</p></div>'
+   +(lb?'<h2 class="h3">What they recommend</h2><ul class="pts">'+lb.pts.map(p=>'<li>'+esc(p)+'</li>').join("")+'</ul>':'')
+   +(body?'<h2 class="h3">Try it</h2>'+body:'')
+   +(pr?'<h2 class="h3">'+(lb?"Try this prompt":"Prompt to copy")+'</h2>'+pr:'')
+   +(qz?'<h2 class="h3">Test yourself</h2><div class="quiz" data-quiz="'+l.id+'"><p class="qq">'+esc(qz[0])+'</p>'+qz[1].map((o,k)=>'<button class="qo'+(ans!==undefined?(k===qz[2]?" right":k===ans?" wrong":""):"")+'" data-qo="'+k+'"'+(ans!==undefined?" disabled":"")+'>'+esc(o)+'</button>').join("")+'<p class="qwhy"'+(ans===undefined?" hidden":"")+'>'+esc(qz[3])+'</p></div>':'')
+   +(lb?'<h2 class="h3">Sources</h2><ul class="srcs">'+lb.src.map(k=>'<li><a href="'+SRC[k][1]+'" target="_blank" rel="noopener">'+esc(SRC[k][0])+'</a></li>').join("")+'</ul><p class="sp">Summarised in our own words. Read the original for the full guidance.</p>':'')
+   +'<h2 class="h3">Ask a follow-up</h2>'+askBox("g-"+l.id,"Ask about "+l.title,l.id)
+   +'<div class="pager"><button data-go="'+(prev?"g-"+prev.id:"guides")+'">'+I.chevL+(prev?esc(prev.title):"All guides")+'</button><button class="nx" data-go="'+(next?"g-"+next.id:"guides")+'">'+(next?esc(next.title):"All guides")+I.chevR+'</button></div>';
 }
+
+/* ---------- home ---------- */
+function vHome(){
+  const crit=ALLSEC.filter(i=>i[1]==="must"),ck=S.sec[S.cur]||{},cd=crit.filter(i=>ck[i[0]]).length;
+  const saved=LS.filter(l=>S.saved[l.id]).slice(0,3),labs=LS.filter(l=>LABMAP[l.id]);
+  const situ='<div class="situ">'+PLAYS.map(p=>{const st=S.pb[p.id]||{},n=Object.keys(st).filter(k=>st[k]).length;return '<a class="scard" href="#p-'+p.id+'" data-go="p-'+p.id+'">'+photo(p.ph,600,420)+'<span class="sov"><b>'+esc(p.t)+'</b><small>'+(n?n+" of "+p.steps.length+" steps done":esc(p.s))+'</small></span></a>'}).join("")+'</div>';
+  const phone='<div class="phoneonly"><div class="hello"><div><p class="greet">'+greeting()+',</p><h1 class="h1">What are you<br>working on?</h1></div><span class="avatar" aria-hidden="true">'+I.user+'</span></div>'
+   +'<a class="projchip" href="#more" data-go="more" data-anchor="projects"><span>Project</span><b>'+esc(S.cur)+'</b><em class="'+(cd===crit.length?"ok":"no")+'">'+(cd===crit.length?"Ready to ship":cd+"/"+crit.length+" must-haves")+'</em></a>'
+   +situ
+   +'<div class="sechead"><h2>Ask anything</h2></div>'+askBox("home","e.g. should I use Opus or Sonnet for this?")
+   +(saved.length?'<div class="sechead"><h2>Saved</h2><a href="#guides" data-go="guides" data-gtopic="saved">See all</a></div><div class="rows">'+saved.map(guideRow).join("")+'</div>':"")
+   +'<div class="sechead"><h2>From the AI labs</h2><a href="#guides" data-go="guides">All guides</a></div><div class="hscroll">'+labs.map(l=>'<a class="ccard" href="#g-'+l.id+'" data-go="g-'+l.id+'">'+photo(lessonPh(l),600,380)+'<span class="cb2"><span class="tag">'+LABMAP[l.id].lab+'</span><b>'+esc(l.title)+'</b><small>'+l.mins+' min read</small></span></a>').join("")+'</div></div>';
+  const dash='<div class="dash"><div class="banner">'+star(52,14,26)+star(62,62,18)+star(44,70,12)
+   +'<div><small>Your building companion</small><h1>What are you working on today?</h1><p style="opacity:.8;margin-top:-6px;max-width:44ch">Pick a situation for steps, the right model and a ready prompt. Or ask anything.</p></div>'+photo("hero",480,360,"",true)+'</div>'
+   +'<div class="sechead"><h2>Situations</h2></div>'+situ
+   +'<div class="sechead"><h2>Ask anything</h2></div>'+askBox("home","e.g. should I use Opus or Sonnet for this?")
+   +'<div class="sechead"><h2>From the AI labs</h2><a href="#guides" data-go="guides">All guides</a></div><div class="cards">'+labs.slice(0,6).map(l=>'<a class="ccard" href="#g-'+l.id+'" data-go="g-'+l.id+'">'+photo(lessonPh(l),600,380)+'<span class="cb2"><span class="tag">'+LABMAP[l.id].lab+'</span><b>'+esc(l.title)+'</b><small>'+l.mins+' min read</small></span></a>').join("")+'</div></div>';
+  return phone+dash;
+}
+const star=(x,y,s)=>'<svg class="star" viewBox="0 0 24 24" style="left:'+x+'%;top:'+y+'%;width:'+s+'px;height:'+s+'px" aria-hidden="true"><path d="M12 1c.6 6 5 10.4 11 11-6 .6-10.4 5-11 11-.6-6-5-10.4-11-11 6-.6 10.4-5 11-11z"/></svg>';
+
+/* ---------- prompts library ---------- */
 let PROMPTS=[],pCat="All";
 function vPrompts(){
-  PROMPTS=[["Kickoff prompt","Plan",kickText(),"plan"],["Handoff note","Context",HANDOFF,"context"]].concat(SNIPS.map(s=>[s[0],"Context",s[1],"context"]),[["Audit my AI setup","Tools",AUDIT,"tools"]],ALLSEC.map(it=>[it[2],"Security",it[4],"secure"]),LESSONS.map((l,i)=>[l[0],"Basics",l[3],LEARNPH[i%LEARNPH.length]]),[["Quiz me","Basics",QUIZ,"extra"]]);
-  const cats=["All","Plan","Context","Security","Tools","Basics"];
-  return '<div class="toptitle"><h1>Resources</h1></div><p class="lead">Every prompt from the course. Search, open, copy.</p>'
+  PROMPTS=[["Kickoff prompt","Plan",kickText(),"plan"],["Handoff note","Context",HANDOFF,"context"]].concat(SNIPS.map(s=>[s[0],"Context",s[1],"context"]),[["Audit my AI setup","Tools",AUDIT,"tools"]],LABS.map(b=>[b.t,"Labs",b.try,"video"]),ALLSEC.map(it=>[it[2],"Security",it[4],"secure"]),LESSONS.map((l,i)=>[l[0],"Basics",l[3],LEARNPH[i%LEARNPH.length]]),[["Quiz me","Basics",QUIZ,"extra"]]);
+  const cats=["All","Plan","Context","Labs","Security","Tools","Basics"];
+  return '<a class="back" href="#guides" data-go="guides">'+I.chevL+'Guides</a><div class="toptitle"><h1>Prompt library</h1></div><p class="lead">Every prompt in one place. Search, open, copy.</p>'
    +'<div class="searchbox">'+I.search+'<input id="pq" class="inp" type="search" placeholder="Search prompts" aria-label="Search prompts"></div>'
    +'<div class="chips" role="group" aria-label="Filter by topic">'+cats.map(c=>'<button class="chip" data-filter="'+c+'" aria-pressed="'+(c===pCat)+'">'+c+'</button>').join("")+'</div>'
    +'<p class="pcount" id="pcount"></p><div class="plist">'+PROMPTS.map((p,i)=>'<details class="pitem" data-cat="'+p[1]+'" data-text="'+esc((p[0]+" "+p[2]).toLowerCase())+'"><summary>'+photo(p[3],140,140)+'<span class="t"><b>'+esc(p[0])+'</b><small>'+p[1]+'</small></span><span class="chev">'+I.chevR+'</span></summary><div class="pb">'+code("pp"+i,p[2])+'</div></details>').join("")+'</div>';
 }
 function filterPrompts(){const q=(($("#pq")||{}).value||"").toLowerCase().trim();let n=0;$$(".pitem").forEach(el=>{const ok=(pCat==="All"||el.dataset.cat===pCat)&&(!q||el.dataset.text.indexOf(q)>=0);el.hidden=!ok;if(ok)n++});const c=$("#pcount");if(c)c.textContent=n+" prompt"+(n===1?"":"s")}
-function ringSVG(p){return '<svg class="ring" viewBox="0 0 120 120" aria-label="'+p+' percent complete"><circle class="rt" cx="60" cy="60" r="50"/><circle class="rv" cx="60" cy="60" r="50" data-ring="'+p+'"/><text x="60" y="60">'+p+'%</text></svg>'}
+
+/* ---------- more ---------- */
 function vMore(){
   const crit=ALLSEC.filter(i=>i[1]==="must");
-  return '<div class="toptitle"><h1>Your progress</h1></div>'
-   +'<div class="card" style="display:flex;gap:18px;align-items:center">'+ringSVG(pct())+'<div><b style="font-family:var(--serif);font-size:1.5rem;font-weight:600">'+doneN()+' of '+LS.length+' lessons</b><p class="sp">'+(nextLesson()?"Next: "+esc(nextLesson().title):"Course complete.")+'</p></div></div>'
-   +'<div class="card"><h2>Modules</h2>'+COURSE.map((m,mi)=>{const d=modDone(mi),t=m.lessons.length;return '<a class="pgrow" href="#m-'+m.id+'" data-go="m-'+m.id+'"><b>'+esc(m.title)+'</b><span>'+d+'/'+t+'</span><span class="bar"><i data-w="'+Math.round(d/t*100)+'"></i></span></a>'}).join("")+'</div>'
-   +'<div class="card"><h2>Ready to ship?</h2>'+S.projects.map(pr=>{const ck=S.sec[pr]||{},cd=crit.filter(i=>ck[i[0]]).length;return '<div class="pgrow"><b>'+esc(pr)+'</b><span style="color:var('+(cd===crit.length?"--good":"--bad")+')">'+(cd===crit.length?"Ready":cd+" of "+crit.length+" must-haves")+'</span></div>'}).join("")+'<a class="btn sec" style="margin-top:12px" href="#l-secure-0" data-go="l-secure-0">Open the checklist</a></div>'
-   +'<div class="card" id="syncCard">'+syncCard()+'</div>';
+  return '<div class="toptitle"><h1>More</h1></div>'
+   +'<div class="card" id="projects"><h2>Projects</h2><p class="sp">Playbooks and security checks follow the project you pick.</p>'+S.projects.map(pr=>{const ck=S.sec[pr]||{},cd=crit.filter(i=>ck[i[0]]).length;return '<button class="pgrow" data-pickproj="'+esc(pr)+'" style="width:100%;text-align:left"><b>'+(pr===S.cur?"● ":"")+esc(pr)+'</b><span style="color:var('+(cd===crit.length?"--good":"--bad")+')">'+(cd===crit.length?"Ready to ship":cd+" of "+crit.length+" must-haves")+'</span></button>'}).join("")
+   +'<div class="srow" style="margin-top:12px"><input id="projNew" class="inp" type="text" placeholder="Add a project" aria-label="New project name"><button class="btn" id="projAdd">Add</button></div>'+(S.projects.length>1?'<button class="btn sec" id="projDel" style="margin-top:10px">Remove '+esc(S.cur)+'</button>':'')+'</div>'
+   +'<div class="card"><h2>Shortcuts</h2><div class="rows"><a class="row" href="#prompts" data-go="prompts">'+photo("extra",120,120)+'<span class="t"><b>Prompt library</b><small>Every prompt in one place</small></span>'+I.chevR+'</a><a class="row" href="#guides" data-go="guides" data-gtopic="saved">'+photo("learn",120,120)+'<span class="t"><b>Saved guides</b><small>'+LS.filter(l=>S.saved[l.id]).length+' saved</small></span>'+I.chevR+'</a></div></div>'
+   +'<div class="card" id="syncCard">'+syncCard()+'</div>'
+   +'<div class="card"><h2>Where the knowledge comes from</h2><ul class="srcs">'+Object.keys(SRC).map(k=>'<li><a href="'+SRC[k][1]+'" target="_blank" rel="noopener">'+esc(SRC[k][0])+'</a></li>').join("")+'</ul><p class="sp">Guides summarise these in our own words. The assistant runs on Cloudflare Workers AI and can make mistakes.</p></div>';
 }
 function rail(){
-  const days=[],now=new Date();for(let i=6;i>=0;i--){const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}
-  const counts=days.map(d=>{const a=d.getTime(),b=a+864e5;return Object.keys(S.doneAt).filter(k=>S.doneAt[k]>=a&&S.doneAt[k]<b).length});
-  const mx=Math.max(1,...counts),wk=counts.reduce((a,b)=>a+b,0);
-  const up=LS.filter(l=>!S.done[l.id]).slice(0,4);
-  return '<h3>Your progress</h3><div class="prof">'+ringSVG(pct())+'<p class="g">'+greeting()+'</p><p class="s">'+(nextLesson()?"Keep going. "+(LS.length-doneN())+" lessons to finish the course.":"You finished the course.")+'</p></div>'
-   +'<div class="chart">'+days.map((d,i)=>'<span class="c'+(i===6?" today":"")+'"><i data-h="'+Math.round(counts[i]/mx*100)+'"></i><span>'+d.toLocaleDateString(undefined,{weekday:"narrow"})+'</span></span>').join("")+'</div><p class="chartcap">'+wk+' lesson'+(wk===1?"":"s")+' completed this week</p>'
-   +'<div class="upnext"><h3>Up next</h3>'+up.map(l=>'<div class="un">'+photo(lessonPh(l),80,80)+'<span class="t"><b>'+esc(l.title)+'</b><small>'+MODSHORT[l.mi]+' · '+l.mins+' min</small></span><a class="open" href="#l-'+l.id+'" data-go="l-'+l.id+'">Open</a></div>').join("")+'<a class="seeall" href="#library" data-go="library">See all lessons</a></div>'
+  const crit=ALLSEC.filter(i=>i[1]==="must"),ck=S.sec[S.cur]||{},cd=crit.filter(i=>ck[i[0]]).length,p=Math.round(cd/crit.length*100);
+  const saved=LS.filter(l=>S.saved[l.id]).slice(0,5);
+  return '<h3>'+esc(S.cur)+'</h3><div class="prof">'+ringSVG(p)+'<p class="g">'+(cd===crit.length?"Ready to ship":"Security must-haves")+'</p><p class="s">'+cd+' of '+crit.length+' done for this project</p><a class="seeall" href="#p-ship" data-go="p-ship">Open the ship checklist</a></div>'
+   +'<div class="upnext"><h3>Saved guides</h3>'+(saved.length?saved.map(l=>'<div class="un">'+photo(lessonPh(l),80,80)+'<span class="t"><b>'+esc(l.title)+'</b><small>'+TOPIC[topicOf(l)]+'</small></span><a class="open" href="#g-'+l.id+'" data-go="g-'+l.id+'">Open</a></div>').join(""):'<p class="sp">Save a guide to pin it here.</p>')+'</div>'
    +'<div class="card" style="margin-top:22px"><h2>Sync</h2><p class="sstat" id="syncStat">'+syncStatus()+'</p><a class="btn sec" style="margin-top:12px" href="#more" data-go="more" data-anchor="syncCard">Manage sync</a></div>';
 }
+function ringSVG(p){return '<svg class="ring" viewBox="0 0 120 120" aria-label="'+p+' percent"><circle class="rt" cx="60" cy="60" r="50"/><circle class="rv" cx="60" cy="60" r="50" data-ring="'+p+'"/><text x="60" y="60">'+p+'%</text></svg>'}
+function greeting(){const h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
 
 /* ---------- speech ("Listen") ---------- */
 let speaking=false,spTimer=null,spStart=0,spDur=1;
@@ -781,38 +1067,44 @@ function listen(l){
 }
 
 /* ---------- chrome ---------- */
-const TABS=[["home","Home",I.home],["library","Library",I.library],["prompts","Resources",I.res],["more","More",I.more]];
+const TABS=[["home","Home",I.home],["guides","Guides",I.library],["studio","Studio",I.spark],["more","More",I.more]];
 $("#tabs").innerHTML=TABS.map(t=>'<button data-go="'+t[0]+'">'+t[2]+'<span>'+t[1]+'</span></button>').join("");
-const SNAV=[["home","Dashboard",I.grid],["library","Library",I.library],["prompts","Resources",I.res],["more","Progress",I.chart]];
+const SNAV=[["home","Home",I.home],["guides","Guides",I.library],["studio","Studio",I.spark],["prompts","Prompt library",I.res],["more","Projects & sync",I.more]];
+function navKey(r){if(r.indexOf("g-")===0||r==="prompts")return r==="prompts"?"prompts":"guides";if(r.indexOf("p-")===0)return "home";return r}
 function chrome(r){
-  const key=(r.indexOf("m-")===0||r.indexOf("l-")===0)?"library":r;
-  $$("#tabs button").forEach(b=>{if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  const key=navKey(r),tkey=key==="prompts"?"guides":key;
+  $$("#tabs button").forEach(b=>{if(b.dataset.go===tkey)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#sideNav").innerHTML=SNAV.map(n=>'<button class="snav" data-go="'+n[0]+'"'+(n[0]===key?' aria-current="page"':"")+'>'+n[2]+n[1]+'</button>').join("");
-  $("#sideMods").innerHTML=COURSE.map((m,mi)=>'<button class="smod" data-go="m-'+m.id+'">'+photo(modPh(mi),80,80)+'<span><b>'+esc(m.title)+'</b><small>'+modDone(mi)+' of '+m.lessons.length+' done</small></span></button>').join("");
+  $("#sideMods").innerHTML=PLAYS.map(p=>'<button class="smod" data-go="p-'+p.id+'"'+(r==="p-"+p.id?' aria-current="page"':"")+'>'+photo(p.ph,80,80)+'<span><b>'+esc(p.t)+'</b><small>'+esc(p.s)+'</small></span></button>').join("");
   $("#rail").innerHTML=rail();
 }
 function animateIn(root){
   $$("[data-w]",root).forEach(el=>{el.style.width=el.dataset.w+"%"});
-  $$("[data-h]",root).forEach(el=>{el.style.height=Math.max(4,+el.dataset.h)+"%"});
   $$("[data-ring]",root).forEach(el=>{el.style.strokeDashoffset=String(314.2*(1-(+el.dataset.ring)/100))});
 }
 
 /* ---------- router ---------- */
 let route="",skipHash=null,pendingAnchor="";
-function legacy(r){const m=/^lesson-(\d+)$/.exec(r);if(m)return "l-learn-"+(+m[1]-1);if(r==="progress")return "more";return r}
+function legacy(r){
+  let m=/^lesson-(\d+)$/.exec(r);if(m)return "g-learn-"+(+m[1]-1);
+  if(r.indexOf("l-")===0)return "g-"+r.slice(2);
+  if(r.indexOf("m-")===0){gTopic=COURSE.some(c=>c.id===r.slice(2))?r.slice(2):"all";return "guides"}
+  if(r==="library")return "guides";if(r==="progress")return "more";return r;
+}
 function render(name,keep){
   stopSpeech();
   let r=legacy(name||"home"),html;
-  if(r==="library")html=vLibrary();
+  if(r==="guides")html=vGuides();
+  else if(r==="studio")html=vStudio();
   else if(r==="prompts")html=vPrompts();
   else if(r==="more")html=vMore();
-  else if(r.indexOf("m-")===0&&COURSE.some(c=>c.id===r.slice(2)))html=vModule(r.slice(2));
-  else if(r.indexOf("l-")===0&&byId(r.slice(2)))html=vLesson(byId(r.slice(2)));
+  else if(r.indexOf("g-")===0&&byId(r.slice(2)))html=vGuide(byId(r.slice(2)));
+  else if(r.indexOf("p-")===0&&playById(r.slice(2)))html=vPlay(r.slice(2));
   else{r="home";html=vHome()}
   route=r;const v=$("#view"),y=window.scrollY;
   v.classList.remove("enter");v.innerHTML=html;void v.offsetWidth;if(!keep)v.classList.add("enter");
-  const l=r.indexOf("l-")===0?byId(r.slice(2)):null;
-  document.title=l?l.title+" · Vibe Coach":"Vibe Coach";
+  const g=r.indexOf("g-")===0?byId(r.slice(2)):null,p=r.indexOf("p-")===0?playById(r.slice(2)):null;
+  document.title=(g?g.title+" · ":p?p.t+" · ":r==="studio"?"Studio · ":r==="guides"?"Guides · ":"")+"Vibe Coach";
   chrome(r);if(r==="prompts")filterPrompts();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{animateIn(v);animateIn($("#rail"))}));
   if(keep)window.scrollTo(0,y);
@@ -824,35 +1116,47 @@ function go(name,anchor){pendingAnchor=anchor||"";render(name);try{if(location.h
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h===skipHash){skipHash=null;return}if(h!==route)render(h)});
 
 /* ---------- interactions ---------- */
+function setGen(k,v){S.gen=Object.assign({},S.gen,{[k]:v});save("vc.gen",S.gen)}
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-askform]");if(!f)return;e.preventDefault();doAsk(f.dataset.askform)});
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-act],[data-go],[data-done],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-filter],[data-lib],#projAdd,#projDel");
+  const t=e.target.closest("[data-act],[data-go],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-filter],[data-save],[data-pb],[data-pbreset],[data-qo],[data-stab],[data-gtype],[data-gtopic],[data-pickproj],#projAdd,#projDel");
   if(!t)return;const d=t.dataset;
   if(d.act==="listen"){const l=byId(route.slice(2));if(l)listen(l);return}
-  if(d.act==="libsearch"){const s=$("#libSearch");s.hidden=!s.hidden;if(!s.hidden)$("#lq").focus();return}
   if(d.act==="sync-on"){syncOn();return}if(d.act==="sync-join"){syncJoin();return}if(d.act==="sync-off"){syncOff();return}
   if(d.act==="sync-now"){pull().then(()=>{if(SY.state==="ok")toast("Synced")});return}
-  if(d.go!==undefined){e.preventDefault();go(d.go,d.anchor);return}
-  if(d.done){const on=!S.done[d.done];setDone(d.done,on);t.setAttribute("aria-pressed",String(on));$(".dl",t).textContent=on?"Completed":"Mark as complete";chrome(route);requestAnimationFrame(()=>requestAnimationFrame(()=>animateIn($("#rail"))));if(on)toast(nextLesson()?"Lesson complete":"Course complete");return}
+  if(d.act==="polish"){aiInto("gAI","generate",genText(),"Polished by AI");return}
+  if(d.act==="rewrite"){aiInto("cAI","review",S.checkDraft||"","AI feedback and rewrite");return}
+  if(d.go!==undefined){e.preventDefault();if(d.gtopic)gTopic=d.gtopic;if(d.stype){setGen("type",d.stype);stab="generate"}if(!t.disabled)go(d.go,d.anchor);return}
   if(d.copy){const n=document.getElementById(d.copy);if(n)copyText(n.textContent,n);return}
+  if(d.save){const on=!S.saved[d.save];if(on)S.saved[d.save]=true;else delete S.saved[d.save];save("vc.saved",S.saved);t.setAttribute("aria-pressed",String(on));$("span",t).textContent=on?"Saved":"Save";chrome(route);toast(on?"Saved to your guides":"Removed from saved");return}
+  if(d.pb){const st=S.pb[d.pb]=S.pb[d.pb]||{},i=d.i;if(st[i])delete st[i];else st[i]=true;save("vc.pb",S.pb);t.setAttribute("aria-pressed",String(!!st[i]));const p=playById(d.pb),n=p.steps.filter((x,k)=>st[k]).length;const o=$("#pbOut");if(o){o.innerHTML='<span class="lab">'+n+' of '+p.steps.length+' done</span>'+(n===p.steps.length?'<b class="big" style="color:var(--good)">All done. Nice work.</b>':"")}return}
+  if(d.pbreset){S.pb[d.pbreset]={};save("vc.pb",S.pb);render(route,true);return}
+  if(d.qo!==undefined){const qz=t.closest(".quiz"),id=qz.dataset.quiz,lb=LABMAP[id],k=+d.qo;S.quiz[id]=k;save("vc.quiz",S.quiz);$$(".qo",qz).forEach((b,j)=>{b.disabled=true;if(j===lb.q[2])b.classList.add("right");else if(j===k)b.classList.add("wrong")});$(".qwhy",qz).hidden=false;toast(k===lb.q[2]?"Correct":"Not quite. See why below.");return}
+  if(d.stab){stab=d.stab;render("studio",true);return}
+  if(d.gtype){setGen("type",d.gtype);render("studio",true);return}
+  if(d.gtopic){gTopic=d.gtopic;gQ="";render("guides",true);return}
+  if(d.pickproj){S.cur=d.pickproj;save("vc.cur",S.cur);render(route,true);toast("Now working on "+S.cur);return}
   if(d.scope!==undefined){const i=+d.scope;S.scope[i]=!S.scope[i];save("vc.scope",S.scope);t.setAttribute("aria-pressed",String(S.scope[i]));setRes("scopeOut",scopeRes());return}
   if(d.health!==undefined){const i=+d.health;S.health[i]=!S.health[i];save("vc.health",S.health);t.setAttribute("aria-pressed",String(S.health[i]));setRes("healthOut",healthRes());return}
-  if(d.sec){const m=S.sec[S.cur]||{};m[d.sec]=!m[d.sec];S.sec[S.cur]=m;save("vc.sec",S.sec);t.setAttribute("aria-pressed",String(!!m[d.sec]));setRes("secOut",secRes());return}
+  if(d.sec){const m=S.sec[S.cur]||{};m[d.sec]=!m[d.sec];S.sec[S.cur]=m;save("vc.sec",S.sec);t.setAttribute("aria-pressed",String(!!m[d.sec]));setRes("secOut",secRes());chrome(route);requestAnimationFrame(()=>requestAnimationFrame(()=>animateIn($("#rail"))));return}
   if(d.task){S.task=d.task;save("vc.task",S.task);$$("[data-task]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.task===S.task)));setRes("modelOut",modelRes());return}
   if(d.flag){S.flags[d.flag]=!S.flags[d.flag];save("vc.flags",S.flags);t.setAttribute("aria-pressed",String(!!S.flags[d.flag]));const o=$("#kOut");if(o)o.textContent=kickText();return}
   if(d.filter){pCat=d.filter;$$("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===pCat)));filterPrompts();return}
-  if(d.lib){libFilter=d.lib;render("library",true);return}
-  if(t.id==="projAdd"){const v=($("#projNew").value||"").trim().slice(0,40);if(!v){toast("Type a project name first");return}if(S.projects.indexOf(v)<0)S.projects.push(v);S.cur=v;save("vc.projects",S.projects);save("vc.cur",S.cur);render(route,true);toast("Now checking "+v);return}
+  if(t.id==="projAdd"){const v=($("#projNew").value||"").trim().slice(0,40);if(!v){toast("Type a project name first");return}if(S.projects.indexOf(v)<0)S.projects.push(v);S.cur=v;save("vc.projects",S.projects);save("vc.cur",S.cur);render(route,true);toast("Now working on "+v);return}
   if(t.id==="projDel"){if(S.projects.length<2){toast("Keep at least one project");return}const gone=S.cur;S.projects=S.projects.filter(p=>p!==gone);delete S.sec[gone];S.cur=S.projects[0];save("vc.projects",S.projects);save("vc.sec",S.sec);save("vc.cur",S.cur);render(route,true);toast("Removed "+gone);return}
 });
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="projSel"){S.cur=t.value;save("vc.cur",S.cur);render(route,true)}
   else if(t.id==="kStack"){S.stack=t.value;save("vc.stack",S.stack);$("#kOut").textContent=kickText()}
-  else if(t.id==="wantSel"){S.want=+t.value;save("vc.want",S.want);setRes("wantOut",wantRes())}});
+  else if(t.id==="wantSel"){S.want=+t.value;save("vc.want",S.want);setRes("wantOut",wantRes())}
+  else if(t.id==="gTool"){setGen("tool",t.value);$("#gOut").textContent=genText();$("#gTip").textContent=TOOLTIP[t.value]||""}});
 document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="kIdea"){S.idea=t.value;save("vc.idea",S.idea);$("#kOut").textContent=kickText()}
   else if(t.id==="pq")filterPrompts();
-  else if(t.id==="lq"){libQ=t.value;const rows=$("#libRows");const q=libQ.toLowerCase().trim();if(rows)rows.innerHTML=q?(LS.filter(l=>(l.title+" "+l.intro).toLowerCase().indexOf(q)>=0).map(lessonRow).join("")||'<p class="pcount">No lessons match.</p>'):COURSE.map((m,mi)=>modRow(mi)).join("")}
-  else if(t.id==="dq"){libQ=t.value;if(route!=="library")go("library");else{const lq=$("#lq");if(lq){lq.value=libQ;lq.dispatchEvent(new Event("input",{bubbles:true}))}const s=$("#libSearch");if(s)s.hidden=false}}});
+  else if(t.id==="gWhat"||t.id==="gCtx"||t.id==="gDone"){setGen({gWhat:"what",gCtx:"ctx",gDone:"done"}[t.id],t.value);const o=$("#gOut");if(o)o.textContent=genText()}
+  else if(t.id==="cIn"){S.checkDraft=t.value;save("vc.check",S.checkDraft);setRes("cOut",checkRes(t.value))}
+  else if(t.id==="dq"){gQ=t.value;if(route!=="guides"){go("guides");const d=$("#dq");if(d)d.focus()}else{const rows=$("#gRows");if(rows){const tmp=document.createElement("div");tmp.innerHTML=vGuides();rows.innerHTML=tmp.querySelector("#gRows").innerHTML}}}
+  else if(t.id==="gq"){gQ=t.value;const rows=$("#gRows");if(rows){const v=vGuides();const tmp=document.createElement("div");tmp.innerHTML=v;rows.innerHTML=tmp.querySelector("#gRows").innerHTML}}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="syncIn")syncJoin()});
 
 try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
