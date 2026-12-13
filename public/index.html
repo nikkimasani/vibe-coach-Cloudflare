@@ -445,6 +445,11 @@ main{padding-top:0}
 .scrolled .navback span{display:none}
 .navtitle{left:64px;right:64px}
 .cell .t small b{font-weight:600;color:var(--label)}
+/* lock sideways movement */
+body{overflow-x:hidden;overscroll-behavior-x:none}
+main{overflow-x:clip}
+main{touch-action:pan-y pinch-zoom}
+.seg,.tbl,.code pre,.tags{touch-action:pan-x pan-y pinch-zoom}
 </style>
 </head>
 <body>
