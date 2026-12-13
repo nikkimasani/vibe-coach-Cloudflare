@@ -39,6 +39,7 @@ export default {
 
     if (url.pathname === "/api/ai") return ai(req, env, cors);
     if (url.pathname === "/api/scan") return scan(req, env, cors, url);
+    if (url.pathname === "/api/repo") return repoInfo(req, env, cors, url);
 
     const m = /^\/api\/sync\/([a-z2-7]{24})$/.exec(url.pathname);
     if (!m) return json({ error: "Not found" }, 404, cors);
@@ -217,4 +218,56 @@ async function scan(req, env, cors, url) {
   const order = { high: 0, medium: 1 };
   findings.sort((a, b) => order[a.sev] - order[b.sev]);
   return json({ repo, branch, url: meta.html_url, totalFiles: blobs.length, scanned: texts.filter(Boolean).length, candidates: candidates.length, gitignoreOk, envCommitted: envFiles.length > 0, findings: findings.slice(0, 60), scannedAt: Date.now() }, 200, cors);
+}
+
+// Project from GitHub: reads a public repo's metadata, root files, package.json and README
+// and suggests project memory fields. Nothing is stored.
+const STACKS = [["next","Next.js"],["nuxt","Nuxt"],["@sveltejs/kit","SvelteKit"],["astro","Astro"],["@remix-run/react","Remix"],["react","React"],["vue","Vue"],["svelte","Svelte"],["vite","Vite"],["express","Express"],["hono","Hono"],["tailwindcss","Tailwind"],["typescript","TypeScript"],["@supabase/supabase-js","Supabase"],["firebase","Firebase"],["prisma","Prisma"],["drizzle-orm","Drizzle"],["stripe","Stripe"],["@anthropic-ai/sdk","Anthropic API"],["openai","OpenAI API"]];
+function readmeAbout(md) {
+  const lines = String(md || "").split("\n").map((l) => l.trim());
+  for (const l of lines) {
+    if (!l || /^(#|!\[|\[!\[|<|>|```|---|\||-\s|\*\s|\d+\.\s)/.test(l)) continue;
+    const t = l.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`]/g, "").trim();
+    if (t.length > 20) return t.slice(0, 220);
+  }
+  return "";
+}
+async function repoInfo(req, env, cors, url) {
+  if (req.method !== "GET") return json({ error: "Use GET" }, 405, cors);
+  const repo = (url.searchParams.get("repo") || "").trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/+$/, "");
+  if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repo)) return json({ error: "Enter a repo as owner/name, for example nikkimasani/vibe-coach." }, 400, cors);
+  const ip = req.headers.get("CF-Connecting-IP") || "anon";
+  if (env.AI_LIMIT) { const { success } = await env.AI_LIMIT.limit({ key: "repo:" + ip }); if (!success) return json({ error: "Too many lookups. Wait a minute and try again." }, 429, cors); }
+  const headers = { "User-Agent": "vibe-coach-repo", Accept: "application/vnd.github+json" };
+  if (env.GITHUB_TOKEN) headers.Authorization = "Bearer " + env.GITHUB_TOKEN;
+  const gh = (p) => fetch("https://api.github.com" + p, { headers });
+  const info = await gh("/repos/" + repo);
+  if (info.status === 404) return json({ error: "Repo not found. This only works on public repos." }, 404, cors);
+  if (info.status === 403 || info.status === 429) return json({ error: "GitHub's limit for anonymous lookups was reached. Try again later." }, 503, cors);
+  if (!info.ok) return json({ error: "GitHub didn't respond. Try again in a moment." }, 502, cors);
+  const meta = await info.json();
+  if (meta.private) return json({ error: "That repo is private. This only works on public repos." }, 400, cors);
+  const branch = meta.default_branch || "main";
+  const treeRes = await gh("/repos/" + repo + "/git/trees/" + encodeURIComponent(branch));
+  const root = treeRes.ok ? ((await treeRes.json()).tree || []).map((f) => f.path) : [];
+  const has = (n) => root.indexOf(n) >= 0;
+  const raw = async (p) => { try { const r = await fetch("https://raw.githubusercontent.com/" + repo + "/" + encodeURIComponent(branch) + "/" + p, { headers: { "User-Agent": "vibe-coach-repo" } }); return r.ok ? await r.text() : ""; } catch (e) { return ""; } };
+  const readmeName = root.find((n) => /^readme(\.md|\.markdown|\.txt)?$/i.test(n));
+  const [pkgText, readme] = await Promise.all([has("package.json") ? raw("package.json") : "", readmeName ? raw(readmeName) : ""]);
+  let pkg = null; try { pkg = pkgText ? JSON.parse(pkgText) : null; } catch (e) {}
+  const deps = pkg ? Object.assign({}, pkg.dependencies, pkg.devDependencies) : {};
+  const stack = [];
+  for (const [d, n] of STACKS) if (deps[d] && !(n === "React" && stack.some((x) => /Next|Remix/.test(x))) && !(n === "Svelte" && stack.indexOf("SvelteKit") >= 0) && !(n === "Vue" && stack.indexOf("Nuxt") >= 0)) stack.push(n);
+  if (!pkg && root.some((n) => /\.html$/.test(n))) stack.push("Plain HTML, CSS and JavaScript");
+  if (has("requirements.txt") || has("pyproject.toml")) stack.push("Python");
+  if (root.some((n) => /^wrangler\.(toml|json|jsonc)$/.test(n))) stack.push("Cloudflare Workers");
+  if (has("vercel.json") || /vercel\.app/.test(meta.homepage || "")) stack.push("Vercel");
+  const pm = has("pnpm-lock.yaml") ? "pnpm" : has("yarn.lock") ? "yarn" : has("bun.lockb") || has("bun.lock") ? "bun" : "npm";
+  const sc = (pkg && pkg.scripts) || {};
+  const cmd = (k) => (sc[k] ? (pm === "npm" && (k === "test" || k === "start") ? "npm " + k : pm + " run " + k) : "");
+  return json({
+    repo: meta.full_name, about: (meta.description || (pkg && pkg.description) || readmeAbout(readme) || "").slice(0, 240),
+    stack: stack.join(", "), live: meta.homepage || "", run: cmd("dev") || cmd("start"), build: cmd("build"), test: cmd("test"),
+    language: meta.language || "", files: root.slice(0, 60),
+  }, 200, cors);
 }

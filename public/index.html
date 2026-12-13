@@ -401,6 +401,14 @@ details>summary{list-style:none}summary::-webkit-details-marker{display:none}
 .outc button,.stepper button{text-align:center}
 .stepper span{padding:0 2px}
 @media (min-width:960px){#scanOut .res,#scanOut .list{border:1px solid var(--sep)}.shead .pselect:has(.projpick){display:none}details.more{padding-left:calc(var(--pad) + 28px)}}
+.callout.warnc{background:rgba(255,149,0,.12)}.callout.warnc .k{color:var(--orange)}
+.meterw{width:56px;height:4px;border-radius:2px;background:var(--fill);overflow:hidden;flex:none}
+.meterw i{display:block;height:100%;background:var(--green)}.meterw i.warn{background:var(--orange)}.meterw i.bad{background:var(--red)}
+.crow{align-items:center}.crow .ck{flex:none;max-width:58%;color:var(--label);background:var(--fill);border-radius:5px;padding:2px 6px;white-space:normal}
+.crow .t small{font-size:14px}
+textarea.mono{font-family:var(--mono);font-size:13px;line-height:1.5}
+.frow .btn{flex:none}
+@media (min-width:960px){.crow .t small{font-size:13px}.callout.warnc{border:1px solid rgba(255,149,0,.35)}}
 </style>
 </head>
 <body>
@@ -677,12 +685,206 @@ const COURSE=[
  {id:"labs",title:"From the AI labs",desc:"What Anthropic, OpenAI and Microsoft recommend for coding with AI.",lessons:LABS.map(b=>[b.id,b.t,b.m,b.intro,b.take])},
  {id:"learn",title:"Coding fundamentals",desc:"Short lessons on the parts of an app that AI hides from you, and that cause problems later.",lessons:LESSONS.map((l,i)=>["learn-"+i,l[0],3,l[1],l[2]]).concat([["learn-14","Check your understanding",5,"Use your AI as a tutor. It quizzes you on what you have read, using your own app as the example.","Review any lesson you missed, then quiz yourself again in a week."]])}
 ];
+/* ---------- expanded knowledge (v7): summarised in our own words, linked to the originals ---------- */
+Object.assign(SRC,{
+  ccfeat:["Anthropic · Extend Claude Code (features overview)","https://code.claude.com/docs/en/features-overview"],
+  cccheat:["Anthropic · Claude Code cheatsheet","https://support.claude.com/en/articles/14553413-claude-code-cheatsheet"],
+  cccmd:["Anthropic · Claude Code commands","https://code.claude.com/docs/en/commands"],
+  codexcmd:["OpenAI · Codex CLI slash commands","https://developers.openai.com/codex/cli/slash-commands"],
+  codexmd:["OpenAI · Codex manual (AGENTS.md, sandbox, approvals)","https://developers.openai.com/codex/codex-manual.md"],
+  grokrules:["Grok Build (formerly Cursor) · Rules","https://docs.grok.com/build/agents-window/help/customization/rules"],
+  ghcust:["GitHub · Copilot customization cheat sheet","https://docs.github.com/en/copilot/reference/customization-cheat-sheet"],
+  vsinstr:["VS Code · Custom instructions","https://code.visualstudio.com/docs/agent-customization/custom-instructions"],
+  vcenv:["Vercel · Config and Secret environment variables","https://vercel.com/docs/environment-variables/sensitive-environment-variables"],
+  vcenvkb:["Vercel · How to add environment variables","https://vercel.com/kb/guide/how-to-add-vercel-environment-variables"],
+  vcroll:["Vercel · Instant Rollback","https://vercel.com/docs/instant-rollback"],
+  vchobby:["Vercel · Hobby plan","https://vercel.com/docs/plans/hobby"],
+  cfsec:["Cloudflare · Workers secrets","https://developers.cloudflare.com/workers/configuration/secrets/"],
+  cflim:["Cloudflare · Workers limits","https://developers.cloudflare.com/workers/platform/limits"],
+  cfroll:["Cloudflare · Rollbacks","https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/"],
+  sbkeys:["Supabase · API keys","https://supabase.com/docs/guides/api/api-keys"],
+  sbrls:["Supabase · Row Level Security","https://supabase.com/docs/guides/database/postgres/row-level-security"],
+  owasp:["OWASP · Top 10 for LLM Applications","https://genai.owasp.org/llm-top-10/"],
+  slop:["Socket · Slopsquatting explained","https://socket.dev/glossary/slopsquatting"],
+  owaspac:["OWASP · Broken access control","https://owasp.org/Top10/A01_2021-Broken_Access_Control/"],
+  gitbook:["Pro Git book (free)","https://git-scm.com/book/en/v2"],
+  mdnhttp:["MDN · HTTP overview","https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"],
+  mdnstatus:["MDN · HTTP status codes","https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"],
+  mdncors:["MDN · CORS","https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"],
+  chromedt:["Chrome DevTools docs","https://developer.chrome.com/docs/devtools"],
+  pgtut:["PostgreSQL tutorial","https://www.postgresql.org/docs/current/tutorial.html"],
+  pwtest:["Playwright · Writing tests","https://playwright.dev/docs/writing-tests"]
+});
+const KB=[
+ /* tool deep dives */
+ {id:"tools-cc",topic:"tools",lab:"Claude Code docs",t:"Claude Code: run a lean session",m:5,
+  intro:"Claude Code reads your whole conversation on every turn, so most usage problems come from carrying too much. A handful of commands keep a session small and on track.",
+  take:"Check /context when it feels slow, /compact with what to keep, /clear between tasks, and /btw for side questions.",
+  pts:["/context shows what's filling the window and which tools or files cost the most.","/compact summarises the chat; add what to keep, like /compact keep the API changes and test commands.","/clear (also /new) starts fresh but keeps CLAUDE.md and your files. Use it between unrelated tasks.","/btw asks a side question without adding it to the main conversation.","Esc stops Claude mid-reply. Esc twice, or /rewind, rolls the chat or the code back to a checkpoint.","Shift+Tab cycles permission modes, including plan mode, where Claude reads and proposes but can't edit."],
+  try:"Before we continue: run a quick self-check. What's in your context right now that this next task doesn't need? Suggest what to keep in a /compact summary, in under 8 bullets.",
+  q:["Your chat is long and you're switching to an unrelated feature. What's best?",["/compact and keep going","/clear and start the new task fresh","Paste the old summary in again"],1,"A new, unrelated task doesn't need the old history. /clear keeps CLAUDE.md and your files, and costs nothing to carry."],
+  src:["cccheat","cccmd"]},
+ {id:"tools-ccx",topic:"tools",lab:"Claude Code docs",t:"CLAUDE.md, skills, subagents or hooks?",m:5,
+  intro:"Claude Code has several ways to add instructions. They load differently, so the right choice saves context and makes rules stick.",
+  take:"Add things only when a trigger shows up: a repeated mistake goes in CLAUDE.md, a repeated prompt becomes a skill, a noisy side job goes to a subagent, a must-always rule becomes a hook.",
+  pts:["CLAUDE.md loads every session. Keep it under about 200 lines: build commands, conventions, never-do rules.","Skills load on demand. Use them for reference material or workflows you trigger with /name, like /deploy.","Subagents work in their own context and return a summary, so big searches don't flood your chat.","Hooks run a script on events like after every edit. They're enforcement, not a request: use one to block edits to .env.","MCP connects outside services like a database or browser. Idle tools cost very little until used.","Plugins bundle all of the above so you can reuse one setup across repos."],
+  try:"Look at how we've worked in this project. Which instructions have I repeated more than twice? For each, say whether it belongs in CLAUDE.md, a skill, a hook, or nowhere, and draft the smallest version.",
+  q:["You want the formatter to run after every single edit, no exceptions. Which fits?",["A line in CLAUDE.md","A skill","A hook"],2,"Instructions in CLAUDE.md or a skill are requests Claude may miss. A hook runs every time, outside the model."],
+  src:["ccfeat"]},
+ {id:"tools-codex",topic:"tools",lab:"OpenAI docs",t:"Codex CLI: plan, permissions, review",m:4,
+  intro:"Codex reads AGENTS.md for your project rules and runs under a permission mode you choose. Getting those two right does most of the work.",
+  take:"Run /init once for an AGENTS.md, keep work inside the workspace sandbox, plan with /plan, and finish with /review.",
+  pts:["/init writes a starter AGENTS.md. Codex merges a personal one in ~/.codex with the repo's and any in subfolders.","/permissions switches presets: Read Only to review edits, or Auto for hands-off work.","Keep the workspace-write sandbox. Never bypass approvals and the sandbox outside a throwaway VM.","/plan plans before editing; /review reviews your working tree; /diff shows the changes.","/compact frees context; /side (or /btw) opens a side chat that keeps the main one clean.","Press Tab while it works to queue your next message, command, or !npm test."],
+  try:"Read AGENTS.md and the files you'll touch, then give me a plan for this task with the riskiest step first. Don't edit anything until I say go: [task]",
+  q:["Where does Codex look for project rules?",["README.md","AGENTS.md","codex.json"],1,"AGENTS.md is Codex's project instructions file, and other tools read it too."],
+  src:["codexcmd","codexmd"]},
+ {id:"tools-grok",topic:"tools",lab:"Grok Build docs",t:"Grok Build (formerly Cursor): rules that work",m:4,
+  intro:"Cursor became Grok Build on Nov 30, 2026. Its editor, agent and rules carried over. Project rules live in .cursor/rules and only reach the Agent.",
+  take:"Move any old .cursorrules into .cursor/rules, write a description on every rule, and keep each under 500 lines.",
+  pts:["Four ways a rule applies: Always, Apply Intelligently (needs a description), to Specific Files (a pattern like *.tsx), or Manually when you @mention it.","Project rules go in .cursor/rules/<name>.mdc and belong in git.","It also reads AGENTS.md, and reads CLAUDE.md as always-on, so a long CLAUDE.md costs context here too.",".cursorrules is legacy. Move it into an Always rule.","Rules don't affect Tab completion or PR review bots, only the Agent.","Add a rule when the Agent repeats a mistake, not before."],
+  try:"Turn these notes into one .cursor/rules/project.mdc file with frontmatter (description, alwaysApply: true), under 60 lines, with a short Do not section: [paste notes]",
+  q:["A rule set to Apply Intelligently is never used. Most likely cause?",["It has no description","It's too short","It's in git"],0,"The Agent decides from the description. Without one, it can't tell when the rule is relevant."],
+  src:["grokrules"]},
+ {id:"tools-copilot",topic:"tools",lab:"GitHub docs",t:"GitHub Copilot: instructions, prompt files, agents",m:4,
+  intro:"Copilot can be customised per repo with plain Markdown files. Each type loads at a different time.",
+  take:"Put always-on standards in .github/copilot-instructions.md, repeatable tasks in prompt files, and file-type rules in .instructions.md with applyTo.",
+  pts:[".github/copilot-instructions.md applies to every chat in the repo, plus the coding agent and code review.",".github/instructions/*.instructions.md apply only when a file matches their applyTo pattern.","Prompt files in .github/prompts/*.prompt.md are reusable task templates you pick when needed.","Custom agents (.github/agents/NAME.md) give a specialist its own instructions and tool limits.","Skills can live in .github/skills, .claude/skills or .agents/skills; hooks go in .github/hooks/*.json.","Custom instructions don't shape inline suggestions as you type, only chat and agents."],
+  try:"Draft .github/copilot-instructions.md for this repo: stack, how to run and test, conventions, and a Do not list. Keep it under 40 lines.",
+  q:["You want React rules only when editing .tsx files. Which file?",["copilot-instructions.md","A .instructions.md with applyTo: **/*.tsx","A prompt file"],1,"Path-specific instruction files attach only when the pattern matches, saving context elsewhere."],
+  src:["ghcust","vsinstr"]},
+ /* shipping & hosting */
+ {id:"deploy-env",topic:"deploy",lab:"Vercel & Cloudflare docs",t:"Environment variables and secrets",m:5,
+  intro:"Most leaked keys in vibe-coded apps come from one mistake: a secret given a public prefix, so the build pastes it into the JavaScript every visitor downloads.",
+  take:"Anything named NEXT_PUBLIC_ or VITE_ is public. Real secrets get no prefix, are read only on the server, and are saved as Secret (write-only) values.",
+  pts:["Frameworks inline public-prefixed variables at build time, so they end up as plain text in the browser bundle.","On Vercel, mark keys as Secret: they can't be read back once saved. Use Config only for values that are fine to see.","Vercel applies a variable change to the next deployment, so redeploy after changing one.","On Cloudflare, add secrets with npx wrangler secret put NAME. It deploys a new version straight away.","For local work, put secrets in .dev.vars or .env, and make sure both are in .gitignore.","If a key was ever public or committed, rotate it. Deleting it doesn't un-leak it."],
+  try:"List every environment variable this project reads. For each, say whether it's read in the browser or the server, whether it's secret, and flag any secret with a public prefix like NEXT_PUBLIC_ or VITE_.",
+  q:["You set NEXT_PUBLIC_STRIPE_SECRET in Vercel as a Secret. Is it safe?",["Yes, it's marked Secret","No, the prefix ships it to the browser","Only on preview deployments"],1,"The Secret type protects the dashboard view. The NEXT_PUBLIC_ prefix still inlines the value into the client bundle."],
+  src:["vcenvkb","vcenv","cfsec"]},
+ {id:"deploy-roll",topic:"deploy",lab:"Vercel & Cloudflare docs",t:"Previews and rollbacks",m:4,
+  intro:"Every deploy is a snapshot. That's what makes it safe to ship often: when something breaks, you go back in seconds instead of debugging live.",
+  take:"Check the preview URL before production, and if production breaks, roll back first and fix second.",
+  pts:["Vercel builds each push as its own fixed deployment. Branches get preview URLs; main goes to production.","Instant Rollback on Vercel puts a previous production deployment back. From the terminal: vercel rollback.","Cloudflare keeps versions of each Worker. npx wrangler rollback goes back to the previous one.","A rollback restores code, not your database. Be careful with changes that alter tables.","Commit before every deploy so you always know which code is live.","After a rollback, write down what broke in project memory so the next session starts informed."],
+  try:"Production broke after my last deploy. Walk me through rolling back on [Vercel or Cloudflare] first, then help me find what changed between the two versions.",
+  q:["Production is down after a deploy. First move?",["Debug in production","Roll back, then investigate","Delete the project"],1,"Rolling back restores service in seconds. Then you can find the cause calmly on a preview."],
+  src:["vcroll","cfroll"]},
+ {id:"deploy-limits",topic:"deploy",lab:"Vercel & Cloudflare docs",t:"Free-tier limits that bite",m:4,
+  intro:"Free plans are generous for side projects, but each has a few hard limits. Knowing them saves a confusing afternoon.",
+  take:"Vercel Hobby is personal and non-commercial; Cloudflare Workers Free allows 100,000 requests a day and 10 ms of CPU per request.",
+  pts:["Vercel Hobby is for personal, non-commercial projects. If you go over its limits, features pause until the period resets.","Cloudflare Workers Free: 100,000 requests a day (resets at midnight UTC), then Error 1027.","Workers Free allows 10 ms of CPU time and 50 outbound requests per request. Heavy work needs the paid plan.","Workers KV free tier: about 100,000 reads and 1,000 writes a day. Don't write on every page view.","Both dashboards show usage. Check them after a launch or a spike.","Add rate limits to anything that calls a paid AI API, so a bot can't run up a bill."],
+  try:"Estimate the daily requests, CPU-heavy work and storage writes for this app at [number] users. Compare them with the free limits on [Vercel / Cloudflare] and tell me what would break first.",
+  q:["Your Worker returns Error 1027 in the evening. Likely cause?",["A code bug","The free plan's daily request limit","A DNS issue"],1,"1027 means the Workers Free daily request limit was reached. It resets at midnight UTC."],
+  src:["vchobby","cflim"]},
+ {id:"deploy-supa",topic:"deploy",lab:"Supabase docs",t:"Supabase keys and Row Level Security",m:5,
+  intro:"Supabase has two kinds of key. One is meant for the browser, the other must never go near it. Row Level Security is what makes the browser one safe.",
+  take:"The publishable key is fine in the browser only with RLS on every table. The secret key bypasses RLS, so it stays on the server.",
+  pts:["Publishable key (sb_publishable_…, formerly anon) acts as the anon role, or authenticated once a user signs in.","Secret key (sb_secret_…, formerly service_role) skips every RLS policy. Servers and functions only.","Turning RLS on with no policies blocks all access through the API. Then add policies one by one.","Write policies for the anon and authenticated roles, such as users can read rows where user_id = auth.uid().","Test with two accounts: A must not see or change B's rows.","Supabase's dashboard flags tables without RLS. Treat each warning as a must-fix."],
+  try:"For each table in this Supabase project, show whether RLS is on, list the policies, and write the missing ones so users can only read and change their own rows. Then give me a two-account test.",
+  q:["Where can the Supabase secret key safely live?",["In a VITE_ variable","In a server or Edge Function's environment","In the mobile app"],1,"It bypasses all Row Level Security, so it must stay in code you run on servers you control."],
+  src:["sbkeys","sbrls"]},
+ /* security deeper */
+ {id:"secx-inject",topic:"secure",lab:"OWASP",t:"Prompt injection in your AI features",m:5,
+  intro:"If your app sends user text, web pages or files to an AI model, that content can carry instructions. Prompt injection is #1 on OWASP's list of risks for AI apps.",
+  take:"Treat everything the model reads, and everything it writes back, as untrusted. Limit what it can do, not just what you tell it.",
+  pts:["Never give the model more access than the person using it. If it can call tools, those calls run with real permissions.","Keep secrets and other users' data out of the prompt; a model can be talked into repeating its context.","Treat the model's output like user input: escape it before showing it, and validate it before acting on it.","Ask a person to confirm actions that send, delete, buy or share.","Rate-limit and cap AI calls per user. OWASP lists unbounded consumption (runaway cost) as a top risk.","Assume your system prompt can leak. Don't put anything in it you'd mind being seen."],
+  try:"Review the AI feature in this app for prompt injection. Show where user or outside content reaches the model, what the model can do with tools or data, and the smallest changes to limit the damage.",
+  q:["A support bot summarises customer emails and can issue refunds. Safest design?",["Tell it never to issue refunds unless legit","Have it draft the refund for a person to approve","Hide the refund tool name"],1,"Instructions can be overridden by injected text. A human approval step limits what an injection can actually do."],
+  src:["owasp"]},
+ {id:"secx-deps",topic:"secure",lab:"Socket & research",t:"Fake packages and safe installs",m:4,
+  intro:"AI models sometimes invent package names that sound real. Attackers register those names with malware inside. This is called slopsquatting.",
+  take:"Before installing anything an AI suggests, check that it's real, popular and maintained, and never paste install commands you haven't read.",
+  pts:["Research found close to one in five AI-suggested packages didn't exist, and the same fake names repeat across runs.","Look the package up on npmjs.com or pypi.org: weekly downloads, last publish date, linked repo.","Prefer scoped or well-known packages. Ask the AI to use what's already in package.json first.","Installing can run code straight away through postinstall scripts, which can steal keys.","Commit the lockfile, and run npm audit or a tool like Socket on new dependencies.","Ask before adding any dependency. That's already in your kickoff rules."],
+  try:"List every package you added or suggested in this session. For each, give the registry link, weekly downloads and last publish date, and flag anything new, tiny, or that you aren't certain exists.",
+  q:["The AI suggests npm install react-codeshift. Your move?",["Install it, the AI knows","Check npm: is it real, popular and maintained?","Install with --force"],1,"Hallucinated names get registered by attackers. Checking the registry first takes 30 seconds."],
+  src:["slop"]},
+ {id:"secx-authz",topic:"secure",lab:"OWASP",t:"Login is not permission",m:4,
+  intro:"Signing users in is authentication. Deciding what each user may see or change is authorisation, and it's where most AI-built apps leak data.",
+  take:"Every server route that reads or changes data must check who's asking and whether they own that record, even when the screen hides the button.",
+  pts:["Hiding a button isn't security. Anyone can call your API directly.","Check ownership on the server: does this order belong to the signed-in user?","Watch for IDs in URLs like /api/orders/123. Try changing 123 while signed in as someone else.","Default to deny: a new route should reject until you add the rule that allows it.","Admin actions need a role check on the server, not a hidden page.","Use a proven auth provider instead of writing password handling yourself."],
+  try:"List every API route in this app. For each, say who should be allowed to call it, show where the server checks that, and fix any route that trusts the client.",
+  q:["Your app hides the Delete button for non-admins. Is delete protected?",["Yes","Only if the server checks the role too","Only on mobile"],1,"Hidden buttons stop clicks, not requests. The server has to check every time."],
+  src:["owaspac"]},
+ {id:"secx-agent",topic:"secure",lab:"Tool docs",t:"Keep your coding agent on a leash",m:4,
+  intro:"Coding agents run commands on your machine with your access. A few settings stop a bad suggestion, or an injected one from a web page or README, from becoming a bad day.",
+  take:"Keep the sandbox on, review diffs before you accept, and turn don't-touch rules into hooks or permissions rather than polite requests.",
+  pts:["Keep approvals on for shell commands outside your project. Never use bypass-everything modes on your main machine.","Use plan or read-only mode when exploring unfamiliar code or repos.","Block edits to .env and key files with a hook or permission rule, not just a line in CLAUDE.md.","Don't paste secrets into chat. Point the agent at the variable name instead.","Be wary when an agent reads web pages, issues or downloaded READMEs: they can contain instructions.","Review the diff and the commands it ran before you commit."],
+  try:"Show me your current permission mode and what you can do without asking. Suggest the tightest settings that still let us work on this task, and a rule that blocks edits to .env files.",
+  q:["You want the agent never to edit .env. Most reliable?",["Ask nicely in CLAUDE.md","A hook or permission rule that blocks it","Rename the file"],1,"Instructions are requests. A hook or permission rule is enforced every time."],
+  src:["ccfeat","codexmd"]},
+ /* coding fundamentals */
+ {id:"basics-git",topic:"learn",lab:"Fundamentals",t:"Git as your undo button",m:4,
+  intro:"Git saves snapshots of your project. With AI writing code fast, it's the difference between undoing a bad change and rebuilding from memory.",
+  take:"Commit every time something works. Then any AI mistake is one command away from gone.",
+  pts:["git status shows what changed; git diff shows exactly how.","git add -A then git commit -m \"message\" saves a snapshot.","git restore <file> throws away uncommitted changes to a file.","git revert <commit> undoes a committed change safely by adding a new commit.","Work on a branch (git switch -c try-dark-mode) for risky ideas; merge it if it works.","Never force-push to main. And check .gitignore covers .env before your first commit."],
+  try:"Explain what's changed since my last commit in plain language, then suggest a short commit message. If anything looks risky to commit (keys, build output, .env), flag it.",
+  q:["The AI broke a file you hadn't committed yet. Fastest fix?",["git restore <file>","git push --force","Delete the repo"],0,"git restore puts the file back to the last commit, which is why committing often matters."],
+  src:["gitbook"]},
+ {id:"basics-debug",topic:"learn",lab:"Fundamentals",t:"A debugging method that works",m:4,
+  intro:"When something breaks, the urge is to paste everything into the AI and say fix it. A short method gets better answers in fewer tries.",
+  take:"Reproduce it, read the first error, narrow it down, change one thing, check.",
+  pts:["Reproduce: write the exact steps that cause it. If you can't repeat it, nothing can be checked.","Read the first error, not the last. Later errors are often side effects.","Open the browser DevTools: Console for errors, Network for failed requests and their status codes.","Narrow it down: did it work at the last commit? git diff shows what changed since.","Change one thing at a time, then check again.","After two failed AI fixes, stop and start fresh with what you've learned."],
+  try:"Here's the bug, the steps to reproduce it and the first error: [paste]. Before fixing, list the three most likely causes and how to test each one quickly.",
+  q:["Which error should you read first?",["The last one in the console","The first one","The longest one"],1,"The first error is usually the cause; later ones are often knock-on effects."],
+  src:["chromedt"]},
+ {id:"basics-http",topic:"learn",lab:"Fundamentals",t:"APIs and status codes in plain language",m:4,
+  intro:"Your app's front end talks to servers by sending requests and getting responses. The status code on each response tells you who's at fault.",
+  take:"4xx means the request was wrong or not allowed; 5xx means the server failed. The Network tab shows both.",
+  pts:["A request has a method (GET reads, POST creates, PUT/PATCH updates, DELETE removes), a URL, headers and maybe a JSON body.","401: not signed in or bad key. 403: signed in but not allowed. 404: wrong URL or missing record.","429: too many requests, slow down. 500: the server code crashed; check its logs.","CORS errors happen in the browser when a server hasn't allowed your site's origin to call it.","Never call a paid API with a secret key from the browser; route it through your server.","DevTools › Network shows each request, its status and its response."],
+  try:"This request fails: [method, URL, status code, response body]. Explain in plain language what the status means, whether the bug is in the front end or the server, and the fix.",
+  q:["You're signed in but get 403 on save. Likely cause?",["Wrong URL","Not allowed to do that action","The server crashed"],1,"403 means the server knows who you are and refused. Check the permission rules for that route."],
+  src:["mdnhttp","mdnstatus","mdncors"]},
+ {id:"basics-db",topic:"learn",lab:"Fundamentals",t:"Databases without the jargon",m:4,
+  intro:"Most apps store data in tables, like spreadsheets with strict rules. Knowing a few words helps you read what the AI is doing to your data.",
+  take:"Tables hold rows; each row has an ID; migrations change the structure; never let the AI run destructive changes on real data without a backup.",
+  pts:["A table is like a sheet; each row is a record; columns have types like text, number or date.","A primary key (usually id) identifies a row. A foreign key (like user_id) links it to another table.","A migration is a saved script that changes the structure. Keep them in git so changes are repeatable.","An index makes lookups on a column fast. Slow queries often just need one.","DROP and DELETE without a WHERE clause remove data. Ask for a backup first.","Row Level Security adds rules inside the database about who can see which rows."],
+  try:"Explain this project's database in plain language: each table, what one row represents, and how tables connect. Then flag any table that stores user data without access rules.",
+  q:["The AI wants to run DELETE FROM orders; on production. What's missing?",["A WHERE clause and a backup","An index","Nothing"],0,"Without WHERE it deletes every row. Always back up before running destructive changes."],
+  src:["pgtut","sbrls"]},
+ {id:"basics-test",topic:"learn",lab:"Fundamentals",t:"Tests: the check the AI can run",m:4,
+  intro:"A test is code that checks your code. For AI work, tests are the cheapest way to know whether a change worked without clicking through everything yourself.",
+  take:"Give every task a check the AI can run, and ask it to show the command and the output.",
+  pts:["Unit tests check one function: given this input, expect that output.","End-to-end tests drive a real browser through a flow, like sign up then save (Playwright does this).","For a bug, ask for a failing test first. When it passes, the bug is fixed and stays fixed.","Run the tests before and after a refactor; behaviour shouldn't change.","Tests the AI writes can be weak. Read the assertions: are they checking the real outcome?","Even one smoke test of the main flow is far better than none."],
+  try:"Add one end-to-end test for the main flow of this app (open it, do the core action, check the result). Run it and show me the command and output.",
+  q:["Why ask for a failing test before a bug fix?",["It's faster to type","It proves the bug exists and that the fix works","Tests are required by law"],1,"A failing test reproduces the bug; when it passes, you have proof, and the bug can't quietly return."],
+  src:["pwtest"]}
+];
+COURSE.splice(COURSE.findIndex(c=>c.id==="secure")+1,0,{id:"deploy",title:"Shipping & hosting",desc:"Environment variables, rollbacks, free-tier limits and database keys.",lessons:[]});
+KB.forEach(g=>{const c=COURSE.find(x=>x.id===g.topic);c.lessons.push([g.id,g.t,g.m,g.intro,g.take])});
+
+/* cheat sheets */
+const CHEATS=[
+ {id:"cc",t:"Claude Code",s:"Commands and shortcuts",src:"cccheat",groups:[
+  ["Context",[["/context","What's using the context window"],["/compact keep …","Summarise the chat, keeping what you name"],["/clear","Fresh chat; keeps CLAUDE.md and files"],["/btw","Side question that doesn't enter the main chat"],["/rewind","Roll chat or code back to a checkpoint"],["/cost · /usage","Session spend · plan limits"]]],
+  ["Working",[["Shift+Tab","Cycle permission modes, including plan mode"],["/plan","Enter plan mode, optionally with a task"],["/model","Switch model"],["/diff","See uncommitted changes"],["@path","Attach a file or folder"],["! npm test","Run a shell command yourself"],["Esc · Esc Esc","Stop · open the rewind menu"]]],
+  ["Setup",[["/init","Write a starter CLAUDE.md"],["/memory","Edit CLAUDE.md files"],["/permissions","What needs approval"],["/skills · /agents · /hooks · /mcp","Manage extensions"],["/resume","Reopen an earlier session"],["/doctor","Diagnose setup problems"]]]]},
+ {id:"codex",t:"Codex CLI",s:"OpenAI's terminal agent",src:"codexcmd",groups:[
+  ["Context",[["/compact","Summarise to free context"],["/new · /clear","New chat"],["/side","Side chat (alias /btw)"],["/recap","Summarise without compacting"],["/status","Model, approvals and token use"]]],
+  ["Working",[["/plan","Plan mode"],["/review","Review your working tree"],["/diff","Git diff, including untracked files"],["/model","Model and reasoning effort"],["/permissions","Approval presets: Read Only, Auto"],["@","Add a file path"],["Tab (while working)","Queue the next message or !command"],["Esc Esc","Edit your last message and fork"]]],
+  ["Setup",[["/init","Generate AGENTS.md"],["/skills · /mcp · /hooks","Extensions"],["/resume · /fork","Reopen or branch a chat"],["~/.codex/AGENTS.md","Personal rules for every project"]]]]},
+ {id:"grok",t:"Grok Build (Cursor)",s:"Rules and agent basics",src:"grokrules",groups:[
+  ["Rules",[[".cursor/rules/name.mdc","Project rule, in git"],["alwaysApply: true","Rule loads every chat"],["description:","Lets the Agent decide when to apply it"],["globs: src/**/*.tsx","Rule for matching files only"],["@rule-name","Apply a manual rule in chat"],["AGENTS.md","Plain rules file it also reads"]]],
+  ["Habits",[["One task per chat","New chat when the task changes"],["@ files","Attach the exact files, not the whole repo"],["Review the diff","Before you accept changes"],["Under 500 lines","Per rule file; split big ones"]]]]},
+ {id:"copilot",t:"GitHub Copilot",s:"VS Code chat and files",src:"ghcust",groups:[
+  ["Files",[[".github/copilot-instructions.md","Always-on repo rules"],[".github/instructions/*.instructions.md","Rules for files matching applyTo"],[".github/prompts/*.prompt.md","Reusable task prompts"],[".github/agents/NAME.md","Custom agent"],["AGENTS.md","Shared rules other agents read too"]]],
+  ["In chat",[["#file · #codebase","Add context"],["/explain","Explain selected code"],["/fix","Propose a fix for the selection"],["/tests","Write tests for the selection"],["Agent mode","Multi-step edits and commands"],["New chat (Ctrl+L / ⌘L)","Start fresh per task"]]]]},
+ {id:"m365",t:"Microsoft 365 Copilot",s:"Work prompts",src:"mspe",groups:[
+  ["Prompt shape",[["Goal","What you need, in one sentence"],["Context","Who it's for and why"],["Source","/ to reference files, emails or meetings"],["Expectations","Format, length, tone"]]],
+  ["Habits",[["Think deeper","Complex or open-ended work"],["Quick response","Routine asks"],["New chat per topic","Keeps answers focused"],["Check the sources","Names, numbers and dates before sharing"]]]]},
+ {id:"git",t:"Git and terminal",s:"The commands you'll actually use",src:"gitbook",groups:[
+  ["Everyday",[["git status","What changed"],["git diff","How it changed"],["git add -A && git commit -m \"msg\"","Save a snapshot"],["git push","Send commits to GitHub"],["git pull","Get the latest"],["git log --oneline -10","Recent history"]]],
+  ["Undo",[["git restore <file>","Drop uncommitted changes to a file"],["git restore --staged <file>","Unstage a file"],["git revert <commit>","Undo a commit safely"],["git stash · git stash pop","Park changes, bring them back"]]],
+  ["Branches",[["git switch -c name","New branch"],["git switch main","Back to main"],["git merge name","Bring a branch in"]]],
+  ["Terminal",[["cd folder · cd ..","Move in · move up"],["ls","List files"],["npm install","Install dependencies"],["npm run dev","Start the dev server"],["Ctrl+C","Stop what's running"]]]]},
+ {id:"deploy",t:"Deploy: Vercel and Wrangler",s:"Ship, check, roll back",src:"vcroll",groups:[
+  ["Vercel CLI",[["vercel","Deploy a preview"],["vercel --prod","Deploy to production"],["vercel env add NAME","Add a variable"],["vercel env pull","Download env vars to .env.local"],["vercel logs <url>","See runtime logs"],["vercel rollback","Go back to the previous production deploy"]]],
+  ["Cloudflare Wrangler",[["npx wrangler dev","Run locally"],["npx wrangler deploy","Deploy"],["npx wrangler secret put NAME","Add a secret (deploys right away)"],["npx wrangler tail","Live logs"],["npx wrangler versions list","Recent versions"],["npx wrangler rollback","Back to the previous version"]]]]}
+];
+
 const LS=[];COURSE.forEach((m,mi)=>m.lessons.forEach((l,k)=>LS.push({id:l[0],mi,k,title:l[1],mins:l[2],intro:l[3],take:l[4]})));
 const byId=id=>LS.find(l=>l.id===id);
 const TOTALMIN=LS.reduce((a,l)=>a+l.mins,0);
 
 
-const LABMAP={};LABS.forEach(b=>{LABMAP[b.id]=b});
+const LABMAP={};LABS.forEach(b=>{LABMAP[b.id]=b});KB.forEach(g=>{LABMAP[g.id]=g});
 
 /* ---------- state (keys kept from earlier versions) ---------- */
 const S={task:load("vc.task","build"),scope:load("vc.scope",SCOPE.map(()=>false)),flags:load("vc.flags",{public:true}),health:load("vc.health",HEALTH.map(()=>false)),
@@ -1027,12 +1229,15 @@ function vToday(){
   const tm=timerOn(),[cd,cn]=mustCount(),ins=insights(),wk=Date.now()-7*864e5,week=S.log.filter(e=>e.t>wk),wm=week.reduce((a,e)=>a+(+e.min||0),0);
   const worked=week.length?Math.round(week.filter(e=>e.out==="worked").length/week.length*100):0;
   let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">Today</h1><div class="shead">'+projPick()+'<span class="pillr"><span class="dot '+(cd===cn?"on":"bad")+'"></span>'+(cd===cn?"Must-haves done":cd+"/"+cn+" must-haves")+'</span></div>';
+  const bw=budgetWarn();if(bw.length)h+='<div class="callout warnc" style="margin-top:14px"><span class="k">Weekly budget</span>'+bw.map(r=>esc(TOOLMAP[r.k].n)+(r.p>=1?" is over":" is close to")+" your limit").join(". ")+'. <a class="lnk" href="#project" data-go="project" data-anchor="budget" style="font-size:inherit">Adjust</a></div>';
   if(tm){const p=playById(tm.play);h+=grp("In progress",cells([cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:stepsDone(p.id)+" of "+p.steps.length+" steps · "+esc((TOOLMAP[tm.tool]||{n:""}).n),v:'<span class="tm" data-start="'+tm.start+'">'+mmss(Date.now()-tm.start)+'</span>'})]))}
   h+=grp(tm?"Switch to":"Start a session",cells(PLAYS.filter(p=>!tm||p.id!==tm.play).map(p=>cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:esc(p.s)}))),"Opening one starts a timer. When you finish, tap how it went and it's logged.");
+  h+=grp("Tools",cells([cell({go:"fix",icon:"alert",t:"Paste an error",s:"What it means, what to check, and a fix prompt"}),cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task"}),cell({go:"library",data:' data-ltab2="cheats"',icon:"list",t:"Cheat sheets",s:"Commands for Claude Code, Codex, Copilot, Git and more"})]));
+  const BR=budgetRows();if(BR.length)h+=grp("Weekly budget",cells(BR.map(budgetCell)),'Rolling 7 days, including the session that\'s running. <a href="#project" data-go="project" data-anchor="budget">Edit</a>');
   h+=grp("Last 7 days",cells([cell({t:"Sessions",v:week.length}),cell({t:"Time",v:fmtMin(wm)}),cell({t:"Worked",v:week.length?worked+"%":"–",vc:week.length?(worked>=60?"ok":worked>=40?"warn":"bad"):""})])
-    +'<ul class="pts cells" style="margin-top:10px">'+ins.tips.map(t=>'<li>'+esc(t.replace('It takes ten seconds after each one.','Finish a session with one tap to log it.'))+'</li>').join("")+'</ul>',ins.E.length>=3?"Patterns from "+esc(ins.scope)+".":"");
+    +'<ul class="pts cells" style="margin-top:10px">'+ins.tips.map(t=>'<li>'+esc(t.replace('It takes ten seconds after each one.','Finish a session with one tap to log it.'))+'</li>').join("")+'</ul>',(ins.E.length>=3?"Patterns from "+esc(ins.scope)+". ":"")+(BR.length?"":'<a href="#project" data-go="project" data-anchor="budget">Set a weekly budget</a>'));
   const rec=S.log.filter(e=>e.p===S.cur).slice(-5).reverse();
-  if(rec.length)h+=grp("Recent · "+esc(S.cur),cells(rec.map(e=>cell({t:esc((GTYPES.find(g=>g[0]===e.task)||["",e.task])[1])+" · "+esc((TOOLMAP[e.tool]||{n:e.tool}).n),s:new Date(e.t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+TIERLAB[e.tier]+" model"+(+e.rs?" · "+e.rs+" restart"+(e.rs==="1"?"":"s"):""),v:e.min+" min · "+OUT[e.out],vc:e.out==="worked"?"ok":e.out==="failed"?"bad":"warn",after:'<button class="xbtn" data-logdel="'+e.t+'" aria-label="Delete entry">×</button>'}))));
+  if(rec.length)h+=grp("Recent · "+esc(S.cur),cells(rec.map(e=>cell({t:esc((GTYPES.find(g=>g[0]===e.task)||["",e.task])[1])+" · "+esc((TOOLMAP[e.tool]||{n:e.tool}).n),s:new Date(e.t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+TIERLAB[e.tier]+" model"+(+e.rs?" · "+e.rs+" restart"+(e.rs==="1"?"":"s"):"")+(e.note?"<br>"+esc(e.note):""),v:e.min+" min · "+OUT[e.out],vc:e.out==="worked"?"ok":e.out==="failed"?"bad":"warn",after:'<button class="xbtn" data-logdel="'+e.t+'" aria-label="Delete entry">×</button>'}))));
   return h;
 }
 const stepsDone=id=>{const st=S.pb[id]||{};return playById(id).steps.filter((x,i)=>st[i]).length};
@@ -1041,6 +1246,7 @@ function startSession(id){
   if(S.timer&&S.timer.play===id&&S.timer.p===S.cur)return;
   S.timer={start:Date.now(),p:S.cur,play:id,tool:(S.timer&&S.timer.tool)||S.tools[0]||"claude-code",tier:p.tier,rs:0};
   S.pb[id]={};save("vc.pb",S.pb);save("vc.timer",S.timer);
+  const tl=S.timer.tool,b=S.budget[tl],u=weekUse(tl);if(b&&TOOLMAP[tl]&&((+b.h&&u.min>=b.h*60)||(+b.n&&u.n>b.n))){const nm=TOOLMAP[tl].n;setTimeout(()=>toast("Heads up: you're over your weekly budget for "+nm),400)}
 }
 function vSession(id){
   const p=playById(id),tm=timerOn(),st=S.pb[id]||{},tier=TIERS[tm&&tm.tier||p.tier],m365=tm&&tm.tool==="m365";
@@ -1048,6 +1254,8 @@ function vSession(id){
    +'<div class="shead"><span class="pillr live"><span class="dot"></span><span class="tm" data-start="'+tm.start+'">'+mmss(Date.now()-tm.start)+'</span></span>'
    +'<label class="pselect"><span>'+esc((TOOLMAP[tm.tool]||{n:"Tool"}).n)+'</span><select id="sTool" aria-label="Tool">'+TOOLS.map(t=>'<option value="'+t.id+'"'+(t.id===tm.tool?" selected":"")+'>'+esc(t.n)+'</option>').join("")+'</select></label>'
    +'<label class="pselect"><span>'+TIERLAB[tm.tier]+' model</span><select id="sTier" aria-label="Model">'+["fast","everyday","deep","top"].map(k=>'<option value="'+k+'"'+(k===tm.tier?" selected":"")+'>'+TIERLAB[k]+'</option>').join("")+'</select></label></div>';
+  const pmw=pmOf();if(pmw.where||pmw.next)h+=grp("Last time",cells([pmw.where?cell({t:esc(pmw.where),s:"Where you left off"}):"",pmw.next?cell({t:esc(pmw.next),s:"Planned next"}):""].filter(Boolean)));
+  if(id==="bug")h+=grp("",cells([cell({go:"fix",icon:"alert",t:"Paste the error",s:"Get what it means and a fix prompt",cls:"tintc"})]));
   h+=grp("Model",cells([cell({t:esc(tier.n),s:esc(m365?(tm.tier==="fast"?"In Microsoft 365 Copilot: Quick response.":"In Microsoft 365 Copilot: Think deeper."):tier.m)})]),esc(tier.why));
   h+=grp("Steps",'<div class="ex">'+p.steps.map((s,i)=>'<button class="opt" data-pb="'+id+'" data-i="'+i+'" aria-pressed="'+!!st[i]+'">'+CB+'<span class="tx"><b>'+esc(s)+'</b></span></button>').join("")+'</div>','<span id="pbOut">'+stepsDone(id)+' of '+p.steps.length+' done</span>',"steps");
   if(p.tool==="kickoff")h+=grp("Kickoff prompt",BODY["plan-2"](),"","prompt");
@@ -1058,19 +1266,23 @@ function vSession(id){
   h+=grp("",checker());
   h+=tipsFor(p.tips);
   h+=grp("Related guides",cells(p.rel.map(byId).filter(Boolean).map(l=>cell({go:"g-"+l.id,t:esc(l.title),s:(LABMAP[l.id]?"From "+LABMAP[l.id].lab:TOPIC[topicOf(l)])+" · "+l.mins+" min"}))));
+  h+=grp("Notes",'<div class="ex"><div class="field"><label for="sNote">Where you are</label><textarea id="sNote" class="inp" rows="2" placeholder="Login works; the save button still fails on iPhone">'+esc(tm.note||"")+'</textarea></div><label class="frow"><span class="fl">Next step</span><input id="sNext" class="inp" value="'+esc(tm.next||"")+'" placeholder="Fix the iPhone save bug"></label></div>',"When you finish, these update "+esc(S.cur)+"'s handoff prompt, so a new chat picks up here.");
   h+=grp("Finish",'<div class="cells">'+cell({t:"Times you restarted the chat",after:'<span class="stepper"><button data-act="rs-" aria-label="Fewer">−</button><span id="rsN">'+(tm.rs||0)+'</span><button data-act="rs+" aria-label="More">+</button></span>'})+'</div><div class="outc" style="margin-top:10px"><button class="w" data-end="worked">Worked</button><button class="p" data-end="partly">Partly</button><button class="f" data-end="failed">Didn\'t work</button></div>','Logs '+esc(S.cur)+', the tool, model and time. <button class="lnk" data-act="discard" style="font-size:inherit">Discard session</button>');
   return h;
 }
 function endSession(out){
   const tm=S.timer;if(!tm)return;
   const e={t:Date.now(),p:tm.p,tool:tm.tool,tier:tm.tier,task:PLAYTASK[tm.play]||"feature",min:String(Math.min(600,Math.max(1,Math.round((Date.now()-tm.start)/60000)))),out,rs:String(Math.min(3,tm.rs||0))};
-  S.log=S.log.concat([e]).slice(-300);save("vc.log",S.log);S.timer=null;save("vc.timer",null);toast("Logged · "+e.min+" min · "+OUT[out]);go("today");
+  const note=(tm.note||"").trim(),next=(tm.next||"").trim();if(note)e.note=note.slice(0,300);
+  S.log=S.log.concat([e]).slice(-300);save("vc.log",S.log);
+  if(note||next){const cur=S.cur;S.cur=tm.p;if(note)setPm("where",note.slice(0,500));if(next)setPm("next",next.slice(0,300));S.cur=cur}
+  S.timer=null;save("vc.timer",null);toast("Logged · "+e.min+" min · "+OUT[out]+(note||next?" · handoff updated":""));go("today");
 }
 
 /* ---------- LIBRARY ---------- */
 let libTab="guides",libQ="";
 function promptsAll(){
-  return [["Kickoff prompt","Planning",kickText()],["Handoff note","Context",HANDOFF]].concat(SNIPS.map(s=>[s[0],"Context",s[1]]),[["Audit my AI setup","Tools",AUDIT]],LABS.map(b=>[b.t,"From "+b.lab,b.try]),ALLSEC.map(it=>[it[2],"Security",it[4]]),LESSONS.map(l=>[l[0],"Coding basics",l[3]]),[["Quiz me","Coding basics",QUIZ]]);
+  return [["Kickoff prompt","Planning",kickText()],["Handoff note","Context",HANDOFF]].concat(SNIPS.map(s=>[s[0],"Context",s[1]]),[["Audit my AI setup","Tools",AUDIT]],LABS.map(b=>[b.t,"From "+b.lab,b.try]),KB.map(g=>[g.t,TOPIC[g.topic],g.try]),ALLSEC.map(it=>[it[2],"Security",it[4]]),LESSONS.map(l=>[l[0],"Coding basics",l[3]]),[["Quiz me","Coding basics",QUIZ]]);
 }
 const guideCell=l=>cell({go:"g-"+l.id,t:esc(l.title),s:(LABMAP[l.id]?"From "+LABMAP[l.id].lab+" · ":"")+l.mins+" min"+(S.saved[l.id]?" · Saved":"")});
 function libList(){
@@ -1082,6 +1294,7 @@ function libList(){
     return grp("Build your own",cells([cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task and tool"})]))
      +Object.keys(by).map(k=>grp(esc(k),'<div class="cells">'+by[k].map(p=>'<details class="cell pd" style="display:block"><summary style="list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer"><span class="t"><b>'+esc(p[0])+'</b></span>'+CHEV+'</summary><div style="margin-top:8px">'+code("pp"+p[3],p[2])+'</div></details>').join("")+'</div>')).join("");
   }
+  if(libTab==="cheats"){const C=CHEATS.filter(c=>!q||(c.t+" "+c.s+" "+c.groups.map(g=>g[1].map(r=>r.join(" ")).join(" ")).join(" ")).toLowerCase().indexOf(q)>=0);return C.length?grp("Cheat sheets",cells(C.map(c=>cell({go:"c-"+c.id,icon:"list",t:esc(c.t),s:esc(c.s)})))):'<p class="pempty">No cheat sheets match.</p>'}
   let L=LS;if(libTab==="saved")L=LS.filter(l=>S.saved[l.id]);
   if(q)L=L.filter(l=>articleText(l).toLowerCase().indexOf(q)>=0);
   if(!L.length)return '<p class="pempty">'+(libTab==="saved"&&!q?"Guides you save appear here.":'Nothing matches “'+esc(libQ)+'”. <button class="lnk" data-act="pal" data-q="'+esc(libQ)+'">Ask instead</button>')+'</p>';
@@ -1091,7 +1304,7 @@ function libList(){
 function vLibrary(){
   return nav("","",'<button class="navact" data-act="pal" aria-label="Ask">'+I.ask+'</button>')+'<h1 class="lt">Library</h1>'
    +'<div class="pfield" style="margin-top:4px">'+I.search+'<input id="libq" type="search" placeholder="Search guides and prompts" value="'+esc(libQ)+'" aria-label="Search the library"></div>'
-   +'<div class="seg" role="tablist">'+[["guides","Guides"],["prompts","Prompts"],["saved","Saved"]].map(s=>'<button role="tab" data-ltab="'+s[0]+'" aria-selected="'+(s[0]===libTab)+'">'+s[1]+'</button>').join("")+'</div><div id="libRows">'+libList()+'</div>';
+   +'<div class="seg" role="tablist">'+[["guides","Guides"],["cheats","Cheat sheets"],["prompts","Prompts"],["saved","Saved"]].map(s=>'<button role="tab" data-ltab="'+s[0]+'" aria-selected="'+(s[0]===libTab)+'">'+s[1]+'</button>').join("")+'</div><div id="libRows">'+libList()+'</div>';
 }
 function vBuild(){
   const g=S.gen;
@@ -1119,21 +1332,22 @@ function vGuide(l){
 /* ---------- PROJECT ---------- */
 const frow=(k,label,val,ph)=>'<label class="frow"><span class="fl">'+label+'</span><input class="inp pmf" data-pm="'+k+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'"></label>';
 const farea=(k,label,val,ph)=>'<div class="field"><label>'+label+'</label><textarea class="inp pmf" data-pm="'+k+'" rows="2" placeholder="'+esc(ph)+'">'+esc(val)+'</textarea></div>';
-const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["ship","Ship checklist"],["settings","Settings"]];
+const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["ship","Ship checklist"],["settings","Tools"],["budget","Budget"]];
 function vProject(){
   const m=pmOf(),[cd,cn]=mustCount(),last=S.scan[S.cur],wk=Date.now()-7*864e5,week=S.log.filter(e=>e.t>wk&&e.p===S.cur),f=FILES[fileTarget];
   let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">'+esc(S.cur)+'</h1><div class="shead">'+projPick()+'<button class="pillr" data-act="projnew">'+I.plus.replace('class="i"','class="i" style="width:14px;height:14px"')+'New project</button></div>'
    +'<div class="cells" id="projNewRow" hidden style="margin-top:10px"><div class="frow"><input id="projNew" class="inp" placeholder="Project name" aria-label="New project name"><button class="btn sm" id="projAdd">Add</button></div></div>';
   h+=grp("Status",cells([cell({go:"project",data:' data-anchor="ship"',t:"Security must-haves",v:cd+" of "+cn,vc:cd===cn?"ok":"bad"}),cell({go:"project",data:' data-anchor="scan"',t:"Last repo scan",v:last?(last.high?last.high+" high":"Clean"):"Not run",vc:last?(last.high?"bad":"ok"):""}),cell({go:"today",t:"Sessions this week",v:week.length+(week.length?" · "+fmtMin(week.reduce((a,e)=>a+(+e.min||0),0)):"")})]),"","status");
-  h+=grp("Memory",'<div class="ex">'+farea("about","What it is",m.about,"A recipe card app for YouTube cooking videos")+frow("stack","Stack",m.stack,"Plain HTML + Cloudflare Worker")+frow("repo","GitHub repo",m.repo,"owner/repo")+frow("live","Live URL",m.live,"https://…")+frow("run","Run",m.run,"npm run dev")+frow("build","Build",m.build,"npm run build")+frow("test","Test",m.test,"npm test")+farea("where","Where I left off",m.where,"Login works; was fixing the sync bug on iPhone")+farea("next","Next",m.next,"Finish sync, then the ship checklist")+'</div>'
+  h+=grp("Memory",'<div class="ex">'+farea("about","What it is",m.about,"A recipe card app for YouTube cooking videos")+frow("stack","Stack",m.stack,"Plain HTML + Cloudflare Worker")+'<div class="frow"><span class="fl">GitHub repo</span><input class="inp pmf" data-pm="repo" value="'+esc(m.repo)+'" placeholder="owner/repo"><button class="btn sm sec" data-act="fillrepo">Fill from GitHub</button></div>'+frow("live","Live URL",m.live,"https://…")+frow("run","Run",m.run,"npm run dev")+frow("build","Build",m.build,"npm run build")+frow("test","Test",m.test,"npm test")+farea("where","Where I left off",m.where,"Login works; was fixing the sync bug on iPhone")+farea("next","Next",m.next,"Finish sync, then the ship checklist")+'</div>'
    +'<div class="cells" style="margin-top:10px"><div class="frow"><input id="decIn" class="inp" placeholder="Add a decision, e.g. Use Supabase auth"><button class="btn sm sec" id="decAdd">Add</button></div><ul class="decs">'+m.decisions.map((d,i)=>'<li><span>'+esc(d)+'</span><button data-decdel="'+i+'" aria-label="Remove decision">×</button></li>').join("")+'</ul></div>',"Saved on this device as you type, and synced if sync is on.","memory");
   h+=grp("Handoff prompt",code("hand",handoffText(),"Paste into a new chat, any tool"),"","handoff");
-  h+=grp("Instructions file",'<div class="seg" role="tablist" style="margin-top:0;margin-bottom:10px">'+FILES.map((x,i)=>'<button role="tab" data-ftarget="'+i+'" aria-selected="'+(i===fileTarget)+'">'+["CLAUDE.md","AGENTS.md","Copilot","Project"][i]+'</button>').join("")+'</div>'
-   +'<div class="ex">'+farea("conv","Conventions",m.conv,"Plain JS, no frameworks\nMobile first")+farea("dont","Do not",m.dont,"Don't change the colour tokens")+farea("done","Done means",m.done,"Works on phone and desktop\nNo console errors")+'</div><div style="margin-top:10px">'+code("instr",instrText(),esc(f[0]))+'</div>',esc(f[1])+". "+esc(f[2])+" One item per line.","files");
+  h+=grp("Instructions file",'<div class="seg" role="tablist" style="margin-top:0;margin-bottom:10px">'+FILES.map((x,i)=>'<button role="tab" data-ftarget="'+i+'" aria-selected="'+(i===fileTarget)+'">'+FILELAB[i]+'</button>').join("")+'</div>'
+   +'<div class="ex">'+farea("conv","Conventions",m.conv,"Plain JS, no frameworks\nMobile first")+farea("dont","Do not",m.dont,"Don't change the colour tokens")+farea("done","Done means",m.done,"Works on phone and desktop\nNo console errors")+'</div><div style="margin-top:10px">'+code("instr",instrFor(fileTarget),esc(f[0]))+'</div>',esc(f[1])+". "+esc(f[2])+" One item per line.","files");
   h+=grp("Repo scan",'<div class="cells"><div class="frow"><input id="scanRepo" class="inp" value="'+esc(m.repo)+'" placeholder="owner/repo" aria-label="GitHub repo"><button class="btn sm" data-act="scan">Scan</button></div></div><div id="scanOut">'+(SCANRES[S.cur]?scanHTML(SCANRES[S.cur]):last?'<p class="gf">Last scan of '+esc(last.repo)+': '+last.high+' high, '+last.med+' to review · '+new Date(last.t).toLocaleString()+'.</p>':'')+'</div>',"Checks a public repo for leaked keys, a committed .env and secrets in browser code. Reads up to 40 files; values are masked. If a key was ever committed, rotate it even after deleting it.","scan");
   h+=grp("Ship checklist",shipList(),'All checks live in <a href="#g-secure-0" data-go="g-secure-0">Security guides</a>.',"ship");
   if(m.prompts.length)h+=grp("Saved prompts",'<div class="cells">'+m.prompts.map((p,i)=>'<details class="cell" style="display:block"><summary style="list-style:none;display:flex;gap:12px;align-items:center;cursor:pointer"><span class="t"><b>'+esc(p.title)+'</b><small>'+new Date(p.t).toLocaleDateString()+'</small></span>'+CHEV+'</summary><div style="margin-top:8px">'+code("sp"+i,p.text)+'<button class="lnk" data-pdel="'+i+'" style="margin-top:8px;font-size:13px">Delete</button></div></details>').join("")+'</div>');
   h+='<section class="grp anchor" id="settings"><h3 class="gh"><span>AI tools you use</span></h3>'+cells(TOOLS.map(t=>'<button class="cell" data-tool="'+t.id+'" aria-pressed="'+(S.tools.indexOf(t.id)>=0)+'"><span class="t"><b>'+esc(t.n)+'</b></span><span class="switch"></span></button>'))+'<p class="gf">Sessions and Ask tailor their tips to these.</p></section>';
+  h+=grp("Weekly budget",budgetEditor(),"Hours or sessions per tool over the last 7 days. Today warns you at 80% and when you start a session over the limit.","budget");
   h+=grp("Sync",'<div class="card" id="syncCard">'+syncCard()+'</div>');
   if(S.projects.length>1)h+=grp("",cells([cell({act:"projdel",t:"Remove “"+esc(S.cur)+"”",cls:"redc center"})]));
   h+=grp("Knowledge sources",cells(Object.keys(SRC).map(k=>'<a class="cell" href="'+SRC[k][1]+'" target="_blank" rel="noopener"><span class="t"><b>'+esc(SRC[k][0])+'</b></span>'+CHEV+'</a>')),"Guides summarise these in our own words. Ask runs on Cloudflare Workers AI and can be wrong.");
@@ -1144,13 +1358,13 @@ function vProject(){
 const PAL={on:false,mode:"search",q:"",sel:0,items:[],scope:""};
 const ACTIONS=[
   ["Open project memory","proj","project","memory"],["Copy handoff prompt","doc","#copyhand",""],["Scan a GitHub repo","scan","project","scan"],["Ship checklist","shield","project","ship"],
-  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
+  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
 function palItems(q){
   const out=[],ql=q.toLowerCase().trim(),ws=ql.split(/\s+/).filter(Boolean);
   const hit=s=>ws.every(w=>s.toLowerCase().indexOf(w)>=0);
   if(!ql){
     out.push({h:"Start a session"});PLAYS.forEach(p=>out.push({icon:PLAYICON[p.id],t:p.t,s:p.s,go:"s-"+p.id}));
-    out.push({h:"Go to"});ACTIONS.slice(0,4).forEach(a=>out.push({icon:a[1],t:a[0],go:a[2],anchor:a[3]}));
+    out.push({h:"Go to"});[ACTIONS[5]].concat(ACTIONS.slice(0,4)).forEach(a=>out.push({icon:a[1],t:a[0],go:a[2],anchor:a[3]}));
     return out;
   }
   const asky=/\?$/.test(ql)||ws.length>=4||/^(how|why|what|when|which|should|can|is|do|does)\b/.test(ql);
@@ -1161,6 +1375,8 @@ function palItems(q){
   const acts=ACTIONS.filter(a=>hit(a[0]));if(acts.length){out.push({h:"Actions"});acts.forEach(a=>out.push({icon:a[1],t:a[0],go:a[2],anchor:a[3]}))}
   let gs=LS.filter(l=>hit(l.title));const more=retrieve(q,6).filter(l=>gs.indexOf(l)<0);gs=gs.concat(more).slice(0,6);
   if(gs.length){out.push({h:"Guides"});gs.forEach(l=>out.push({icon:"doc",t:l.title,s:LABMAP[l.id]?"From "+LABMAP[l.id].lab:TOPIC[topicOf(l)],go:"g-"+l.id}))}
+  const cs=CHEATS.filter(c=>hit(c.t)).map(c=>({icon:"list",t:c.t+" cheat sheet",s:c.s,go:"c-"+c.id}));const crow=[];CHEATS.forEach(c=>c.groups.forEach(g=>g[1].forEach(r=>{if(hit(r[0]+" "+r[1]))crow.push({icon:"term",t:r[0],s:r[1]+" · "+c.t,copy:r[0]})})));
+  if(cs.length||crow.length){out.push({h:"Cheat sheets · Enter copies a command"});cs.concat(crow.slice(0,5)).forEach(x=>out.push(x))}
   const ps=promptsAll().filter(p=>hit(p[0]+" "+p[2])).slice(0,4);
   if(ps.length){out.push({h:"Prompts · Enter copies"});ps.forEach(p=>out.push({icon:"term",t:p[0],s:p[1],copy:p[2]}))}
   if(!asky)out.push({h:""},askItem);
@@ -1179,7 +1395,7 @@ function palRender(){
 function palOpen(q,scope,ask){
   PAL.on=true;PAL.q=q||"";PAL.sel=0;PAL.scope=scope||"";PAL.mode=ask?"ask":"search";if(ask)ASK.pal=[];
   const p=$("#pal");p.classList.add("on");p.setAttribute("aria-hidden","false");$("#palIn").value=PAL.mode==="ask"?"":PAL.q;palRender();
-  setTimeout(()=>$("#palIn").focus(),30);document.body.style.overflow="hidden";
+  $("#palIn").focus();setTimeout(()=>$("#palIn").focus(),30);document.body.style.overflow="hidden";
 }
 function palClose(){PAL.on=false;const p=$("#pal");p.classList.remove("on");p.setAttribute("aria-hidden","true");document.body.style.overflow="";}
 function palPick(i){
@@ -1187,7 +1403,7 @@ function palPick(i){
   if(it.ask){PAL.mode="ask";const q=PAL.q;$("#palIn").value="";ASK.pal=[];palRender();palAsk(q);return}
   if(it.copy){copyText(it.copy,document.body);palClose();return}
   if(it.go==="#copyhand"){copyText(handoffText(),document.body);palClose();return}
-  palClose();go(it.go,it.anchor);
+  palClose();if(it.go==="library#cheats"){libTab="cheats";go("library");return}go(it.go,it.anchor);
 }
 async function palAsk(q){
   q=(q||"").trim();if(!q)return;const h=ASK.pal=ASK.pal||[];h.push({role:"user",content:q});
@@ -1205,14 +1421,103 @@ function msgHTML(m){
   return '<div class="msg ai">'+fmt(m.content)+(m.rel&&m.rel.length?'<div class="rel">'+m.rel.map(id=>{const l=byId(id);return l?'<a href="#g-'+id+'" data-go="g-'+id+'" data-palclose="1">'+esc(l.title)+'</a>':""}).join("")+'</div>':"")+'</div>';
 }
 
+
+/* ================= v7 features ================= */
+TOPIC.deploy="Shipping & hosting";
+(function(){const c=TOOLMAP.cursor;if(c){c.n="Grok Build (Cursor)";c.file=".cursor/rules or AGENTS.md";c.plan="Ask the Agent for a plan first, and accept edits only after you've read it.";c.fresh="Start a new Agent chat for each task. Rules and AGENTS.md carry over.";}})();
+FILES.push([".cursor/rules/project.mdc","Grok Build (formerly Cursor)","Save in a .cursor/rules folder. The frontmatter makes it apply to every Agent chat."]);
+const FILELAB=["CLAUDE.md","AGENTS.md","Copilot","Chat","Cursor"];
+function instrFor(i){const t=instrText();return i===4?"---\ndescription: Project rules for "+S.cur+"\nalwaysApply: true\n---\n\n"+t:t}
+I.alert=sv('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.1"/>');
+I.bolt=sv('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>');
+I.list=sv('<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.1M4.5 12h.1M4.5 17.5h.1"/>');
+I.git=sv('<circle cx="6.5" cy="6" r="2"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="9" r="2"/><path d="M6.5 8v8M17.5 11c0 3-4 3-9.5 5"/>');
+
+/* ---------- error helper ---------- */
+const ERRS=[
+ {re:/Unexpected token '?<|is not valid JSON|JSON\.parse|Unexpected end of JSON/i,t:"Got a web page where it expected JSON",means:"The code asked for data but got HTML back, usually an error page or the wrong URL.",check:["Open the request in DevTools › Network and look at the response.","Check the URL and that the API route exists.","Look for a 404 or 500 behind it."],tier:"everyday"},
+ {re:/Cannot find module|Module not found|ERR_MODULE_NOT_FOUND|Failed to resolve import|Can't resolve/i,t:"Missing module",means:"Something is imported that isn't installed, or the import path is wrong.",check:["Check the path and spelling, including capital letters.","If it's a package, confirm it really exists on npmjs.com before installing it.","Run your install command (npm install) and restart the dev server."],tier:"fast"},
+ {re:/CORS|Access-Control-Allow-Origin|blocked by CORS/i,t:"CORS: the server didn't allow your site",means:"The browser blocked the response because the server hasn't allowed your site's origin to call it.",check:["Fix it on the server: allow your exact site origin.","Don't call third-party APIs with secret keys from the browser; route through your server.","Browser extensions or proxies that 'disable CORS' only hide the problem."],tier:"everyday"},
+ {re:/\b401\b|Unauthorized|invalid[ _-]?api[ _-]?key|JWT expired|not authenticated/i,t:"401: not signed in or bad key",means:"The server didn't accept who you are: missing or expired session, or a wrong API key.",check:["Check the key or token is set in the right environment and redeploy after changing it.","Make sure the request actually sends the auth header or cookie.","If a key was pasted anywhere public, rotate it."],tier:"everyday"},
+ {re:/\b403\b|Forbidden|permission denied|row-level security|violates row-level/i,t:"403 or row-level security: not allowed",means:"The server knows who you are but refuses this action, often a Supabase RLS policy or a role check.",check:["Read the policy or permission rule for this table or route.","Confirm the row's user_id matches the signed-in user.","Don't fix it by using the secret key in the browser."],tier:"deep"},
+ {re:/\b429\b|rate limit|Too Many Requests|quota exceeded|Error 1027/i,t:"Rate limit or quota reached",means:"Too many requests in a short time, or a plan's daily limit.",check:["Slow down retries; add a delay or a queue.","Check the provider's usage page and free-tier limits.","Cache results instead of calling on every page view."],tier:"fast"},
+ {re:/Cannot read propert(y|ies) of (undefined|null)|undefined is not an object|null is not an object|is not a function/i,t:"A value was missing",means:"The code used something that was undefined or null at that moment, often data that hadn't loaded yet.",check:["Find the exact line in the stack trace (the first line from your own files).","Log the value just before that line.","Handle the loading and empty states."],tier:"everyday"},
+ {re:/ReferenceError|is not defined/i,t:"Something isn't defined",means:"A variable or function name is used before it exists, misspelled, or not imported.",check:["Check the spelling and the import.","process is not defined in the browser usually means a server-only variable is used in front-end code."],tier:"fast"},
+ {re:/TS\d{4}|is not assignable to type|does not exist on type/i,t:"TypeScript type error",means:"The code's shapes don't match what TypeScript expects. The app may still run, but it's warning you about a likely bug.",check:["Read the two types it names: what it got and what it expected.","Fix the data, not the type: avoid 'as any'."],tier:"fast"},
+ {re:/EADDRINUSE|address already in use|port \d+ is (already )?in use/i,t:"Port already in use",means:"Another dev server is still running on that port.",check:["Stop the old one with Ctrl+C in its terminal.","Or run on another port."],tier:"fast"},
+ {re:/ERESOLVE|peer dep|unable to resolve dependency tree/i,t:"npm dependency conflict",means:"Two packages want different versions of the same dependency.",check:["Read which package and versions it names.","Prefer updating the conflicting package over --force or --legacy-peer-deps."],tier:"everyday"},
+ {re:/hydration|did not match|Text content does not match/i,t:"Hydration mismatch",means:"The HTML from the server differs from what React renders in the browser, often dates, random values or browser-only code.",check:["Look for Date, Math.random or window used during render.","Move browser-only code into an effect."],tier:"everyday"},
+ {re:/environment variable|process\.env\.\w+ is undefined|Missing (required )?(env|key|secret)|supabaseUrl is required|apiKey is required/i,t:"Missing environment variable",means:"The app expects a setting that isn't set in this environment.",check:["Add it locally (.env, .dev.vars) and on the host (Vercel or Cloudflare).","Redeploy after adding it on Vercel.","Secrets get no NEXT_PUBLIC_ or VITE_ prefix."],tier:"fast"},
+ {re:/CONFLICT|Merge conflict|<<<<<<<|non-fast-forward|\[rejected\]/i,t:"Git conflict or rejected push",means:"Your copy and GitHub's have different changes to the same lines, or GitHub has commits you don't.",check:["Run git pull, then resolve the marked sections.","Never force-push main to get around it."],tier:"everyday"},
+ {re:/ENOENT|no such file or directory/i,t:"File or folder not found",means:"A path points at something that doesn't exist from where the command runs.",check:["Check you're in the right folder (pwd).","Check the exact path and spelling."],tier:"fast"},
+ {re:/\b50[0-4]\b|Internal Server Error|Bad Gateway|FUNCTION_INVOCATION_FAILED|Worker threw exception|exceeded (its )?CPU/i,t:"The server crashed",means:"The error is on the server side. The browser message rarely says why; the server logs do.",check:["Open the logs: vercel logs <url>, or npx wrangler tail.","Find the first error in the log and paste that instead."],tier:"deep"},
+ {re:/Build failed|exited with (code )?1|Command failed|npm ERR!/i,t:"Build or command failed",means:"A command stopped with an error. The useful line is usually well above the final 'failed' message.",check:["Scroll up to the first line that says error.","Run the same command locally to reproduce it."],tier:"everyday"},
+ {re:/\b404\b|Not Found/i,t:"404: not found",means:"The URL or route doesn't exist, or the record isn't there.",check:["Check the exact URL, including a trailing slash.","Check the route is deployed."],tier:"fast"},
+ {re:/SyntaxError|Unexpected token/i,t:"Syntax error",means:"The code or data isn't valid: a missing bracket, comma or quote.",check:["Go to the line and column it names.","Look one line above too."],tier:"fast"}
+];
+const SECRET_RE=/(sk-ant-[\w-]{10,}|sk-(proj-)?[\w-]{20,}|sb_secret_[\w-]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[abp]-[\w-]{10,}|rk_live_[\w]{10,}|sk_live_[\w]{10,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/g;
+function cleanErr(t){let n=0;const out=String(t||"").replace(SECRET_RE,()=>{n++;return "[REDACTED]"});const L=out.split("\n");return{text:L.slice(0,30).join("\n")+(L.length>30?"\n… ("+(L.length-30)+" more lines trimmed)":""),hidden:n,cut:Math.max(0,L.length-30)}}
+function diagnose(t){return ERRS.filter(e=>e.re.test(t)).slice(0,2)}
+let errDraft=load("vc.errdraft","");
+function errPrompt(c,hits){const tool=myTools()[0];return "I'm getting this error"+(S.cur?" in my project \""+S.cur+"\"":"")+":\n\n"+c.text+"\n\n"+(hits[0]?"It looks like: "+hits[0].t+".\n":"")+"Before changing code:\n1. Explain in plain language what this error means and where it comes from (file and line).\n2. List the 2–3 most likely causes, most likely first, and how to confirm each one.\n3. Then propose the smallest fix for the confirmed cause, one change at a time.\nRules: don't add new packages without asking; never put secrets in code; after the fix, run the relevant check and show me the command and output. If the same fix fails twice, stop and tell me what you learned."+(tool&&tool.attach?"\n\n("+tool.attach+")":"")}
+function errOut(){
+  const t=errDraft||"";if(!t.trim())return '<p class="gf">Paste the first lines of the error, the stack trace or the terminal output. It\'s checked here on your device; only the AI button sends it anywhere.</p>';
+  const c=cleanErr(t),hits=diagnose(c.text),tier=TIERS[(hits[0]||{}).tier||"everyday"];
+  let h=(c.hidden?'<div class="callout warnc"><span class="k">Hidden '+c.hidden+' thing'+(c.hidden>1?"s":"")+' that look like keys</span>They\'re replaced with [REDACTED] below. If they\'re real, rotate them: anything pasted into a chat should be treated as leaked.</div>':'');
+  if(hits.length)h+=hits.map(e=>grp(esc(e.t),'<div class="cells"><div class="cell"><span class="t"><b>'+esc(e.means)+'</b></span></div></div><ul class="pts cells" style="margin-top:8px">'+e.check.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>')).join("");
+  else h+=grp("Not a pattern I know",cells([cell({t:"Send it to your AI with the prompt below, or tap Explain with AI.",s:"Paste the first error rather than the last; later ones are often side effects."})]));
+  h+=grp("Model",cells([cell({t:esc(tier.n),s:esc(tier.m)})]),"For a bug that's already failed twice, go up a tier and start a fresh chat.");
+  h+=grp("Fix prompt",code("errP",errPrompt(c,hits),"Paste into "+esc((myTools()[0]||{n:"your AI"}).n)),c.cut?"Trimmed to the first 30 lines; the top of an error is what matters.":"");
+  h+=grp("",cells([cell({act:"errai",icon:"ask",t:"Explain with AI",s:"Sends the cleaned error to the assistant",cls:"tintc"}),cell({go:"s-bug",icon:"wrench",t:"Start a bug session",s:"Timer, steps and model for fixing it"})])+'<div id="errAI"></div>');
+  return h;
+}
+function vFix(){
+  return nav("today","Today")+'<h1 class="lt sm">Paste an error</h1><p class="sub">Get what it means, what to check, the model to use, and a fix prompt.</p>'
+   +grp("",'<div class="cells"><div class="field"><textarea id="errIn" class="inp mono" rows="7" placeholder="TypeError: Cannot read properties of undefined (reading \'map\')&#10;    at RecipeList (src/RecipeList.jsx:14:22)" spellcheck="false" aria-label="Error text">'+esc(errDraft)+'</textarea></div></div>','<button class="lnk" data-act="errclear" style="font-size:inherit">Clear</button>')
+   +'<div id="errOut">'+errOut()+'</div>';
+}
+
+/* ---------- usage budget ---------- */
+S.budget=load("vc.budget",{});if(!S.budget||typeof S.budget!=="object"||Array.isArray(S.budget))S.budget={};
+if(SKEYS.indexOf("budget")<0)SKEYS.push("budget");
+function weekUse(tool){const wk=Date.now()-7*864e5,E=S.log.filter(e=>e.t>wk&&e.tool===tool);let min=E.reduce((a,e)=>a+(+e.min||0),0),n=E.length;if(S.timer&&S.timer.tool===tool){min+=Math.round((Date.now()-S.timer.start)/60000);n++}return{min,n}}
+function budgetRows(){
+  return Object.keys(S.budget).filter(k=>TOOLMAP[k]&&(+S.budget[k].h||+S.budget[k].n)).map(k=>{const b=S.budget[k],u=weekUse(k),ph=+b.h?u.min/(b.h*60):0,pn=+b.n?u.n/b.n:0,p=Math.max(ph,pn);return{k,b,u,p}});
+}
+function budgetWarn(){return budgetRows().filter(r=>r.p>=.8)}
+function budgetCell(r){const parts=[];if(+r.b.h)parts.push(fmtMin(r.u.min)+" of "+r.b.h+" h");if(+r.b.n)parts.push(r.u.n+" of "+r.b.n+" sessions");return cell({t:esc(TOOLMAP[r.k].n),s:parts.join(" · "),v:r.p>=1?"Over":r.p>=.8?"Close":Math.round(r.p*100)+"%",vc:r.p>=1?"bad":r.p>=.8?"warn":"ok",after:'<span class="meterw"><i style="width:'+Math.min(100,Math.round(r.p*100))+'%" class="'+(r.p>=1?"bad":r.p>=.8?"warn":"ok")+'"></i></span>'})}
+function budgetEditor(){
+  const ts=myTools();if(!ts.length)return '<p class="gf">Turn on the tools you use above first.</p>';
+  return '<div class="ex">'+ts.map(t=>{const b=S.budget[t.id]||{};return '<div class="frow"><span class="fl">'+esc(t.n)+'</span><input class="inp bud" data-bt="'+t.id+'" data-bk="h" type="number" inputmode="decimal" min="0" max="80" step="0.5" value="'+(+b.h||"")+'" placeholder="Hours" aria-label="'+esc(t.n)+' hours per week" style="max-width:90px"><input class="inp bud" data-bt="'+t.id+'" data-bk="n" type="number" inputmode="numeric" min="0" max="200" value="'+(+b.n||"")+'" placeholder="Sessions" aria-label="'+esc(t.n)+' sessions per week" style="max-width:100px"></div>'}).join("")+'</div>';
+}
+
+/* ---------- project from GitHub ---------- */
+async function fillFromRepo(btn){
+  const inp=$('[data-pm="repo"]'),repo=((inp&&inp.value)||pmOf().repo||"").trim();if(!repo){toast("Add the GitHub repo first");if(inp)inp.focus();return}
+  if(btn){btn.disabled=true;btn.textContent="Reading…"}
+  try{const r=await fetch(API_BASE+"repo?repo="+encodeURIComponent(repo));const j=await r.json();if(!r.ok)throw new Error(j.error||"Couldn't read that repo.");
+    const m=pmOf(),map={about:j.about,stack:j.stack,live:j.live,run:j.run,build:j.build,test:j.test},filled=[];
+    setPm("repo",j.repo||repo);Object.keys(map).forEach(k=>{if(map[k]&&!(m[k]||"").trim()){setPm(k,map[k]);filled.push(k)}});
+    render(route,true);toast(filled.length?"Filled "+filled.length+" field"+(filled.length>1?"s":"")+" from GitHub":"Nothing new to fill. Your fields are already set.");}
+  catch(e){toast((e.message||"Couldn't read that repo.")+offlineNote());if(btn){btn.disabled=false;btn.textContent="Fill from GitHub"}}
+}
+
+/* ---------- cheat sheets ---------- */
+const cheatById=id=>CHEATS.find(c=>c.id===id);
+function vCheat(c){
+  return nav("library","Library")+'<p class="meta">Cheat sheet</p><h1 class="lt sm">'+esc(c.t)+'</h1><p class="sub">'+esc(c.s)+'. Tap a row to copy it.</p>'
+   +c.groups.map(g=>grp(esc(g[0]),'<div class="cells">'+g[1].map(r=>'<button class="cell crow" data-cc="'+esc(r[0])+'"><code class="mono ck">'+esc(r[0])+'</code><span class="t"><small style="margin:0">'+esc(r[1])+'</small></span></button>').join("")+'</div>')).join("")
+   +(SRC[c.src]?'<p class="gf" style="margin-top:20px">Source: <a href="'+SRC[c.src][1]+'" target="_blank" rel="noopener">'+esc(SRC[c.src][0])+'</a>. Commands change; type / or ? in the tool for its own list.</p>':'');
+}
+
 /* ---------- chrome + router ---------- */
 const TABS=[["today","Today","today"],["library","Library","lib"],["project","Project","proj"]];
 $("#tabs").innerHTML=TABS.map(t=>'<button data-go="'+t[0]+'">'+I[t[2]]+'<span>'+t[1]+'</span></button>').join("")+'<button data-act="pal">'+I.search+'<span>Search</span></button>';
-function areaOf(r){if(r.indexOf("s-")===0)return "today";if(r.indexOf("g-")===0||r==="build")return "library";return r}
+function areaOf(r){if(r.indexOf("s-")===0||r==="fix")return "today";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r==="build")return "library";return r}
 function crumbs(r){
   const a=areaOf(r),A=TABS.find(t=>t[0]===a),parts=['<a href="#'+a+'" data-go="'+a+'">'+A[1]+'</a>'];
   const g=r.indexOf("g-")===0&&byId(r.slice(2)),p=r.indexOf("s-")===0&&playById(r.slice(2));
-  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
+  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
   return parts.join('<span class="sl">/</span>');
 }
 function chrome(r){
@@ -1237,14 +1542,15 @@ function legacy(r){
 }
 function render(name,keep){
   let r=legacy(name||"today"),html;
-  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();
+  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();else if(r==="fix")html=vFix();
+  else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))html=vCheat(cheatById(r.slice(2)));
   else if(r.indexOf("g-")===0&&byId(r.slice(2)))html=vGuide(byId(r.slice(2)));
   else if(r.indexOf("s-")===0&&playById(r.slice(2))){startSession(r.slice(2));html=vSession(r.slice(2))}
   else{r="today";html=vToday()}
   route=r;if(r.indexOf("g-")===0||r.indexOf("s-")===0){S.last=r;save("vc.last",r)}
   const v=$("#view"),y=window.scrollY;v.innerHTML=html;
   const g=r.indexOf("g-")===0?byId(r.slice(2)):null,p=r.indexOf("s-")===0?playById(r.slice(2)):null;
-  document.title=(g?g.title:p?p.t:TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
+  const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
   chrome(r);
   if(keep)window.scrollTo(0,y);
   else if(pendingAnchor&&document.getElementById(pendingAnchor)){const el=document.getElementById(pendingAnchor);setTimeout(()=>{el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});el.classList.add("flash")},60)}
@@ -1259,7 +1565,7 @@ setInterval(()=>{$$(".tm").forEach(el=>{el.textContent=mmss(Date.now()-(+el.data
 function setGen(k,v){S.gen=Object.assign({},S.gen,{[k]:v});save("vc.gen",S.gen)}
 function genNow(){const f=$("[data-gfixed]");return genText(Object.assign({},S.gen,{type:f?f.dataset.gfixed:S.gen.type}))}
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-act],[data-go],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-save],[data-pb],[data-qo],[data-ltab],[data-gtype],[data-ftarget],[data-tool],[data-logdel],[data-decdel],[data-pdel],[data-end],[data-pi],#projAdd,#projDel,#decAdd,.scrim");
+  const t=e.target.closest("[data-act],[data-go],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-save],[data-pb],[data-qo],[data-ltab],[data-gtype],[data-ftarget],[data-tool],[data-logdel],[data-decdel],[data-pdel],[data-end],[data-pi],[data-cc],#projAdd,#projDel,#decAdd,.scrim");
   if(!t)return;const d=t.dataset;
   if(t.classList.contains("scrim")){palClose();return}
   if(d.pi!==undefined){palPick(+d.pi);return}
@@ -1272,12 +1578,16 @@ document.addEventListener("click",e=>{
   if(d.act==="rewrite"){aiInto("cAI","review",S.checkDraft||"","AI feedback and rewrite");return}
   if(d.act==="savep"){const m=pmOf();const title=(S.gen.what||"Prompt").slice(0,60);m.prompts=(m.prompts||[]).concat([{t:Date.now(),title,text:($("#gAIT")||$("#gOut")).textContent}]).slice(-30);S.pm[S.cur]=m;save("vc.pm",S.pm);toast("Saved to "+S.cur);return}
   if(d.act==="scan"){runScan();return}
+  if(d.act==="fillrepo"){fillFromRepo(t);return}
+  if(d.act==="errclear"){errDraft="";save("vc.errdraft","");render(route,true);$("#errIn").focus();return}
+  if(d.act==="errai"){const c=cleanErr(errDraft);aiInto("errAI","ask","Explain this error in plain language, say where it most likely comes from, and the smallest fix to try first:\n\n"+c.text,"AI explanation");return}
+  if(d.cc!==undefined){copyText(d.cc,t);return}
   if(d.act==="projnew"){const r=$("#projNewRow");r.hidden=!r.hidden;if(!r.hidden)$("#projNew").focus();return}
   if(d.act==="projdel"){if(S.projects.length<2)return;if(!confirm("Remove “"+S.cur+"” and its memory and checklist from this app?"))return;const gone=S.cur;S.projects=S.projects.filter(p=>p!==gone);delete S.sec[gone];delete S.pm[gone];S.cur=S.projects[0];save("vc.projects",S.projects);save("vc.sec",S.sec);save("vc.pm",S.pm);save("vc.cur",S.cur);render(route,true);toast("Removed "+gone);return}
   if(d.act==="rs+"||d.act==="rs-"){if(!S.timer)return;S.timer.rs=Math.max(0,Math.min(3,(S.timer.rs||0)+(d.act==="rs+"?1:-1)));save("vc.timer",S.timer);$("#rsN").textContent=S.timer.rs+(S.timer.rs===3?"+":"");return}
   if(d.act==="discard"){S.timer=null;save("vc.timer",null);toast("Session discarded");go("today");return}
   if(d.end){endSession(d.end);return}
-  if(d.go!==undefined){e.preventDefault();if(t.dataset.palclose)palClose();go(d.go,d.anchor);return}
+  if(d.go!==undefined){e.preventDefault();if(t.dataset.palclose)palClose();if(d.ltab2)libTab=d.ltab2;go(d.go,d.anchor);return}
   if(d.copy){const n=document.getElementById(d.copy);if(n)copyText(n.textContent,n);return}
   if(d.save){const on=!S.saved[d.save];if(on)S.saved[d.save]=true;else delete S.saved[d.save];save("vc.saved",S.saved);t.setAttribute("aria-pressed",String(on));t.textContent=on?"Saved":"Save";toast(on?"Saved to Library":"Removed from saved");return}
   if(d.pb){const st=S.pb[d.pb]=S.pb[d.pb]||{},i=d.i;if(st[i])delete st[i];else st[i]=true;save("vc.pb",S.pb);t.setAttribute("aria-pressed",String(!!st[i]));const o=$("#pbOut"),p=playById(d.pb);if(o)o.textContent=stepsDone(d.pb)+" of "+p.steps.length+" done";return}
@@ -1297,7 +1607,7 @@ document.addEventListener("click",e=>{
   if(d.flag){S.flags[d.flag]=!S.flags[d.flag];save("vc.flags",S.flags);t.setAttribute("aria-pressed",String(!!S.flags[d.flag]));const o=$("#kOut");if(o)o.textContent=kickText();return}
   if(t.id==="projAdd"){const v=($("#projNew").value||"").trim().slice(0,40);if(!v){toast("Type a project name first");return}if(S.projects.indexOf(v)<0)S.projects.push(v);S.cur=v;save("vc.projects",S.projects);save("vc.cur",S.cur);render(route,true);toast("Now working on "+v);return}
 });
-let pmT=null;
+let pmT=null,errT=null;
 document.addEventListener("change",e=>{const t=e.target;
   if(t.classList.contains("projpick")){S.cur=t.value;save("vc.cur",S.cur);if(route.indexOf("s-")===0)go("today");else render(route,true);toast("Now working on "+S.cur)}
   else if(t.id==="sTool"||t.id==="sTier"){if(S.timer){S.timer[t.id==="sTool"?"tool":"tier"]=t.value;save("vc.timer",S.timer)}if(t.id==="sTool")setGen("tool",t.value);render(route,true)}
@@ -1306,6 +1616,9 @@ document.addEventListener("change",e=>{const t=e.target;
 document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="kIdea"){S.idea=t.value;save("vc.idea",S.idea);$("#kOut").textContent=kickText()}
   else if(t.id==="gWhat"||t.id==="gCtx"||t.id==="gDone"||t.id==="gSrc"){setGen({gWhat:"what",gCtx:"ctx",gDone:"done",gSrc:"src"}[t.id],t.value);const o=$("#gOut");if(o)o.textContent=genNow()}
+  else if(t.id==="errIn"){errDraft=t.value;try{localStorage.setItem("vc.errdraft",JSON.stringify(errDraft))}catch(x){}clearTimeout(errT);errT=setTimeout(()=>{const o=$("#errOut");if(o)o.innerHTML=errOut()},250)}
+  else if(t.id==="sNote"||t.id==="sNext"){if(S.timer){S.timer[t.id==="sNote"?"note":"next"]=t.value;save("vc.timer",S.timer)}}
+  else if(t.classList.contains("bud")){const k=t.dataset.bt,b=S.budget[k]=Object.assign({},S.budget[k]);const v=Math.max(0,+t.value||0);b[t.dataset.bk]=v;if(!+b.h&&!+b.n)delete S.budget[k];save("vc.budget",S.budget)}
   else if(t.id==="cIn"){S.checkDraft=t.value;save("vc.check",S.checkDraft);setRes("cOut",checkRes(t.value))}
   else if(t.classList.contains("pmf")){setPm(t.dataset.pm,t.value);clearTimeout(pmT);pmT=setTimeout(()=>{const h=$("#hand");if(h)h.textContent=handoffText();const f=$("#instr");if(f)f.textContent=instrText()},200)}
   else if(t.id==="libq"){libQ=t.value;$("#libRows").innerHTML=libList()}
