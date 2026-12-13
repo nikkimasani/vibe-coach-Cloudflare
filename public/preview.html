@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vibe Coach</title>
+<meta name="claude:search" content="Vibe Coach is a self-paced course app on building apps with AI the right way. On phones it has a warm cream 'Welcome to your programme' home with a lifestyle photo, a course library with photo thumbnails, and lesson pages with a listen button, lesson notes, a hands-on exercise and mark as complete. On desktop it becomes a course dashboard with a sidebar, a navy banner, continue-learning cards and a progress panel with weekly activity. Also called a vibe coding course, AI coding guardrails or an e-learning programme.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: phone = warm programme app (photo-led, bottom tab bar). desktop = course dashboard (sidebar, banner, card rows, right progress panel). */
+  --bg:#f6f1e9;--paper:#fffdf9;--ink:#1e2635;--ink2:#424a58;--mute:#7a746a;--line:#e8e0d3;--sand:#e9dfcf;
+  --btn:#1f2a40;--btn-ink:#ffffff;--bronze:#a3825e;--lilac:#eeeafc;--violet:#5a46d6;
+  --good:#2f6b45;--good-soft:#e3efe5;--warn:#9a5a16;--warn-soft:#f7ead8;--bad:#a83a32;--bad-soft:#f7e2df;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:"DM Sans",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161b;--paper:#1c1f26;--ink:#efe9df;--ink2:#cfc8bc;--mute:#9b958a;--line:#2c3039;--sand:#2a2722;--btn:#efe9df;--btn-ink:#1c1f26;--bronze:#c9a67f;--lilac:#2a2648;--violet:#b4a8ff;--good:#7ccf98;--good-soft:#16291d;--warn:#eaa964;--warn-soft:#30240f;--bad:#f0948c;--bad-soft:#361b19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161b;--paper:#1c1f26;--ink:#efe9df;--ink2:#cfc8bc;--mute:#9b958a;--line:#2c3039;--sand:#2a2722;--btn:#efe9df;--btn-ink:#1c1f26;--bronze:#c9a67f;--lilac:#2a2648;--violet:#b4a8ff;--good:#7ccf98;--good-soft:#16291d;--warn:#eaa964;--warn-soft:#30240f;--bad:#f0948c;--bad-soft:#361b19;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.005em;text-wrap:balance}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:6px}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</head>
+<body>
+
+<style>
+/* shell */
+.shell{min-height:100vh}
+main{padding:calc(14px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:640px;margin:0 auto}
+#view.enter{animation:enter .4s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ph{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform .7s var(--ease)}
+.ph.broken{opacity:0}
+.phw{display:block;overflow:hidden;background:var(--sand);background-image:linear-gradient(135deg,rgba(255,255,255,.25),transparent 60%)}
+.side,.rail{display:none}
+/* phone tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:.72rem;color:var(--mute);transition:color .2s}
+.tabs button .i{width:22px;height:22px}
+.tabs button[aria-current="page"]{color:var(--ink);font-weight:700}
+.tabs button[aria-current="page"] .i{stroke-width:2.2}
+@media (min-width:1024px){
+  .tabs{display:none}
+  .shell{display:grid;grid-template-columns:240px minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--paper);border-right:1px solid var(--line);padding:26px 18px}
+  main{max-width:none;margin:0;padding:22px 32px 48px}
+}
+@media (min-width:1280px){
+  .shell{grid-template-columns:240px minmax(0,1fr) 320px}
+  .rail{display:block;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--paper);border-left:1px solid var(--line);padding:26px 22px}
+}
+</style>
+
+<style>
+/* desktop sidebar */
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1rem;letter-spacing:.01em;padding:0 8px 26px}
+.logo .m{width:30px;height:30px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-family:var(--serif);font-size:1.1rem;font-weight:700}
+.sgroup{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:16px 10px 8px}
+.snav{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:10px;font-size:.92rem;color:var(--ink2);transition:background .2s,color .2s}
+.snav:hover{background:var(--bg)}
+.snav[aria-current="page"]{background:var(--lilac);color:var(--violet);font-weight:600}
+.smod{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:10px;text-align:left;transition:background .2s}
+.smod:hover{background:var(--bg)}
+.smod .phw{width:32px;height:32px;border-radius:50%;flex:none}
+.smod b{display:block;font-size:.85rem;font-weight:600;line-height:1.25}
+.smod small{display:block;font-size:.75rem;color:var(--mute)}
+.side .grow{flex:1}
+</style>
+<div class="shell">
+<aside class="side" aria-label="Main navigation">
+  <div class="logo"><span class="m">V</span>Vibe Coach</div>
+  <div class="sgroup">Overview</div>
+  <div id="sideNav"></div>
+  <div class="sgroup">Modules</div>
+  <div id="sideMods"></div>
+  <div class="grow"></div>
+  <div class="sgroup">Settings</div>
+  <button class="snav" data-go="more" data-anchor="syncCard"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg>Sync devices</button>
+</aside>
+
+<style>
+/* shared content pieces */
+.hello{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:8px}
+.greet{font-size:.92rem;color:var(--mute)}
+.h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1.02;margin-top:2px}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;background:var(--sand);display:grid;place-items:center;color:var(--ink2);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.herop{margin-top:20px;border-radius:22px;aspect-ratio:4/3.1;box-shadow:0 18px 40px -26px rgba(40,30,15,.55)}
+.h2{font-size:1.75rem;line-height:1.1;margin-top:24px}
+.lead{color:var(--ink2);margin-top:8px;max-width:46ch}
+.pill{display:inline-flex;align-items:center;gap:10px;margin-top:18px;min-height:48px;padding:12px 22px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:600;font-size:.95rem;transition:transform .15s,gap .25s var(--ease)}
+.pill:hover{gap:14px}.pill:active{transform:scale(.98)}
+.pill.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:34px 0 12px}
+.sechead h2{font-size:1.5rem}
+.sechead a,.sechead button.lnk{font-size:.85rem;color:var(--violet);font-weight:600}
+.next{display:flex;gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--paper);border:1px solid var(--line);transition:transform .25s var(--ease),box-shadow .25s}
+.next:hover{transform:translateY(-2px);box-shadow:0 12px 26px -20px rgba(40,30,15,.5)}
+.next .phw{width:76px;height:76px;border-radius:14px;flex:none}
+.next .k{font-size:.75rem;color:var(--mute)}
+.next b{display:block;font-family:var(--serif);font-size:1.2rem;line-height:1.15;margin:2px 0 6px}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--btn);transition:width .9s var(--ease)}
+.bar.v i{background:var(--violet)}
+.toptitle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
+.toptitle h1{font-size:2rem;line-height:1.1}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);transition:background .2s}
+.iconbtn:hover{background:var(--paper)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 4px;padding:2px 20px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 15px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:.85rem;color:var(--ink2);transition:background .2s,color .2s}
+.chip[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.searchbox{position:relative;margin-top:12px}
+.searchbox .i{position:absolute;left:14px;top:13px;color:var(--mute)}
+.inp{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px var(--lilac)}
+.searchbox .inp{padding-left:42px;border-radius:999px}
+.rows{margin-top:6px}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line);transition:background .2s,padding .25s var(--ease)}
+.row:hover{padding-left:6px}
+.row .phw{width:64px;height:64px;border-radius:12px;flex:none}
+.row .t{flex:1;min-width:0}
+.row .k{font-size:.75rem;color:var(--mute)}
+.row b{display:block;font-weight:600;font-size:.98rem;line-height:1.3;margin-top:1px}
+.row small{display:block;font-size:.8rem;color:var(--mute);margin-top:2px}
+.row>.i{color:var(--mute)}
+.row .ok{color:var(--good)}
+.back{display:inline-flex;align-items:center;gap:6px;padding:8px 0;color:var(--ink2);font-weight:500;font-size:.95rem}
+.mbanner{position:relative;margin-top:10px;border-radius:22px;aspect-ratio:16/9}
+.mbanner .ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(15,12,8,.62));display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff}
+.mbanner .ov small{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.mbanner .ov h1{font-size:2rem;line-height:1.05;margin-top:4px;color:#fff}
+.mdesc{color:var(--ink2);margin-top:16px}
+.mprog{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:.85rem;color:var(--mute)}
+.mprog .bar{flex:1;max-width:240px}
+</style>
+
+<style>
+/* lesson page */
+.ltop{display:flex;align-items:center;justify-content:space-between}
+.player{position:relative;margin-top:8px;border-radius:20px;overflow:hidden;aspect-ratio:16/10;background:var(--sand)}
+.player .ph{position:absolute;inset:0;filter:saturate(.95)}
+@media (min-width:1024px){.player{aspect-ratio:auto;height:360px}}
+.player .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55))}
+.play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(20,22,28,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;transition:transform .2s var(--ease),background .2s}
+.play:hover{transform:translate(-50%,-50%) scale(1.06)}
+.play svg{width:26px;height:26px;fill:#fff;stroke:none}
+.ptrack{position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:10px;color:#fff;font-size:.75rem;font-variant-numeric:tabular-nums}
+.ptrack .bar{flex:1;background:rgba(255,255,255,.35);height:3px}
+.ptrack .bar i{background:#fff;transition:width .3s linear}
+.plabel{position:absolute;left:16px;top:14px;font-size:.72rem;font-weight:600;letter-spacing:.04em;color:#fff;background:rgba(20,22,28,.45);padding:4px 10px;border-radius:999px}
+.lnum{font-size:.85rem;color:var(--mute);margin-top:18px}
+.ltitle{font-size:2.1rem;line-height:1.05;margin-top:4px}
+.lintro{color:var(--ink2);margin-top:10px}
+.lrows{margin-top:18px;border-top:1px solid var(--line)}
+.lrows>details{border-bottom:1px solid var(--line)}
+.lrows summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:15px 2px;font-weight:500}
+.lrows summary::-webkit-details-marker{display:none}
+.lrows summary .ic{width:22px;color:var(--ink2);display:grid;place-items:center}
+.lrows summary .chev{margin-left:auto;color:var(--mute);transition:transform .25s var(--ease)}
+.lrows details[open] summary .chev{transform:rotate(90deg)}
+.lrows .db{padding:0 0 18px}
+.lrows details[open] .db{animation:enter .35s var(--ease)}
+.lrows .db>*+*{margin-top:14px}
+.lrows .db p{color:var(--ink2)}
+.donerow{display:flex;align-items:center;gap:14px;width:100%;padding:16px 2px;font-weight:600;border-bottom:1px solid var(--line);text-align:left}
+.dc{width:26px;height:26px;border-radius:50%;border:1.8px solid var(--ink2);display:grid;place-items:center;flex:none;transition:background .25s,border-color .25s}
+.dc path{fill:none;stroke:var(--btn-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s var(--ease) .05s}
+.donerow[aria-pressed="true"] .dc{background:var(--btn);border-color:var(--btn);animation:pop .4s var(--ease)}
+.donerow[aria-pressed="true"] .dc path{stroke-dashoffset:0}
+@keyframes pop{40%{transform:scale(1.2)}}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.pager button{display:inline-flex;align-items:center;gap:6px;padding:10px 0;color:var(--ink2);font-weight:500}
+.pager button:disabled{opacity:.35}
+.pager .nx{color:var(--ink);font-weight:700}
+</style>
+
+<style>
+/* exercises, results, prompts */
+.ex{border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:13px 16px;border-top:1px solid var(--line);transition:background .15s}
+.ex>.opt:first-child,.ex>.field:first-child+.opt{border-top:0}
+.opt:hover{background:var(--bg)}
+.opt .tx b{display:block;font-weight:600}
+.opt .tx small{display:block;color:var(--mute);font-size:.85rem;line-height:1.4}
+.rd{width:20px;height:20px;border-radius:50%;border:1.6px solid var(--mute);flex:none;margin-top:2px;display:grid;place-items:center}
+.rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--btn);transform:scale(0);transition:transform .25s var(--ease)}
+[aria-pressed="true"] .rd{border-color:var(--btn)}[aria-pressed="true"] .rd::after{transform:scale(1)}
+.cb{width:20px;height:20px;border-radius:6px;border:1.6px solid var(--mute);flex:none;margin-top:2px;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.cb svg{width:13px;height:13px}
+.cb path{fill:none;stroke:var(--btn-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .3s var(--ease)}
+[aria-pressed="true"] .cb{background:var(--btn);border-color:var(--btn)}[aria-pressed="true"] .cb path{stroke-dashoffset:0}
+.res{padding:16px;border-top:1px solid var(--line);background:var(--bg)}
+.res.swap{animation:enter .3s var(--ease)}
+.res .lab{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.res .big{display:block;font-family:var(--serif);font-size:1.45rem;line-height:1.15;margin:2px 0 6px}
+.res.good .big{color:var(--good)}.res.warn .big{color:var(--warn)}.res.bad .big{color:var(--bad)}
+.res p{font-size:.93rem;color:var(--ink2)}.res p+p{margin-top:6px}
+.res ul{margin:6px 0 0;padding-left:18px;font-size:.93rem;color:var(--ink2)}
+.kbd{font-family:var(--mono);font-size:.85em;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.code{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
+.code-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);font-size:.75rem;font-weight:600;color:var(--mute)}
+.copy{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-size:.78rem;font-weight:600}
+.copy .i{width:14px;height:14px}
+.code pre{margin:0;padding:14px;font-family:var(--mono);font-size:.8rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
+.field{display:flex;flex-direction:column;gap:6px;padding:14px 16px 0}
+.field label{font-size:.85rem;font-weight:600}
+.field textarea{min-height:88px;resize:vertical}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px}
+.tagbtn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;background:var(--paper)}
+.tagbtn .cb{width:16px;height:16px;margin:0;border-radius:5px}.tagbtn .cb svg{width:10px;height:10px}
+.tagbtn[aria-pressed="true"]{border-color:var(--btn)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);font-family:var(--serif);font-size:1.4rem;line-height:1;color:var(--bronze)}
+.steps b{font-weight:600}.steps p{grid-column:2;color:var(--mute);font-size:.92rem}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td:first-child{font-weight:600;white-space:nowrap}
+.projbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.projbar select{flex:1;min-width:140px}
+.projbar .add{display:flex;gap:8px;flex-basis:100%}.projbar .add .inp{flex:1}
+.sitem{border-top:1px solid var(--line);scroll-margin-top:16px}
+.projbar+.sitem{border-top:0}
+.sitem .opt{border-top:0;padding-bottom:4px}
+.lvl{margin-left:auto;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.lvl.must{background:var(--bad-soft);color:var(--bad)}.lvl.should{background:var(--bg);color:var(--mute)}
+details.more{padding:0 16px 12px 48px}
+details.more>summary{cursor:pointer;font-size:.85rem;color:var(--violet);font-weight:600;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more p{font-size:.9rem;color:var(--ink2);margin:8px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:600;font-size:.88rem}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.flash{animation:flash 1.4s ease}
+@keyframes flash{0%,40%{background:var(--lilac)}100%{background:transparent}}
+.plist{margin-top:8px}
+.pitem{border-bottom:1px solid var(--line)}
+.pitem>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:12px 2px}
+.pitem>summary::-webkit-details-marker{display:none}
+.pitem .phw{width:52px;height:52px;border-radius:12px;flex:none}
+.pitem .t{flex:1;min-width:0}.pitem .t b{display:block;font-weight:600;line-height:1.3}.pitem .t small{font-size:.78rem;color:var(--mute)}
+.pitem .chev{color:var(--mute);transition:transform .25s var(--ease)}
+.pitem[open] .chev{transform:rotate(90deg)}
+.pitem .pb{padding:0 0 16px}
+.pitem[open] .pb{animation:enter .3s var(--ease)}
+.pcount{font-size:.8rem;color:var(--mute);margin-top:14px}
+/* sync + more */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.card h2{font-family:var(--sans);font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.sp{font-size:.88rem;color:var(--mute);margin-top:8px}
+.sjoin{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sjoin label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
+.srow{display:flex;gap:8px;flex-wrap:wrap}.srow .inp{flex:1;min-width:0;font-family:var(--mono)}
+.smsg{font-size:.85rem;color:var(--bad);margin-top:10px}
+.sstat{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.92rem}
+.sdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line)}.sdot.on{background:var(--good)}.sdot.bad{background:var(--bad)}
+#syncCodeTxt{font-size:.9rem;text-align:center;padding:14px 8px;white-space:nowrap;overflow-x:auto}
+.ring{width:120px;height:120px}
+.ring circle{fill:none;stroke-width:8}.ring .rt{stroke:var(--line)}
+.ring .rv{stroke:var(--violet);stroke-linecap:round;stroke-dasharray:314.2;stroke-dashoffset:314.2;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1.3s var(--ease) .1s}
+.ring text{font-family:var(--serif);font-size:30px;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.pgrow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.pgrow:last-child{border-bottom:0}
+.pgrow b{font-weight:600;font-size:.92rem}.pgrow span{font-size:.8rem;color:var(--mute)}.pgrow .bar{grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,8px);background:var(--btn);color:var(--btn-ink);padding:10px 18px;border-radius:999px;font-size:.88rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:1024px){.toast{bottom:32px}}
+</style>
+
+<style>
+/* desktop dashboard */
+.dtop{display:none}
+.dash{display:none}
+@media (min-width:1024px){
+  .dtop{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .dtop .searchbox{flex:1;max-width:560px;margin:0}
+  .phoneonly{display:none!important}
+  .dash{display:block}
+  #view{max-width:900px}
+}
+.banner{position:relative;overflow:hidden;border-radius:20px;background:#1f2a40;color:#fff;padding:26px 28px;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:center}
+.banner small{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.banner h1{font-size:2.3rem;line-height:1.05;margin:8px 0 16px;color:#fff;max-width:18ch}
+.banner .pill{margin:0;background:#fff;color:#1f2a40}
+.banner .phw{height:150px;border-radius:16px;align-self:stretch;height:100%;min-height:150px}
+.banner .star{position:absolute;fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.stat{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--paper);border:1px solid var(--line);text-align:left;transition:transform .25s var(--ease)}
+.stat:hover{transform:translateY(-2px)}
+.stat .phw{width:42px;height:42px;border-radius:50%;flex:none}
+.stat small{display:block;font-size:.75rem;color:var(--mute)}
+.stat b{display:block;font-weight:600;font-size:.92rem;line-height:1.25}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ccard{display:flex;flex-direction:column;border-radius:18px;background:var(--paper);border:1px solid var(--line);overflow:hidden;text-align:left;transition:transform .3s var(--ease),box-shadow .3s}
+.ccard:hover{transform:translateY(-4px);box-shadow:0 16px 30px -22px rgba(40,30,15,.55)}
+.ccard .phw{aspect-ratio:16/10}
+.ccard:hover .ph{transform:scale(1.04)}
+.ccard .cb2{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tag{align-self:flex-start;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--lilac);color:var(--violet)}
+.ccard b{font-weight:600;line-height:1.3;flex:1}
+.ccard small{font-size:.78rem;color:var(--mute)}
+.ltable{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;font-size:.88rem}
+.ltable td,.ltable th{padding:12px 14px}
+.ltable td:first-child{white-space:normal}
+.ltable .lk{display:flex;align-items:center;gap:10px}
+.ltable .lk .phw{width:34px;height:34px;border-radius:50%;flex:none}
+.st{font-size:.75rem;font-weight:600}
+.st.d{color:var(--good)}.st.n{color:var(--mute)}
+.open{font-size:.78rem;font-weight:700;color:var(--violet);background:var(--lilac);padding:6px 12px;border-radius:999px}
+/* right rail */
+.rail h3{font-family:var(--sans);font-size:.95rem;font-weight:700}
+.prof{text-align:center;margin-top:18px}
+.prof .ring{margin:0 auto}
+.prof .g{font-weight:700;margin-top:10px}
+.prof .s{font-size:.82rem;color:var(--mute);margin-top:2px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:22px;padding:0 4px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .c i{display:block;width:100%;max-width:22px;border-radius:6px 6px 3px 3px;background:var(--lilac);height:4px;transition:height .9s var(--ease)}
+.chart .c.today i{background:var(--violet)}
+.chart .c span{font-size:.68rem;color:var(--mute)}
+.chartcap{font-size:.78rem;color:var(--mute);text-align:center;margin-top:8px}
+.upnext{margin-top:24px}
+.un{display:flex;align-items:center;gap:10px;padding:9px 0}
+.un .phw{width:38px;height:38px;border-radius:50%;flex:none}
+.un .t{flex:1;min-width:0}.un b{display:block;font-size:.85rem;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.un small{font-size:.72rem;color:var(--mute)}
+.seeall{display:block;width:100%;margin-top:10px;padding:10px;border-radius:999px;background:var(--lilac);color:var(--violet);font-weight:700;font-size:.85rem;text-align:center}
+</style>
+<main>
+  <div class="dtop"><div class="searchbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input class="inp" id="dq" type="search" placeholder="Search lessons and prompts" aria-label="Search lessons and prompts"></div></div>
+  <div id="view"></div>
+</main>
+<aside class="rail" id="rail" aria-label="Your progress"></aside>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.prototype.slice.call(r.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}})();
+const mem={};
+function load(k,d){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return (k in mem)?mem[k]:d}
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(typeof syncTouch==="function")syncTouch(k)}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
+function copyText(text,node){
+  const fallback=()=>{try{const r=document.createRange();r.selectNodeContents(node);const s=getSelection();s.removeAllRanges();s.addRange(r);const ok=document.execCommand&&document.execCommand("copy");toast(ok?"Copied":"Text selected. Copy it from your menu.")}catch(e){toast("Select the text to copy it")}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast("Copied"),fallback);else fallback()}catch(e){fallback()}
+}
+const sv=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+const I={
+  chevR:sv('<path d="M9 6l6 6-6 6"/>'),chevL:sv('<path d="M15 6l-6 6 6 6"/>'),arrow:sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  copy:sv('<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>'),
+  home:sv('<path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>'),
+  library:sv('<path d="M4.5 4.5h4v15h-4zM10 4.5h4v15h-4zM15.5 5.2l3.8-1 3.2 14.6-3.8 1z"/>'),
+  res:sv('<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6"/>'),
+  more:sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  search:sv('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
+  user:sv('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/>'),
+  notes:sv('<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6"/>'),
+  steps:sv('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>'),
+  prompt:sv('<path d="M5 6.5h14v9H10l-5 4z"/>'),
+  grid:sv('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+  chart:sv('<path d="M5 19V11M10 19V5M15 19v-6M20 19V8"/>')
+};
+const CB='<span class="cb"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4l2.6 2.6L11 4.4"/></svg></span>';
+const RD='<span class="rd"></span>';
+const DC='<span class="dc"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3 7.4l2.6 2.6L11 4.4"/></svg></span>';
+
+/* ---------- photos (Unsplash, free licence; hot-linked as Unsplash asks) ---------- */
+const PH={hero:"1790567927946-604eaaaf44f5",video:"1610473199899-fc0ec6e204bb",plan:"1768219565623-501f93ae384b",context:"1762341114803-a797c44649f0",secure:"1778146476147-5f8d4bd03c79",tools:"1498050108023-c5249f4df085",learn:"1772396867158-e26d9e6256b2",extra:"1743385779534-f53c018c21f5"};
+const LEARNPH=["learn","extra","plan","secure","tools","context"];
+function img(key,w,h,eager){const id=PH[key]||PH.extra;return '<img class="ph" src="https://images.unsplash.com/photo-'+id+'?auto=format&fit=crop&w='+w+'&h='+h+'&q=70" alt="" '+(eager?"":'loading="lazy" ')+'decoding="async" onerror="this.classList.add(\'broken\')">'}
+function photo(key,w,h,cls,eager){return '<span class="phw '+(cls||"")+'">'+img(key,w,h,eager)+'</span>'}
+const modPh=mi=>["plan","context","secure","tools","learn"][mi];
+const lessonPh=l=>l.mi===4?LEARNPH[l.k%LEARNPH.length]:modPh(l.mi);
+
+/* ---------- content ---------- */
+const TIERS={
+ fast:{n:"Small and fast",m:"Claude Haiku 5.5, or a mini or flash model in ChatGPT and Copilot",why:"Cheapest and quickest. Plenty for jobs with one obvious answer."},
+ everyday:{n:"Everyday builder",m:"Claude Sonnet 5.5, or the standard model in ChatGPT and Copilot",why:"The best default for building features. Strong enough for most app work without burning your allowance."},
+ deep:{n:"Deep thinker",m:"Claude Opus 5.5, or a reasoning model in ChatGPT",why:"Use when the problem needs real thought: tangled bugs, design decisions, big refactors."},
+ top:{n:"Highest care",m:"Claude Fable 5.2 or Opus 5.5, in a fresh session",why:"For anything where a miss is costly. A fresh session has not seen the code being written, so it is not grading its own work."}
+};
+const TASKS=[
+ ["tiny","Small tweak","Copy, rename, spacing","fast","Keep the prompt to one sentence and name the file."],
+ ["bulk","Repetitive edits","Same change in many files","fast","Do one file by hand first, then say 'do the rest the same way'."],
+ ["learn","Explain this code","What a file or error means","fast","Paste only the relevant lines, not the whole file."],
+ ["build","Build a feature","A screen, form or API route","everyday","Use plan mode first, then build in small steps."],
+ ["bug","Stubborn bug","Failed twice already","deep","Restart the chat first. A long failed history makes every model worse."],
+ ["arch","Architecture","Structure, data model, refactor","deep","Ask for a plan and trade-offs before any code."],
+ ["sec","Security or payments","Login, data rules, money","top","Run the Ship securely module, then have this model review the diff."]
+];
+const SCOPE=[
+ ["I can say the task in one sentence.","Write the one sentence. If you cannot, the task is still a wish, not a task."],
+ ["It touches three files or fewer.","List the files you expect to change. More than three means split it."],
+ ["I know how I will check that it worked.","Write one thing you will click or see when it is done."],
+ ["It is one job, not two (feature plus redesign, say).","Pick the job that matters most and park the other."],
+ ["My last working version is committed.","Commit now so you can always roll back."]
+];
+const FLAGS=[["auth","Has user logins"],["data","Stores user data"],["paid","Calls a paid API"],["pay","Takes payments"],["public","Is public on the internet"]];
+const STACKS=["React + Vite, deployed on Vercel","Plain HTML, CSS and JavaScript, static hosting","Next.js, deployed on Vercel","Cloudflare Pages with Workers","Let the AI recommend, with reasons"];
+const HEALTH=[
+ "The chat is very long (dozens of back and forth turns).",
+ "The AI forgets decisions we made earlier or asks things I already answered.",
+ "I have pasted whole files or long logs into it.",
+ "I switched to a different task in the same chat.",
+ "It undoes a fix it made earlier.",
+ "I have asked for the same fix three times.",
+ "Replies are getting slower or vaguer."
+];
+const HANDOFF=["Write a handoff note so a brand new chat can continue this work. Keep it under 250 words.","Include:","1. Goal: what we are building, in two sentences.","2. Done: what works now, with file names.","3. Decisions: choices we made and why, so we do not revisit them.","4. Open: the next 3 steps, in order.","5. Traps: anything that failed, so we do not retry it.","6. Rules: security and style rules we agreed on.","Do not include code unless a snippet is essential."].join("\n");
+const HABITS=[
+ ["One task per chat","Finish, commit, then start fresh. A chat that did four things carries all four forever."],
+ ["Name files, do not paste them","Say 'look at src/Form.jsx' and let the tool read it. A pasted file costs the same every turn after."],
+ ["Paste the error, not the log","Copy the first error line and the few lines around it. A 500-line log is mostly noise."],
+ ["Plan before you build","Plan mode, or 'plan first, no code'. A wrong plan costs a paragraph. A wrong build costs a rewrite."],
+ ["Clear between unrelated tasks","In Claude Code, /clear wipes the chat. Your files and CLAUDE.md stay."],
+ ["Compact at natural breaks","/compact summarizes a long chat. Do it after a feature works, not in the middle of a bug."],
+ ["Keep CLAUDE.md short","It is read every session. Ten sharp rules beat two pages of background."],
+ ["Send research to a subagent","'Find everywhere we handle login' fills your chat with file reads. A subagent returns only the answer."],
+ ["Commit after every working step","Then a bad AI edit costs you one undo, not an afternoon."],
+ ["Set a stop rule","'If it fails three times, stop and tell me why.' Loops are where allowances go to die."]
+];
+const SNIPS=[
+ ["Scoped task","Task: [one sentence].\nFiles: [names].\nDone when: [what I will see].\nDo not touch anything else. Show me a short plan first."],
+ ["Debug without spiralling","Here is the error: [first lines only].\nExplain the likely cause in plain words, then propose one fix. If it does not work after 3 tries, stop and summarize what you learned."],
+ ["Stop the over-building","Only do what I asked. No extra features, no refactors, no new dependencies. If you think something else is needed, list it at the end and wait."],
+ ["Check your own work","Before you say it is done: list what you changed, what you did not test, and one way it could break."]
+];
+const SEC=[
+ {g:"Secrets",items:[
+  ["s1","must","No keys or passwords in the code or on GitHub","Bots scan public repos within minutes. A leaked key can run up a bill or leak data.","Search this project for API keys, tokens, passwords and connection strings. List every hit and tell me how to move each into an environment variable."],
+  ["s2","must","The .env file is in .gitignore","Without this, one 'git add .' publishes every secret.","Check that .env and any key files are in .gitignore and were never committed in git history. If they were, tell me what to rotate."],
+  ["s3","must","Secret keys only run on the server","Anything in browser code can be read by anyone with dev tools.","Show me every place a secret key is used. Confirm none of it ships to the browser. Only public or publishable keys may be in frontend code."],
+  ["s4","must","Any key I ever pasted into a chat or committed is rotated","Treat it as burned. Make a new one and delete the old one.","List the services I use here and tell me how to rotate each key."],
+  ["s5","should","Paid APIs have a spending cap","A loop or a bot can drain an account overnight.","Which routes call paid APIs? Add rate limits and tell me where to set a monthly cap in each provider dashboard."]]},
+ {g:"Logins and permissions",items:[
+  ["a1","must","Login comes from a trusted provider","Home-made password handling is where AI-written code is weakest.","Review how login works. If it is hand-rolled, replace it with a standard auth provider and show me the steps."],
+  ["a2","must","Permissions are checked on the server, not just hidden in the screen","Hiding a button does not stop someone calling the route directly.","For every API route, show me where it checks who the user is and whether they may do this action."],
+  ["a3","should","Admin pages and routes are locked down","Guessable admin URLs get found.","List every admin or internal route and how each one is protected."]]},
+ {g:"Database",items:[
+  ["d1","must","Row-level security or equivalent is on for every table","Without it, any logged-in user can read everyone's rows.","List every table and its access rules. Flag any table with no rules or with rules that allow everyone."],
+  ["d2","must","I tested with two accounts: A cannot see B's data","This is the test that catches the most common leak in AI-built apps.","Write me a step-by-step manual test with two accounts to prove users cannot see each other's data."],
+  ["d3","must","The admin or service key is never used in the browser","It bypasses all access rules.","Find every use of the service-role or admin database key. Confirm each one is server-only."]]},
+ {g:"Input and output",items:[
+  ["i1","should","Inputs are validated on the server","The browser can be bypassed. Server checks cannot.","Show me each place the server accepts input and add validation for type, length and allowed values."],
+  ["i2","should","User text is never inserted as raw HTML","That is how cross-site scripting happens.","Search for places user text is rendered as HTML (innerHTML, dangerouslySetInnerHTML). Replace them with safe rendering."],
+  ["i3","should","Uploads are limited by type and size","Unchecked uploads fill storage or carry malware.","Review file upload handling. Add type allow-lists, size limits and random file names."],
+  ["i4","should","Error messages do not show internals","Stack traces teach attackers how your app works.","Make production errors show a friendly message and log details only on the server."]]},
+ {g:"Packages and deploy",items:[
+  ["p1","should","I ran a dependency audit and checked every package is real","AI sometimes invents package names, and attackers register them.","Run an audit, list every dependency with what it is for, and flag any I do not recognise or that is barely used."],
+  ["p2","should","Secrets are set in the host dashboard, not the repo","Vercel and Cloudflare both have an environment variables page.","List the environment variables this app needs and which are secret."],
+  ["p3","should","The site is on HTTPS only","Browsers and logins depend on it. Hosts do this by default.","Confirm that HTTP redirects to HTTPS and cookies are marked secure."],
+  ["p4","should","Preview links do not expose real data","Preview deployments can be reachable by anyone with the link.","Check whether preview deployments use real data or secrets and how to protect them."]]},
+ {g:"If your app calls an AI",items:[
+  ["l1","should","User text cannot talk the AI into leaking secrets or running tools","This is called prompt injection.","Review where user or web content is put into a model prompt. List what the model could be tricked into doing, and how to limit it."],
+  ["l2","should","A second, fresh session reviewed the code","A reviewer that did not write the code catches more.","Review this diff as a security engineer. Look for exposed secrets, missing permission checks and unsafe input handling. Rank by severity."]]}
+];
+const ALLSEC=[];SEC.forEach(g=>g.items.forEach(i=>ALLSEC.push(i)));
+const WANTS=[
+ ["Stop re-explaining my project every chat","CLAUDE.md","A short file in your project folder that the AI reads at the start of every session.","Put in: stack, how to run it, your security rules, and what not to touch. Keep it under a page. Ask the AI to write it, then trim it."],
+ ["Repeat the same multi-step job reliably","Skill","A saved set of instructions for one kind of task, like building a deck, reviewing code or making a design.","Ask for the skill by name when you need it. Skills you do not use cost almost nothing."],
+ ["Let the AI work with my real apps","Connector (MCP)","Gives the AI tools for GitHub, Vercel, Supabase, Gmail and more.","Connect only what this project uses. Check what it is allowed to change before approving writes."],
+ ["Find things across a big codebase","Subagent","A helper that searches or researches in its own space and hands back only the summary.","Say 'use a subagent to find every place we call the payments API and summarize'."],
+ ["Agree on the approach before changes","Plan mode","The AI proposes steps and files to change, and touches nothing until you approve.","Use it for anything bigger than a small tweak. Read the plan and cut scope before you say go."],
+ ["Run tests or checks automatically","Hook","A rule that runs a command at set moments, like linting after each edit or tests before a commit.","Ask the AI to set one up. It is the cheapest safety net because it uses no context."],
+ ["Undo a mess","Git commit","A save point you can return to.","Commit before every AI task. 'git reset' or 'git checkout' brings back the last good version."],
+ ["Get a second opinion on security","Fresh-session review","A separate chat, ideally a stronger model, that reviews the diff without seeing how it was built.","Paste the diff or point at the files, and use the prompts in Ship securely."],
+ ["Do something on a schedule","Scheduled task","The AI runs a prompt for you daily, weekly or once.","Write the prompt so it makes sense with no memory of today's chat."]
+];
+const TABLE=[["CLAUDE.md","Rules the AI must follow in every session","Always, so keep it short"],["Skill","A repeatable how-to, like building a deck or reviewing code","Small until used"],["Connector","Reaching your real apps: GitHub, Vercel, Supabase, Gmail","Tool list loads each session"],["Subagent","Searching or researching without filling your main chat","Only the summary comes back"],["Plan mode","Agreeing on the approach before any file changes","Low"],["Hook","Running a check automatically, such as tests before commit","None"]];
+const AUDIT="List everything loaded into this session: connectors, skills, and instructions files. For each, say what it is for and whether this project needs it. Tell me what I could switch off to save context, and what you think my CLAUDE.md is missing.";
+const QUIZ="Quiz me on these topics: [list the lessons you read]. Ask one question at a time, wait for my answer, then tell me what I got right and wrong in plain words. Use examples from my own app where you can. Stop after 5 questions and tell me what to review.";
+const LESSONS=[
+ ["Frontend vs backend","The frontend is what runs in the visitor's browser. The backend is code on a server you control.","Anything in the frontend can be read by anyone. Secrets and permission checks belong on the backend.","Explain which parts of my app run in the browser and which run on a server."],
+ ["APIs and API keys","An API is a door into another service. A key is the badge that proves it is you, and the service bills you for what comes through.","A key in browser code is a badge anyone can copy. Keep keys on the server and set spending caps.","List every API my app calls and where each key lives."],
+ ["Environment variables","Settings kept outside your code, such as keys and database addresses. The code reads them when it runs.","They keep secrets out of GitHub and let you use different values for testing and live.","Show me how env vars work in my stack and which ones my app needs."],
+ ["Git and commits","Git saves snapshots of your project. A commit is one snapshot. A branch is a safe copy to experiment on.","It is your undo button when the AI breaks something. Commit before every AI task.","Teach me the five git commands I need, using my project as the example."],
+ ["Databases and access rules","A database is organized storage. Access rules decide who may read or change each row.","Without rules, any logged-in user may read everyone's data. This is the top leak in AI-built apps.","Explain row-level security with an example from my app."],
+ ["Login vs permission","Authentication asks who you are. Authorization asks what you may do.","Apps get the first right and forget the second. Check permissions on every server route.","For each route in my app, list who is allowed to call it."],
+ ["Tokens and the context window","The AI reads text in chunks called tokens. The context window is how many it can hold in mind at once, including your whole chat.","Every turn re-reads the whole chat. Long chats cost more and get worse at following instructions.","Estimate how much of the context window this chat has used and what is taking the most room."],
+ ["Deploying","Deploying copies your code to a host such as Vercel or Cloudflare so others can open it by link.","Each deploy can use different settings than your laptop. Missing env vars are the top cause of 'works here, broken live'.","Walk me through what happens between pushing code and the site updating."],
+ ["Reading an error","An error usually says what failed, where, and sometimes why. The top line and the first file name from your own code matter most.","Pasting only that part gets a better answer for less usage.","Teach me to read this error: [paste the top lines]."],
+ ["Dependencies and packages","Packages are code written by other people that your app pulls in.","Each one is trust you hand out. AI can suggest names that do not exist, and attackers register them.","List my dependencies, what each is for, and any I can remove."],
+ ["CORS","A browser rule that stops one website's code from calling another website's server unless that server allows it.","The AI often 'fixes' it by allowing everyone, which opens the door wider than you meant.","Why is my app getting a CORS error, and what is the narrowest safe fix?"],
+ ["Testing","Tests are small programs that check your app still works after a change.","They let the AI change code while you stay confident nothing else broke.","Write three tests for the most important thing my app does."],
+ ["HTTP status codes","Numbers a server replies with. 200 means fine. 401 means not logged in. 403 means not allowed. 404 means not found. 500 means the server broke.","Knowing these turns 'it is broken' into a precise bug report.","Explain what each status code my app returns means for the user."],
+ ["Prompt injection","Text from a user or website that tricks an AI into ignoring your rules.","If your app feeds outside text to an AI, that text can issue commands. Give the AI the least power it needs.","Where does my app put outside text into a prompt, and what could go wrong?"]
+];
+const MODS=[
+ {id:"plan",title:"Plan the session",sub:"Pick the right model, scope the task, and open every build with a prompt that sets the rules.",lessons:["Pick the model","Scope the task","Write the kickoff prompt"]},
+ {id:"context",title:"Protect your context",sub:"Keep chats lean, and know when to keep going, compact, or start fresh.",lessons:["Session health check","The handoff note","Ten habits that save usage","Prompts that keep it tight"]},
+ {id:"secure",title:"Ship securely",sub:"The checks AI skips. Run them for every app before it goes public.",lessons:SEC.map(g=>g.g)},
+ {id:"tools",title:"Choose your tools",sub:"CLAUDE.md, skills, connectors, subagents, plan mode and hooks, and when each one pays off.",lessons:["Pick by goal","Side by side","Audit your setup"]},
+ {id:"learn",title:"Learn the basics",sub:"Fourteen short lessons on the parts of an app that AI hides from you.",lessons:LESSONS.map(l=>l[0])}
+];
+
+
+/* ---------- course structure ---------- */
+const SECX={
+ "Secrets":["Leaked keys are the most common and most expensive mistake in AI-built apps. Work through each check for the project you are about to ship.","Keys live in environment variables on the server, and any key that has ever been exposed gets rotated."],
+ "Logins and permissions":["Knowing who a user is matters less than checking what they are allowed to do. AI tools often get the first part right and skip the second.","Check permissions on the server for every route, not only in the interface."],
+ "Database":["Many database setups let any signed-in user read every row unless you turn on access rules. This is the leak found most often in AI-built apps.","Turn on row-level rules for every table, then prove they work with a two-account test."],
+ "Input and output":["Anything a user sends should be treated as untrusted until the server checks it.","Validate on the server, and never render user text as raw HTML."],
+ "Packages and deploy":["Your app is only as safe as the packages it pulls in and the settings it ships with.","Audit dependencies, and keep secrets in the host dashboard rather than the repo."],
+ "If your app calls an AI":["Text from users or web pages can carry instructions that your AI will try to follow.","Give the model the least power it needs, and have a fresh session review the code."]
+};
+const COURSE=[
+ {id:"plan",title:"Plan the session",desc:"Choose the right model, scope each task, and open every build with a prompt that sets the rules.",lessons:[
+  ["plan-0","Pick the right model",4,"Each model tier draws on your allowance at a different rate. Matching the model to the job is the biggest single saving you can make, and it often gets better results.","Start one tier lower than your instinct. Move up only after two failed attempts, then move back down."],
+  ["plan-1","Scope the task before you prompt",3,"Most wasted sessions start with a task that was too big or too vague. Run this five-point check before you send anything.","If you cannot say it in one sentence and check it in one click, split it."],
+  ["plan-2","Write a kickoff prompt",6,"The first message of a project sets the rules for everything after it. A good kickoff asks for a plan first, limits scope, and states your security rules up front.","Plan first, smallest working version second, security rules from the very first message."]]},
+ {id:"context",title:"Protect your context window",desc:"Keep sessions lean, and know when to continue, compact, or start fresh.",lessons:[
+  ["context-0","Check your session's health",3,"Every reply re-reads the whole conversation. As a chat grows, each turn costs more and instructions are followed less reliably.","Two or three warning signs means compact. Four or more means restart with a handoff note."],
+  ["context-1","Restart without losing work",3,"A handoff note lets a fresh chat pick up where the old one stopped, at a fraction of the size.","Ask the old chat for the note, then paste it as the first message of the new chat."],
+  ["context-2","Ten habits that save usage",5,"Small habits repeated every session matter more than any single trick.","One task per chat, name files instead of pasting them, and commit after every working step."],
+  ["context-3","Prompts that keep it tight",3,"Four short prompts that stop the most common ways a session spirals.","A stop rule turns an endless loop into a useful summary."]]},
+ {id:"secure",title:"Ship securely",desc:"The checks AI tools skip. Run them for every app before it goes public.",lessons:SEC.map((g,i)=>["secure-"+i,g.g,4,SECX[g.g][0],SECX[g.g][1]])},
+ {id:"tools",title:"Choose your tools",desc:"CLAUDE.md, skills, connectors, subagents, plan mode and hooks, and when each one pays off.",lessons:[
+  ["tools-0","Match the tool to the job",4,"Skills, connectors, subagents, plan mode and hooks each solve one problem. Picking the wrong one costs context or adds risk.","Choose by goal, and switch on only what the current project uses."],
+  ["tools-1","How the tools compare",3,"What each tool is for, and what it costs you in context.","Hooks and subagents are the cheapest. CLAUDE.md is read every session, so keep it short."],
+  ["tools-2","Audit your setup",2,"Ask your AI to list what it has loaded and what you could switch off.","Review your setup whenever a project changes direction."]]},
+ {id:"learn",title:"Coding fundamentals",desc:"Short lessons on the parts of an app that AI hides from you, and that cause problems later.",lessons:LESSONS.map((l,i)=>["learn-"+i,l[0],3,l[1],l[2]]).concat([["learn-14","Check your understanding",5,"Use your AI as a tutor. It quizzes you on what you have read, using your own app as the example.","Review any lesson you missed, then quiz yourself again in a week."]])}
+];
+const LS=[];COURSE.forEach((m,mi)=>m.lessons.forEach((l,k)=>LS.push({id:l[0],mi,k,title:l[1],mins:l[2],intro:l[3],take:l[4]})));
+const byId=id=>LS.find(l=>l.id===id);
+const TOTALMIN=LS.reduce((a,l)=>a+l.mins,0);
+
+
+const MODSHORT=["Plan","Context","Security","Tools","Basics"];
+
+/* ---------- state (keys kept from earlier versions) ---------- */
+const S={task:load("vc.task","build"),scope:load("vc.scope",SCOPE.map(()=>false)),flags:load("vc.flags",{public:true}),health:load("vc.health",HEALTH.map(()=>false)),
+  projects:load("vc.projects",["My app"]),sec:load("vc.sec",{}),done:load("vc.done",{}),doneAt:load("vc.doneAt",{}),idea:load("vc.idea",""),stack:load("vc.stack",STACKS[0]),want:load("vc.want",0)};
+if(!Array.isArray(S.projects)||!S.projects.length)S.projects=["My app"];
+S.cur=load("vc.cur",S.projects[0]);if(S.projects.indexOf(S.cur)<0)S.cur=S.projects[0];
+(function migrate(){const L=load("vc.learned",{});let ch=false;Object.keys(L).forEach(k=>{if(L[k]&&!S.done["learn-"+k]){S.done["learn-"+k]=true;ch=true}});if(ch)save("vc.done",S.done)})();
+const doneN=()=>LS.filter(l=>S.done[l.id]).length;
+const pct=()=>Math.round(doneN()/LS.length*100);
+const modDone=mi=>COURSE[mi].lessons.filter(l=>S.done[l[0]]).length;
+const nextLesson=()=>LS.find(l=>!S.done[l.id])||null;
+function setDone(id,on){if(on){S.done[id]=true;S.doneAt[id]=Date.now()}else{delete S.done[id];delete S.doneAt[id]}save("vc.doneAt",S.doneAt);save("vc.done",S.done)}
+
+/* ---------- cross-device sync ---------- */
+const SYNC_API="https://vibe-coach-cloudflare.nikkimasani.workers.dev/api/sync/";
+const SKEYS=["task","scope","flags","health","projects","sec","done","doneAt","idea","stack","want","cur"];
+const SY={code:load("vc.sync",""),updated:load("vc.updated",0),last:load("vc.lastsync",0),state:"idle",msg:"",busy:false};
+let pushT=null,applying=false;
+function raw(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function syncTouch(k){try{if(applying||k.indexOf("vc.")!==0||SKEYS.indexOf(k.slice(3))<0)return;SY.updated=Date.now();raw("vc.updated",SY.updated);if(SY.code){clearTimeout(pushT);pushT=setTimeout(push,2500)}}catch(e){}}
+function snapshot(){const d={};SKEYS.forEach(k=>{d[k]=S[k]});return d}
+function applySnap(rec){
+  if(!rec||!rec.data)return;applying=true;
+  SKEYS.forEach(k=>{if(k in rec.data){S[k]=rec.data[k];raw("vc."+k,rec.data[k])}});
+  if(!Array.isArray(S.projects)||!S.projects.length)S.projects=["My app"];if(S.projects.indexOf(S.cur)<0)S.cur=S.projects[0];
+  SY.updated=rec.updated;raw("vc.updated",SY.updated);applying=false;render(route,true);
+}
+function genCode(){const a="abcdefghijklmnopqrstuvwxyz234567",b=new Uint8Array(24);crypto.getRandomValues(b);let c="";b.forEach(x=>{c+=a[x&31]});return c}
+const fmtCode=c=>c.replace(/(.{4})(?=.)/g,"$1-");
+const normCode=v=>String(v||"").toLowerCase().replace(/[^a-z2-7]/g,"");
+function stamp(){SY.last=Date.now();raw("vc.lastsync",SY.last);SY.state="ok";SY.msg=""}
+async function api(method,code,body){const r=await fetch(SYNC_API+code,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j}}
+async function push(){
+  if(!SY.code)return;
+  try{const r=await api("PUT",SY.code,{updated:SY.updated||Date.now(),data:snapshot()});
+    if(r.status===200)stamp();else if(r.status===409&&r.j){applySnap(r.j);stamp()}else{SY.state="error";SY.msg="Sync failed. Your progress is still saved on this device."}}
+  catch(e){SY.state="error";SY.msg="Could not reach the sync service. Your progress is still saved on this device, and it will sync when you are back online."}
+  syncUI();
+}
+async function pull(){
+  if(!SY.code)return;
+  try{const r=await api("GET",SY.code);
+    if(r.status===200&&r.j){if(r.j.updated>SY.updated)applySnap(r.j);else if(r.j.updated<SY.updated){await push();return}stamp()}
+    else if(r.status===404){await push();return}
+    else{SY.state="error";SY.msg="Sync failed. Try again in a moment."}}
+  catch(e){SY.state="error";SY.msg="Could not reach the sync service. Your progress is still saved on this device, and it will sync when you are back online."}
+  syncUI();
+}
+async function syncOn(){SY.code=genCode();raw("vc.sync",SY.code);if(!SY.updated){SY.updated=Date.now();raw("vc.updated",SY.updated)}SY.busy=true;syncUI();await push();SY.busy=false;syncUI();if(SY.state==="ok")toast("Sync is on")}
+async function syncJoin(){
+  const inp=$("#syncIn"),c=normCode(inp&&inp.value);
+  if(c.length!==24){SY.msg="That code is not complete. It has 24 letters and numbers.";SY.state="error";syncUI();return}
+  SY.busy=true;SY.msg="";syncUI();
+  try{const r=await api("GET",c);
+    if(r.status===200&&r.j){SY.code=c;raw("vc.sync",c);applySnap(r.j);stamp();toast("Connected. Progress loaded.")}
+    else if(r.status===404){SY.state="error";SY.msg="No progress was found for that code. Check it and try again."}
+    else{SY.state="error";SY.msg="Could not connect. Try again in a moment."}}
+  catch(e){SY.state="error";SY.msg="Could not reach the sync service. Check your connection and try again."}
+  SY.busy=false;syncUI();
+}
+function syncOff(){SY.code="";raw("vc.sync","");SY.state="idle";SY.msg="";syncUI();toast("Sync is off on this device")}
+function ago(t){if(!t)return"never";const s=Math.round((Date.now()-t)/1000);if(s<60)return"just now";if(s<3600)return Math.round(s/60)+" min ago";return new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function syncStatus(){if(!SY.code)return'<span class="sdot off"></span>Sync is off';if(SY.state==="error")return'<span class="sdot bad"></span>Not synced';return'<span class="sdot on"></span>Synced '+ago(SY.last)}
+function syncCard(){
+  const msg=SY.msg?'<p class="smsg" role="alert">'+esc(SY.msg)+'</p>':"";
+  if(!SY.code)return'<h2>Sync across devices</h2><p class="sp">Keep your progress the same on your phone, tablet and computer. No account needed. You get a private sync code.</p><button class="btn sm" style="width:100%;margin-top:12px" data-act="sync-on"'+(SY.busy?" disabled":"")+'>Turn on sync</button><div class="sjoin"><label for="syncIn">Already have a code?</label><div class="srow"><input id="syncIn" class="inp" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"><button class="btn sec sm" data-act="sync-join"'+(SY.busy?" disabled":"")+'>Connect</button></div></div>'+msg;
+  return'<h2>Sync across devices</h2><p class="sstat">'+syncStatus()+'</p><div class="code" style="margin-top:12px"><div class="code-h"><span>Your sync code</span><button class="copy" data-copy="syncCodeTxt">'+I.copy+'Copy</button></div><pre id="syncCodeTxt">'+fmtCode(SY.code)+'</pre></div><p class="sp" style="margin-top:10px">Enter this code on your other devices. Anyone with the code can see and change this progress, so keep it private.</p>'+msg+'<div class="srow" style="margin-top:12px"><button class="btn sec sm" data-act="sync-now">Sync now</button><button class="btn sec sm" data-act="sync-off">Turn off here</button></div>';
+}
+function syncUI(){const c=$("#syncCard");if(c)c.innerHTML=syncCard();const st=$("#syncStat");if(st)st.innerHTML=syncStatus()}
+
+
+/* ---------- results ---------- */
+function modelRes(){const t=TASKS.find(x=>x[0]===S.task)||TASKS[3],tier=TIERS[t[3]];return["",'<span class="lab">Recommended tier</span><b class="big">'+esc(tier.n)+'</b><p>'+esc(tier.m)+'.</p><p>'+esc(tier.why)+'</p><p><b>Tip:</b> '+esc(t[4])+'</p>']}
+function scopeRes(){const n=S.scope.filter(Boolean).length,miss=SCOPE.filter((s,i)=>!S.scope[i]).map(s=>s[1]);const c=n===5?["good","Ready to send."]:n>=3?["warn","Nearly ready. Fix these first."]:["bad","Split this task. It is too big or too vague."];
+  return[c[0],'<span class="lab">Result · '+n+' of 5</span><b class="big">'+c[1]+'</b>'+(miss.length?"<ul>"+miss.map(m=>"<li>"+esc(m)+"</li>").join("")+"</ul>":"")]}
+function healthRes(){const n=S.health.filter(Boolean).length,lab='<span class="lab">Result · '+n+' sign'+(n===1?"":"s")+'</span>';
+  if(n<=1)return["good",lab+'<b class="big">Healthy. Keep going.</b><p>Stay on this one task, and start a fresh chat when it is done.</p>'];
+  if(n<=3)return["warn",lab+'<b class="big">Getting heavy. Compact now.</b><p>In Claude Code, run <span class="kbd">/compact</span> and say what to keep. In other tools, ask for a summary and continue in a new chat.</p>'];
+  return["bad",lab+'<b class="big">Restart with a handoff.</b><p>Use the handoff note in the next lesson, then open a new chat (in Claude Code, <span class="kbd">/clear</span>) and paste the summary first.</p>']}
+function secRes(){const ck=S.sec[S.cur]||{},crit=ALLSEC.filter(i=>i[1]==="must"),left=crit.filter(i=>!ck[i[0]]).length,all=ALLSEC.filter(i=>ck[i[0]]).length;
+  return left===0?["good",'<span class="lab">'+esc(S.cur)+' · '+all+' of '+ALLSEC.length+' checks</span><b class="big">All must-haves done.</b><p>You can ship. Work through the remaining checks when you can.</p>']:["bad",'<span class="lab">'+esc(S.cur)+' · '+all+' of '+ALLSEC.length+' checks</span><b class="big">Not ready to ship.</b><p>'+left+' must-have check'+(left===1?"":"s")+' left across all six sections.</p>']}
+function wantRes(){const w=WANTS[S.want]||WANTS[0];return["",'<span class="lab">Use this</span><b class="big">'+esc(w[1])+'</b><p>'+esc(w[2])+'</p><p><b>How:</b> '+esc(w[3])+'</p>']}
+const res=(id,r)=>'<div class="res '+r[0]+'" id="'+id+'" aria-live="polite">'+r[1]+'</div>';
+function setRes(id,r){const b=document.getElementById(id);if(!b)return;b.className="res "+r[0];b.innerHTML=r[1];void b.offsetWidth;b.classList.add("swap")}
+function kickText(){
+  const idea=(S.idea||"").trim()||"[describe the app in two sentences]",L=[];
+  L.push("I want to build: "+idea,"","Stack: "+S.stack+".","","How to work with me:",
+   "1. Do not write code yet. First give me a short plan: the screens, the data, and the 3 riskiest parts. Ask me up to 5 questions if anything is unclear.",
+   "2. Build the smallest version that works end to end, then stop and let me test it.",
+   "3. Work in small steps. After each step, tell me in two sentences what changed and how to check it.",
+   "4. Do not add libraries I did not agree to. If you want one, say why first.",
+   "5. If you fail to fix the same problem three times, stop and explain what you have learned instead of trying again.",
+   "6. Create a short CLAUDE.md (or README notes) with the decisions we make, so a new chat can pick up where we left off.","","Security rules:",
+   "- Never put secrets or API keys in code. Use environment variables and add .env to .gitignore.",
+   "- Anything with a secret key runs on the server, never in the browser.");
+  if(S.flags.auth)L.push("- Use a proven auth provider. Do not write login or password handling yourself.");
+  if(S.flags.data)L.push("- Every table gets access rules so users can only read and change their own rows. Show me how to test that with two accounts.");
+  if(S.flags.paid)L.push("- Add rate limiting and a spending cap on every route that calls a paid API, and keep the API key server-side.");
+  if(S.flags.pay)L.push("- Use the payment provider's hosted checkout and verify webhooks. Never store card details.");
+  if(S.flags.public)L.push("- Validate and sanitize all input on the server. No raw HTML from users. Error messages must not leak internals.");
+  L.push("","Start with the plan.");return L.join("\n");
+}
+
+
+
+/* ---------- blocks ---------- */
+const code=(id,text,label)=>'<div class="code"><div class="code-h"><span>'+(label||"Prompt")+'</span><button class="copy" data-copy="'+id+'">'+I.copy+'Copy</button></div><pre id="'+id+'">'+esc(text)+'</pre></div>';
+const chk=(kind,i,text,on)=>'<button class="opt" data-'+kind+'="'+i+'" aria-pressed="'+!!on+'">'+CB+'<span class="tx"><b>'+esc(text)+'</b></span></button>';
+const BODY={
+ "plan-0":()=>'<p>Choose the kind of work you are about to ask for.</p><div class="ex">'+TASKS.map(t=>'<button class="opt" data-task="'+t[0]+'" aria-pressed="'+(t[0]===S.task)+'">'+RD+'<span class="tx"><b>'+esc(t[1])+'</b><small>'+esc(t[2])+'</small></span></button>').join("")+res("modelOut",modelRes())+'</div>',
+ "plan-1":()=>'<p>Tick each statement that is true for the task you are about to send.</p><div class="ex">'+SCOPE.map((s,i)=>chk("scope",i,s[0],S.scope[i])).join("")+res("scopeOut",scopeRes())+'</div>',
+ "plan-2":()=>'<p>Describe your app and tick what it does. The prompt updates as you type.</p><div class="ex"><div class="field"><label for="kIdea">What are you building?</label><textarea id="kIdea" class="inp" placeholder="A recipe card app that turns a cooking video link into one clean card">'+esc(S.idea)+'</textarea></div><div class="field"><label for="kStack">Stack</label><select id="kStack" class="inp">'+STACKS.map(s=>'<option'+(s===S.stack?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select></div><div class="field" style="padding-bottom:0"><label>This app</label></div><div class="tags">'+FLAGS.map(f=>'<button class="tagbtn" data-flag="'+f[0]+'" aria-pressed="'+!!S.flags[f[0]]+'">'+CB+esc(f[1])+'</button>').join("")+'</div></div>'+code("kOut",kickText(),"Your kickoff prompt"),
+ "context-0":()=>'<p>Tick every sign you can see in the chat you are working in right now.</p><div class="ex">'+HEALTH.map((s,i)=>chk("health",i,s,S.health[i])).join("")+res("healthOut",healthRes())+'</div>',
+ "context-1":()=>'<ol class="steps"><li><b>Ask for the note</b><p>Paste the prompt below into the chat you are leaving.</p></li><li><b>Open a fresh chat</b><p>In Claude Code, run <span class="kbd">/clear</span>. Elsewhere, start a new conversation.</p></li><li><b>Paste the note first</b><p>Then give your next instruction.</p></li></ol>'+code("handoff",HANDOFF,"Handoff prompt"),
+ "context-2":()=>'<ol class="steps">'+HABITS.map(h=>'<li><b>'+esc(h[0])+'</b><p>'+esc(h[1])+'</p></li>').join("")+'</ol>',
+ "context-3":()=>SNIPS.map((s,i)=>code("sn"+i,s[1],esc(s[0]))).join(""),
+ "tools-0":()=>'<div class="ex"><div class="field" style="padding-bottom:16px"><label for="wantSel">I want to</label><select id="wantSel" class="inp">'+WANTS.map((w,i)=>'<option value="'+i+'"'+(i===+S.want?" selected":"")+'>'+esc(w[0])+'</option>').join("")+'</select></div>'+res("wantOut",wantRes())+'</div>',
+ "tools-1":()=>'<div class="tbl"><table><thead><tr><th>Tool</th><th>Use it for</th><th>Context cost</th></tr></thead><tbody>'+TABLE.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join("")+'</tbody></table></div>',
+ "tools-2":()=>code("auditP",AUDIT,"Audit prompt"),
+ "learn-14":()=>code("quizP",QUIZ,"Quiz prompt")
+};
+function secBody(gi){
+  const g=SEC[gi],ck=S.sec[S.cur]||{};
+  return '<p>Tick each check once it is true for the selected project.</p><div class="ex"><div class="projbar"><select id="projSel" class="inp" aria-label="Project">'+S.projects.map(p=>'<option'+(p===S.cur?" selected":"")+' value="'+esc(p)+'">'+esc(p)+'</option>').join("")+'</select><button class="btn sec" id="projDel">Remove</button><div class="add"><input id="projNew" class="inp" type="text" placeholder="Add another project" aria-label="New project name"><button class="btn" id="projAdd">Add</button></div></div>'
+   +g.items.map(it=>'<div class="sitem" id="it-'+it[0]+'"><button class="opt" data-sec="'+it[0]+'" aria-pressed="'+!!ck[it[0]]+'">'+CB+'<span class="tx"><b>'+esc(it[2])+'</b></span><span class="lvl '+it[1]+'">'+(it[1]==="must"?"Must":"Should")+'</span></button><details class="more"><summary>Why it matters</summary><p>'+esc(it[3])+'</p>'+code("q-"+it[0],it[4],"Ask your AI")+'</details></div>').join("")+res("secOut",secRes())+'</div>';
+}
+function bodyFor(l){if(BODY[l.id])return BODY[l.id]();if(l.id.indexOf("secure-")===0)return secBody(+l.id.slice(7));return ""}
+function promptFor(l){if(l.id.indexOf("learn-")===0&&l.id!=="learn-14")return code("ls"+l.k,LESSONS[l.k][3],"Ask your AI to go deeper");return ""}
+
+/* ---------- views ---------- */
+function greeting(){const h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
+function vHome(){
+  const nx=nextLesson(),started=doneN()>0;
+  const phone='<div class="phoneonly"><div class="hello"><div><p class="greet">'+greeting()+',</p><h1 class="h1">Welcome to<br>your programme</h1></div><span class="avatar" aria-hidden="true">'+I.user+'</span></div>'
+   +photo("hero",1000,780,"herop",true)
+   +'<h2 class="h2">You\'re in the right place.</h2><p class="lead">Practical lessons, clear guidance and ready-to-use prompts to help you build apps with AI, safely and without wasting your usage.</p>'
+   +(nx?'<a class="pill" href="#l-'+nx.id+'" data-go="l-'+nx.id+'">'+(started?"Continue your journey":"Start your journey")+I.arrow+'</a>':'<a class="pill" href="#library" data-go="library">Review the library'+I.arrow+'</a>')
+   +(nx&&started?'<div class="sechead"><h2>Up next</h2></div><a class="next" href="#l-'+nx.id+'" data-go="l-'+nx.id+'">'+photo(lessonPh(nx),200,200)+'<span style="flex:1;min-width:0"><span class="k">Module '+(nx.mi+1)+' · Lesson '+(nx.k+1)+'</span><b>'+esc(nx.title)+'</b><span class="bar"><i data-w="'+pct()+'"></i></span></span></a>':'')
+   +'<div class="sechead"><h2>Your modules</h2><a href="#library" data-go="library">See all</a></div><div class="rows">'+COURSE.map((m,mi)=>modRow(mi)).join("")+'</div></div>';
+  return phone+dashHome();
+}
+function modRow(mi){const m=COURSE[mi],d=modDone(mi),t=m.lessons.length;return '<a class="row" href="#m-'+m.id+'" data-go="m-'+m.id+'">'+photo(modPh(mi),200,200)+'<span class="t"><span class="k">Module '+(mi+1)+'</span><b>'+esc(m.title)+'</b><small>'+t+' lessons'+(d?' · '+d+' done':'')+'</small></span>'+(d===t?'<span class="ok">'+sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'</span>':I.chevR)+'</a>'}
+const star=(x,y,s)=>'<svg class="star" viewBox="0 0 24 24" style="left:'+x+'%;top:'+y+'%;width:'+s+'px;height:'+s+'px" aria-hidden="true"><path d="M12 1c.6 6 5 10.4 11 11-6 .6-10.4 5-11 11-.6-6-5-10.4-11-11 6-.6 10.4-5 11-11z"/></svg>';
+function dashHome(){
+  const nx=nextLesson();
+  const cont=LS.filter(l=>!S.done[l.id]).slice(0,3);
+  return '<div class="dash"><div class="banner">'+star(52,14,26)+star(62,62,18)+star(44,70,12)
+   +'<div><small>Online course</small><h1>Build with AI the right way, one lesson at a time</h1>'+(nx?'<a class="pill" href="#l-'+nx.id+'" data-go="l-'+nx.id+'">'+(doneN()?"Continue":"Start now")+I.arrow+'</a>':'')+'</div>'+photo("hero",480,360,"",true)+'</div>'
+   +'<div class="statrow">'+[0,1,2].map(mi=>{const m=COURSE[mi];return '<a class="stat" href="#m-'+m.id+'" data-go="m-'+m.id+'">'+photo(modPh(mi),100,100)+'<span><small>'+modDone(mi)+'/'+m.lessons.length+' done</small><b>'+esc(m.title)+'</b></span></a>'}).join("")+'</div>'
+   +'<div class="sechead"><h2>Continue learning</h2><a href="#library" data-go="library">See all</a></div>'
+   +'<div class="cards">'+cont.map(l=>'<a class="ccard" href="#l-'+l.id+'" data-go="l-'+l.id+'">'+photo(lessonPh(l),600,380)+'<span class="cb2"><span class="tag">'+MODSHORT[l.mi]+'</span><b>'+esc(l.title)+'</b><small>Lesson '+(l.k+1)+' of '+COURSE[l.mi].lessons.length+' · '+l.mins+' min</small></span></a>').join("")+'</div>'
+   +'<div class="sechead"><h2>Your lessons</h2><a href="#library" data-go="library">See all</a></div>'
+   +'<table class="ltable"><thead><tr><th>Lesson</th><th>Module</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody>'
+   +LS.filter(l=>!S.done[l.id]).slice(0,6).map(l=>'<tr><td><span class="lk">'+photo(lessonPh(l),80,80)+esc(l.title)+'</span></td><td><span class="tag">'+MODSHORT[l.mi]+'</span></td><td>'+l.mins+' min</td><td><span class="st n">Not started</span></td><td><a class="open" href="#l-'+l.id+'" data-go="l-'+l.id+'">Open</a></td></tr>').join("")+'</tbody></table></div>';
+}
+let libFilter="All",libQ="";
+function vLibrary(){
+  const f=["All","In progress","Not started","Completed"];
+  const mods=COURSE.map((m,mi)=>mi).filter(mi=>{const d=modDone(mi),t=COURSE[mi].lessons.length;return libFilter==="All"||(libFilter==="Completed"&&d===t)||(libFilter==="Not started"&&d===0)||(libFilter==="In progress"&&d>0&&d<t)});
+  const q=libQ.toLowerCase().trim();
+  const list=q?LS.filter(l=>(l.title+" "+l.intro).toLowerCase().indexOf(q)>=0).map(lessonRow).join("")||'<p class="pcount">No lessons match "'+esc(libQ)+'".</p>':(mods.map(modRow).join("")||'<p class="pcount">No modules here yet.</p>');
+  return '<div class="toptitle"><h1>Course Library</h1><button class="iconbtn phoneonly" data-act="libsearch" aria-label="Search lessons">'+I.search+'</button></div>'
+   +'<div class="searchbox" id="libSearch"'+(q?"":' hidden')+'>'+I.search+'<input class="inp" id="lq" type="search" placeholder="Search lessons" value="'+esc(libQ)+'" aria-label="Search lessons"></div>'
+   +'<div class="chips" role="group" aria-label="Filter modules">'+f.map(c=>'<button class="chip" data-lib="'+c+'" aria-pressed="'+(c===libFilter)+'">'+c+'</button>').join("")+'</div><div class="rows" id="libRows">'+list+'</div>';
+}
+function lessonRow(l){const d=S.done[l.id];return '<a class="row" href="#l-'+l.id+'" data-go="l-'+l.id+'">'+photo(lessonPh(l),200,200)+'<span class="t"><span class="k">Module '+(l.mi+1)+' · Lesson '+(l.k+1)+'</span><b>'+esc(l.title)+'</b><small>'+l.mins+' min'+(d?' · Completed':'')+'</small></span>'+(d?'<span class="ok">'+sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'</span>':I.chevR)+'</a>'}
+function vModule(id){
+  const mi=COURSE.findIndex(c=>c.id===id),m=COURSE[mi],d=modDone(mi),t=m.lessons.length;
+  return '<a class="back" href="#library" data-go="library">'+I.chevL+'Course Library</a>'
+   +'<div class="mbanner phw">'+img(modPh(mi),1200,680,true)+'<div class="ov"><small>Module '+(mi+1)+' · '+t+' lessons</small><h1>'+esc(m.title)+'</h1></div></div>'
+   +'<p class="mdesc">'+esc(m.desc)+'</p><div class="mprog"><span class="bar"><i data-w="'+Math.round(d/t*100)+'"></i></span><span>'+d+' of '+t+' done</span></div>'
+   +'<div class="rows" style="margin-top:14px">'+LS.filter(l=>l.mi===mi).map(lessonRow).join("")+'</div>';
+}
+function vLesson(l){
+  const m=COURSE[l.mi],d=!!S.done[l.id],idx=LS.indexOf(l),prev=LS[idx-1],next=LS[idx+1];
+  const notesLab=l.id.indexOf("learn-")===0&&l.id!=="learn-14"?"Why it matters":"Key takeaway";
+  const body=bodyFor(l),pr=promptFor(l),dur=Math.max(30,Math.round((l.title+" "+l.intro+" "+l.take).split(/\s+/).length/2.5));
+  return '<div class="ltop"><a class="back" href="#m-'+m.id+'" data-go="m-'+m.id+'">'+I.chevL+'Module '+(l.mi+1)+'</a><a class="iconbtn" href="#m-'+m.id+'" data-go="m-'+m.id+'" aria-label="All lessons in this module">'+I.grid+'</a></div>'
+   +'<div class="player">'+img(l.mi===4?lessonPh(l):"video",1200,750,true)+'<span class="shade"></span><span class="plabel">Listen · '+l.mins+' min lesson</span>'
+   +'<button class="play" data-act="listen" aria-label="Listen to this lesson"><svg viewBox="0 0 24 24" id="playIc"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>'
+   +'<div class="ptrack"><span id="pt0">0:00</span><span class="bar"><i id="pbar"></i></span><span>'+Math.floor(dur/60)+':'+String(dur%60).padStart(2,"0")+'</span></div></div>'
+   +'<p class="lnum">Lesson '+(l.k+1)+' of '+m.lessons.length+' · '+esc(m.title)+'</p><h1 class="ltitle">'+esc(l.title)+'</h1><p class="lintro">'+esc(l.intro)+'</p>'
+   +'<div class="lrows"><details><summary><span class="ic">'+I.notes+'</span>Lesson notes<span class="chev">'+I.chevR+'</span></summary><div class="db"><p><b>'+notesLab+':</b> '+esc(l.take)+'</p></div></details>'
+   +(body?'<details open><summary><span class="ic">'+I.steps+'</span>Action steps<span class="chev">'+I.chevR+'</span></summary><div class="db">'+body+'</div></details>':'')
+   +(pr?'<details'+(body?'':' open')+'><summary><span class="ic">'+I.prompt+'</span>Prompt to copy<span class="chev">'+I.chevR+'</span></summary><div class="db">'+pr+'</div></details>':'')
+   +'<button class="donerow" data-done="'+l.id+'" aria-pressed="'+d+'">'+DC+'<span class="dl">'+(d?"Completed":"Mark as complete")+'</span></button></div>'
+   +'<div class="pager"><button data-go="'+(prev?"l-"+prev.id:"home")+'"'+'>'+I.chevL+(prev?"Previous":"Home")+'</button><button class="nx" data-go="'+(next?"l-"+next.id:"more")+'">'+(next?"Next lesson":"See your progress")+I.chevR+'</button></div>';
+}
+let PROMPTS=[],pCat="All";
+function vPrompts(){
+  PROMPTS=[["Kickoff prompt","Plan",kickText(),"plan"],["Handoff note","Context",HANDOFF,"context"]].concat(SNIPS.map(s=>[s[0],"Context",s[1],"context"]),[["Audit my AI setup","Tools",AUDIT,"tools"]],ALLSEC.map(it=>[it[2],"Security",it[4],"secure"]),LESSONS.map((l,i)=>[l[0],"Basics",l[3],LEARNPH[i%LEARNPH.length]]),[["Quiz me","Basics",QUIZ,"extra"]]);
+  const cats=["All","Plan","Context","Security","Tools","Basics"];
+  return '<div class="toptitle"><h1>Resources</h1></div><p class="lead">Every prompt from the course. Search, open, copy.</p>'
+   +'<div class="searchbox">'+I.search+'<input id="pq" class="inp" type="search" placeholder="Search prompts" aria-label="Search prompts"></div>'
+   +'<div class="chips" role="group" aria-label="Filter by topic">'+cats.map(c=>'<button class="chip" data-filter="'+c+'" aria-pressed="'+(c===pCat)+'">'+c+'</button>').join("")+'</div>'
+   +'<p class="pcount" id="pcount"></p><div class="plist">'+PROMPTS.map((p,i)=>'<details class="pitem" data-cat="'+p[1]+'" data-text="'+esc((p[0]+" "+p[2]).toLowerCase())+'"><summary>'+photo(p[3],140,140)+'<span class="t"><b>'+esc(p[0])+'</b><small>'+p[1]+'</small></span><span class="chev">'+I.chevR+'</span></summary><div class="pb">'+code("pp"+i,p[2])+'</div></details>').join("")+'</div>';
+}
+function filterPrompts(){const q=(($("#pq")||{}).value||"").toLowerCase().trim();let n=0;$$(".pitem").forEach(el=>{const ok=(pCat==="All"||el.dataset.cat===pCat)&&(!q||el.dataset.text.indexOf(q)>=0);el.hidden=!ok;if(ok)n++});const c=$("#pcount");if(c)c.textContent=n+" prompt"+(n===1?"":"s")}
+function ringSVG(p){return '<svg class="ring" viewBox="0 0 120 120" aria-label="'+p+' percent complete"><circle class="rt" cx="60" cy="60" r="50"/><circle class="rv" cx="60" cy="60" r="50" data-ring="'+p+'"/><text x="60" y="60">'+p+'%</text></svg>'}
+function vMore(){
+  const crit=ALLSEC.filter(i=>i[1]==="must");
+  return '<div class="toptitle"><h1>Your progress</h1></div>'
+   +'<div class="card" style="display:flex;gap:18px;align-items:center">'+ringSVG(pct())+'<div><b style="font-family:var(--serif);font-size:1.5rem;font-weight:600">'+doneN()+' of '+LS.length+' lessons</b><p class="sp">'+(nextLesson()?"Next: "+esc(nextLesson().title):"Course complete.")+'</p></div></div>'
+   +'<div class="card"><h2>Modules</h2>'+COURSE.map((m,mi)=>{const d=modDone(mi),t=m.lessons.length;return '<a class="pgrow" href="#m-'+m.id+'" data-go="m-'+m.id+'"><b>'+esc(m.title)+'</b><span>'+d+'/'+t+'</span><span class="bar"><i data-w="'+Math.round(d/t*100)+'"></i></span></a>'}).join("")+'</div>'
+   +'<div class="card"><h2>Ready to ship?</h2>'+S.projects.map(pr=>{const ck=S.sec[pr]||{},cd=crit.filter(i=>ck[i[0]]).length;return '<div class="pgrow"><b>'+esc(pr)+'</b><span style="color:var('+(cd===crit.length?"--good":"--bad")+')">'+(cd===crit.length?"Ready":cd+" of "+crit.length+" must-haves")+'</span></div>'}).join("")+'<a class="btn sec" style="margin-top:12px" href="#l-secure-0" data-go="l-secure-0">Open the checklist</a></div>'
+   +'<div class="card" id="syncCard">'+syncCard()+'</div>';
+}
+function rail(){
+  const days=[],now=new Date();for(let i=6;i>=0;i--){const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}
+  const counts=days.map(d=>{const a=d.getTime(),b=a+864e5;return Object.keys(S.doneAt).filter(k=>S.doneAt[k]>=a&&S.doneAt[k]<b).length});
+  const mx=Math.max(1,...counts),wk=counts.reduce((a,b)=>a+b,0);
+  const up=LS.filter(l=>!S.done[l.id]).slice(0,4);
+  return '<h3>Your progress</h3><div class="prof">'+ringSVG(pct())+'<p class="g">'+greeting()+'</p><p class="s">'+(nextLesson()?"Keep going. "+(LS.length-doneN())+" lessons to finish the course.":"You finished the course.")+'</p></div>'
+   +'<div class="chart">'+days.map((d,i)=>'<span class="c'+(i===6?" today":"")+'"><i data-h="'+Math.round(counts[i]/mx*100)+'"></i><span>'+d.toLocaleDateString(undefined,{weekday:"narrow"})+'</span></span>').join("")+'</div><p class="chartcap">'+wk+' lesson'+(wk===1?"":"s")+' completed this week</p>'
+   +'<div class="upnext"><h3>Up next</h3>'+up.map(l=>'<div class="un">'+photo(lessonPh(l),80,80)+'<span class="t"><b>'+esc(l.title)+'</b><small>'+MODSHORT[l.mi]+' · '+l.mins+' min</small></span><a class="open" href="#l-'+l.id+'" data-go="l-'+l.id+'">Open</a></div>').join("")+'<a class="seeall" href="#library" data-go="library">See all lessons</a></div>'
+   +'<div class="card" style="margin-top:22px"><h2>Sync</h2><p class="sstat" id="syncStat">'+syncStatus()+'</p><a class="btn sec" style="margin-top:12px" href="#more" data-go="more" data-anchor="syncCard">Manage sync</a></div>';
+}
+
+/* ---------- speech ("Listen") ---------- */
+let speaking=false,spTimer=null,spStart=0,spDur=1;
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}speaking=false;clearInterval(spTimer);const ic=$("#playIc");if(ic)ic.innerHTML='<path d="M8 5.5v13l10.5-6.5z"/>'}
+function listen(l){
+  if(speaking){stopSpeech();return}
+  if(!("speechSynthesis" in window)){toast("Listening is not supported in this browser");return}
+  const text=l.title+". "+l.intro+" "+(l.id.indexOf("learn-")===0?"Why it matters. ":"Key takeaway. ")+l.take;
+  const u=new SpeechSynthesisUtterance(text);u.rate=1;spDur=Math.max(20,text.split(/\s+/).length/2.6);
+  u.onend=()=>{stopSpeech();const b=$("#pbar");if(b)b.style.width="100%"};u.onerror=()=>{stopSpeech()};
+  try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Listening is not available here");return}
+  speaking=true;spStart=Date.now();const ic=$("#playIc");if(ic)ic.innerHTML='<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/>';
+  spTimer=setInterval(()=>{const t=(Date.now()-spStart)/1000,b=$("#pbar"),t0=$("#pt0");if(b)b.style.width=Math.min(100,t/spDur*100)+"%";if(t0)t0.textContent=Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")},250);
+}
+
+/* ---------- chrome ---------- */
+const TABS=[["home","Home",I.home],["library","Library",I.library],["prompts","Resources",I.res],["more","More",I.more]];
+$("#tabs").innerHTML=TABS.map(t=>'<button data-go="'+t[0]+'">'+t[2]+'<span>'+t[1]+'</span></button>').join("");
+const SNAV=[["home","Dashboard",I.grid],["library","Library",I.library],["prompts","Resources",I.res],["more","Progress",I.chart]];
+function chrome(r){
+  const key=(r.indexOf("m-")===0||r.indexOf("l-")===0)?"library":r;
+  $$("#tabs button").forEach(b=>{if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  $("#sideNav").innerHTML=SNAV.map(n=>'<button class="snav" data-go="'+n[0]+'"'+(n[0]===key?' aria-current="page"':"")+'>'+n[2]+n[1]+'</button>').join("");
+  $("#sideMods").innerHTML=COURSE.map((m,mi)=>'<button class="smod" data-go="m-'+m.id+'">'+photo(modPh(mi),80,80)+'<span><b>'+esc(m.title)+'</b><small>'+modDone(mi)+' of '+m.lessons.length+' done</small></span></button>').join("");
+  $("#rail").innerHTML=rail();
+}
+function animateIn(root){
+  $$("[data-w]",root).forEach(el=>{el.style.width=el.dataset.w+"%"});
+  $$("[data-h]",root).forEach(el=>{el.style.height=Math.max(4,+el.dataset.h)+"%"});
+  $$("[data-ring]",root).forEach(el=>{el.style.strokeDashoffset=String(314.2*(1-(+el.dataset.ring)/100))});
+}
+
+/* ---------- router ---------- */
+let route="",skipHash=null,pendingAnchor="";
+function legacy(r){const m=/^lesson-(\d+)$/.exec(r);if(m)return "l-learn-"+(+m[1]-1);if(r==="progress")return "more";return r}
+function render(name,keep){
+  stopSpeech();
+  let r=legacy(name||"home"),html;
+  if(r==="library")html=vLibrary();
+  else if(r==="prompts")html=vPrompts();
+  else if(r==="more")html=vMore();
+  else if(r.indexOf("m-")===0&&COURSE.some(c=>c.id===r.slice(2)))html=vModule(r.slice(2));
+  else if(r.indexOf("l-")===0&&byId(r.slice(2)))html=vLesson(byId(r.slice(2)));
+  else{r="home";html=vHome()}
+  route=r;const v=$("#view"),y=window.scrollY;
+  v.classList.remove("enter");v.innerHTML=html;void v.offsetWidth;if(!keep)v.classList.add("enter");
+  const l=r.indexOf("l-")===0?byId(r.slice(2)):null;
+  document.title=l?l.title+" · Vibe Coach":"Vibe Coach";
+  chrome(r);if(r==="prompts")filterPrompts();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{animateIn(v);animateIn($("#rail"))}));
+  if(keep)window.scrollTo(0,y);
+  else if(pendingAnchor&&document.getElementById(pendingAnchor)){const el=document.getElementById(pendingAnchor);setTimeout(()=>{el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});el.classList.add("flash")},200)}
+  else window.scrollTo(0,0);
+  pendingAnchor="";
+}
+function go(name,anchor){pendingAnchor=anchor||"";render(name);try{if(location.hash.slice(1)!==route){skipHash=route;location.hash=route}}catch(e){}}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h===skipHash){skipHash=null;return}if(h!==route)render(h)});
+
+/* ---------- interactions ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act],[data-go],[data-done],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-filter],[data-lib],#projAdd,#projDel");
+  if(!t)return;const d=t.dataset;
+  if(d.act==="listen"){const l=byId(route.slice(2));if(l)listen(l);return}
+  if(d.act==="libsearch"){const s=$("#libSearch");s.hidden=!s.hidden;if(!s.hidden)$("#lq").focus();return}
+  if(d.act==="sync-on"){syncOn();return}if(d.act==="sync-join"){syncJoin();return}if(d.act==="sync-off"){syncOff();return}
+  if(d.act==="sync-now"){pull().then(()=>{if(SY.state==="ok")toast("Synced")});return}
+  if(d.go!==undefined){e.preventDefault();go(d.go,d.anchor);return}
+  if(d.done){const on=!S.done[d.done];setDone(d.done,on);t.setAttribute("aria-pressed",String(on));$(".dl",t).textContent=on?"Completed":"Mark as complete";chrome(route);requestAnimationFrame(()=>requestAnimationFrame(()=>animateIn($("#rail"))));if(on)toast(nextLesson()?"Lesson complete":"Course complete");return}
+  if(d.copy){const n=document.getElementById(d.copy);if(n)copyText(n.textContent,n);return}
+  if(d.scope!==undefined){const i=+d.scope;S.scope[i]=!S.scope[i];save("vc.scope",S.scope);t.setAttribute("aria-pressed",String(S.scope[i]));setRes("scopeOut",scopeRes());return}
+  if(d.health!==undefined){const i=+d.health;S.health[i]=!S.health[i];save("vc.health",S.health);t.setAttribute("aria-pressed",String(S.health[i]));setRes("healthOut",healthRes());return}
+  if(d.sec){const m=S.sec[S.cur]||{};m[d.sec]=!m[d.sec];S.sec[S.cur]=m;save("vc.sec",S.sec);t.setAttribute("aria-pressed",String(!!m[d.sec]));setRes("secOut",secRes());return}
+  if(d.task){S.task=d.task;save("vc.task",S.task);$$("[data-task]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.task===S.task)));setRes("modelOut",modelRes());return}
+  if(d.flag){S.flags[d.flag]=!S.flags[d.flag];save("vc.flags",S.flags);t.setAttribute("aria-pressed",String(!!S.flags[d.flag]));const o=$("#kOut");if(o)o.textContent=kickText();return}
+  if(d.filter){pCat=d.filter;$$("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===pCat)));filterPrompts();return}
+  if(d.lib){libFilter=d.lib;render("library",true);return}
+  if(t.id==="projAdd"){const v=($("#projNew").value||"").trim().slice(0,40);if(!v){toast("Type a project name first");return}if(S.projects.indexOf(v)<0)S.projects.push(v);S.cur=v;save("vc.projects",S.projects);save("vc.cur",S.cur);render(route,true);toast("Now checking "+v);return}
+  if(t.id==="projDel"){if(S.projects.length<2){toast("Keep at least one project");return}const gone=S.cur;S.projects=S.projects.filter(p=>p!==gone);delete S.sec[gone];S.cur=S.projects[0];save("vc.projects",S.projects);save("vc.sec",S.sec);save("vc.cur",S.cur);render(route,true);toast("Removed "+gone);return}
+});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="projSel"){S.cur=t.value;save("vc.cur",S.cur);render(route,true)}
+  else if(t.id==="kStack"){S.stack=t.value;save("vc.stack",S.stack);$("#kOut").textContent=kickText()}
+  else if(t.id==="wantSel"){S.want=+t.value;save("vc.want",S.want);setRes("wantOut",wantRes())}});
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.id==="kIdea"){S.idea=t.value;save("vc.idea",S.idea);$("#kOut").textContent=kickText()}
+  else if(t.id==="pq")filterPrompts();
+  else if(t.id==="lq"){libQ=t.value;const rows=$("#libRows");const q=libQ.toLowerCase().trim();if(rows)rows.innerHTML=q?(LS.filter(l=>(l.title+" "+l.intro).toLowerCase().indexOf(q)>=0).map(lessonRow).join("")||'<p class="pcount">No lessons match.</p>'):COURSE.map((m,mi)=>modRow(mi)).join("")}
+  else if(t.id==="dq"){libQ=t.value;if(route!=="library")go("library");else{const lq=$("#lq");if(lq){lq.value=libQ;lq.dispatchEvent(new Event("input",{bubbles:true}))}const s=$("#libSearch");if(s)s.hidden=false}}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="syncIn")syncJoin()});
+
+try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+render((location.hash||"").slice(1)||"home");
+if(SY.code)pull();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SY.code)pull()});
+window.addEventListener("online",()=>{if(SY.code)push()});
+})();
+</script>
+</body>
+</html>
