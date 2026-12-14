@@ -1051,9 +1051,12 @@ const BODY={
 /* ---------- AI + scan helpers ---------- */
 const API_BASE="https://vibe-coach-cloudflare.nikkimasani.workers.dev/api/";
 const AI_API=API_BASE+"ai";
-const offlineNote=()=>location.protocol.indexOf("http")!==0?" (This works on the live site, not in this preview.)":"";
+const offlineNote=()=>"";
+function blockedErr(){const e=new Error("Can't reach Vibe Coach's AI from this network. It may be blocked here, for example on a work computer.");e.blocked=true;return e}
+const netMsg=(e,fb)=>e&&(e.blocked||e instanceof TypeError)?"Can't reach Vibe Coach's server from this network. It may be blocked here, for example on a work computer.":((e&&e.message)||fb||"Something went wrong.");
+function copilotBox(id,text,label){return '<div class="gf" style="padding:6px 2px">Paste this into Copilot Chat, or any AI you can use here:</div>'+code(id,text,label||"Prompt for Copilot Chat")}
 async function aiCall(mode,input,extra){
-  const r=await fetch(AI_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({mode,input},extra||{}))});
+  let r;try{r=await fetch(AI_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({mode,input},extra||{}))})}catch(e){throw blockedErr()}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok||!j||!j.text)throw new Error((j&&j.error)||"The AI couldn't answer right now. Try again in a moment.");
   return j.text;
@@ -1167,7 +1170,7 @@ async function runScan(){
   const out=$("#scanOut");out.innerHTML='<div class="msg ai wait" style="margin-top:14px"><span></span><span></span><span></span></div><p class="sp">Reading files from GitHub…</p>';
   try{const r=await fetch(API_BASE+"scan?repo="+encodeURIComponent(repo));const j=await r.json();if(!r.ok)throw new Error(j.error||"Scan failed.");
     SCANRES[S.cur]=j;S.scan[S.cur]={repo:j.repo,t:j.scannedAt,high:j.findings.filter(f=>f.sev==="high").length,med:j.findings.filter(f=>f.sev!=="high").length};save("vc.scan",S.scan);out.innerHTML=scanHTML(j);chrome(route)}
-  catch(e){out.innerHTML='<p class="smsg">'+esc((e.message||"Scan failed.")+offlineNote())+'</p>'}
+  catch(e){out.innerHTML='<p class="smsg">'+esc(netMsg(e,"Scan failed."))+'</p>'+(e instanceof TypeError?'<p class="gf">Ask Copilot instead: open the repo in VS Code and ask it to “check this repo for committed secrets, a committed .env file, and secret keys used in browser code”.</p>':'')}
 }
 
 /* session log */
@@ -1392,6 +1395,7 @@ function vProject(){
   h+='<section class="grp anchor" id="settings"><h3 class="gh"><span>AI tools you use</span></h3>'+cells(TOOLS.map(t=>'<button class="cell" data-tool="'+t.id+'" aria-pressed="'+(S.tools.indexOf(t.id)>=0)+'"><span class="t"><b>'+esc(t.n)+'</b></span><span class="switch"></span></button>'))+'<p class="gf">Sessions and Ask tailor their tips to these.</p></section>';
   h+=grp("Weekly budget",budgetEditor(),"Hours or sessions per tool over the last 7 days. Today warns you at 80% and when you start a session over the limit.","budget");
   h+=grp("Sync",'<div class="card" id="syncCard">'+syncCard()+'</div>');
+  h+=grp("Backup",cells([cell({act:"export",icon:"doc",t:"Download a backup",s:"Everything in one file"}),'<label class="cell ic" style="cursor:pointer">'+I.sync+'<span class="t"><b>Restore from a backup</b><small>Replaces this device\'s data</small></span><input type="file" id="importIn" accept="application/json,.json" class="sr"></label>']),"Use this to move progress between computers when sync is blocked, for example at work.");
   if(S.projects.length>1)h+=grp("",cells([cell({act:"projdel",t:"Remove “"+esc(S.cur)+"”",cls:"redc center"})]));
   h+=grp("Knowledge sources",cells(Object.keys(SRC).map(k=>'<a class="cell" href="'+SRC[k][1]+'" target="_blank" rel="noopener"><span class="t"><b>'+esc(SRC[k][0])+'</b></span>'+CHEV+'</a>')),"Guides summarise these in our own words. Ask runs on Cloudflare Workers AI and can be wrong.");
   return '<div class="withtoc"><div>'+h+'</div><nav class="toc" aria-label="On this page"><b>On this page</b>'+PSECT.map(s=>'<a href="#project" data-go="project" data-anchor="'+s[0]+'">'+s[1]+'</a>').join("")+'</nav></div>';
@@ -1457,13 +1461,13 @@ async function palAsk(q){
   const tools=myTools().map(t=>t.n).join(", ")||"Claude Code";
   const ql2=" "+q.toLowerCase()+" ",tdefs=GL.filter(x=>x.id===PAL.term||ql2.indexOf(x.t.replace(/ \(.*\)$/,"").toLowerCase().split(/ \/ | vs | and |, /)[0])>=0).slice(0,5).map(x=>"### "+x.t+"\n"+x.d+(x.like?" ("+x.like+")":"")).join("\n\n");
   try{const text=await aiCall("ask",q,{context:"The learner uses: "+tools+". Current project: "+S.cur+(pmOf().stack?" ("+pmOf().stack+")":"")+". Explain in plain language for someone new to coding.\n\n"+(tdefs?"Glossary:\n"+tdefs+"\n\n":"")+ctxFor(rel),history:h.filter(m=>m.role==="user"||m.role==="assistant").slice(-7,-1)});h.pop();h.push({role:"assistant",content:text,rel:rel.slice(0,3).map(l=>l.id)})}
-  catch(e){h.pop();h.push({role:"err",content:e.message+offlineNote()})}
+  catch(e){h.pop();h.push({role:"err",content:netMsg(e),copilot:e.blocked?(q+"\n\nAnswer in plain language for someone new to coding. I use "+tools+". Keep it short and give one example."+(tdefs?"\n\nUseful definitions:\n"+tdefs:"")).slice(0,3000):""})}
   if(PAL.on&&PAL.mode==="ask")palRender();
 }
 function msgHTML(m){
   if(m.role==="user")return '<div class="msg me">'+esc(m.content)+'</div>';
   if(m.role==="wait")return '<div class="msg ai wait" aria-label="Thinking"><span></span><span></span><span></span></div>';
-  if(m.role==="err")return '<div class="msg ai err">'+esc(m.content)+'</div>';
+  if(m.role==="err")return '<div class="msg ai err">'+esc(m.content)+'</div>'+(m.copilot?'<div style="width:100%">'+copilotBox("cp"+Math.abs(m.copilot.length),m.copilot)+'</div>':'');
   return '<div class="msg ai">'+fmt(m.content)+(m.rel&&m.rel.length?'<div class="rel">'+m.rel.map(id=>{const l=byId(id);return l?'<a href="#g-'+id+'" data-go="g-'+id+'" data-palclose="1">'+esc(l.title)+'</a>':""}).join("")+'</div>':"")+'</div>';
 }
 
@@ -1545,9 +1549,30 @@ async function fillFromRepo(btn){
     const m=pmOf(),map={about:j.about,stack:j.stack,live:j.live,run:j.run,build:j.build,test:j.test},filled=[];
     setPm("repo",j.repo||repo);Object.keys(map).forEach(k=>{if(map[k]&&!(m[k]||"").trim()){setPm(k,map[k]);filled.push(k)}});
     render(route,true);toast(filled.length?"Filled "+filled.length+" field"+(filled.length>1?"s":"")+" from GitHub":"Nothing new to fill. Your fields are already set.");}
-  catch(e){toast((e.message||"Couldn't read that repo.")+offlineNote());if(btn){btn.disabled=false;btn.textContent="Fill from GitHub"}}
+  catch(e){if(e instanceof TypeError){try{await fillDirect(repo);return}catch(e2){toast(e2.message||"Couldn't read that repo.")}}else toast(e.message||"Couldn't read that repo.");if(btn){btn.disabled=false;btn.textContent="Fill from GitHub"}}
 }
 
+/* if Vibe Coach's server is blocked (e.g. at work), read the public repo straight from GitHub */
+async function fillDirect(repo){
+  repo=repo.replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,"");
+  if(!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repo))throw new Error("Enter a repo as owner/name.");
+  const gh=p=>fetch("https://api.github.com"+p,{headers:{Accept:"application/vnd.github+json"}});
+  const ir=await gh("/repos/"+repo);if(ir.status===404)throw new Error("Repo not found. This only works on public repos.");if(!ir.ok)throw new Error("GitHub didn't respond. Try again later.");
+  const meta=await ir.json(),br=meta.default_branch||"main";
+  const tr=await gh("/repos/"+repo+"/git/trees/"+encodeURIComponent(br)),root=tr.ok?((await tr.json()).tree||[]).map(f=>f.path):[],has=n=>root.indexOf(n)>=0;
+  const raw=async p=>{try{const r=await gh("/repos/"+repo+"/contents/"+p+"?ref="+encodeURIComponent(br));if(!r.ok)return "";const j=await r.json();return j.content?decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))):""}catch(x){return ""}};
+  let pkg=null;if(has("package.json")){try{pkg=JSON.parse(await raw("package.json"))}catch(x){}}
+  const deps=pkg?Object.assign({},pkg.dependencies,pkg.devDependencies):{},ST=[["next","Next.js"],["react","React"],["vue","Vue"],["svelte","Svelte"],["astro","Astro"],["vite","Vite"],["express","Express"],["tailwindcss","Tailwind"],["typescript","TypeScript"],["@supabase/supabase-js","Supabase"],["firebase","Firebase"],["stripe","Stripe"]];
+  const stack=ST.filter(x=>deps[x[0]]&&!(x[1]==="React"&&deps.next)).map(x=>x[1]);
+  if(!pkg&&root.some(n=>/\.html$/.test(n)))stack.push("Plain HTML, CSS and JavaScript");if(root.some(n=>/^wrangler\./.test(n)))stack.push("Cloudflare Workers");if(has("vercel.json")||/vercel\.app/.test(meta.homepage||""))stack.push("Vercel");
+  const pm=has("pnpm-lock.yaml")?"pnpm":has("yarn.lock")?"yarn":"npm",sc=(pkg&&pkg.scripts)||{},cmd=k=>sc[k]?(pm==="npm"&&(k==="test"||k==="start")?"npm "+k:pm+" run "+k):"";
+  const map={about:(meta.description||(pkg&&pkg.description)||"").slice(0,240),stack:stack.join(", "),live:meta.homepage||"",run:cmd("dev")||cmd("start"),build:cmd("build"),test:cmd("test")},m=pmOf(),filled=[];
+  setPm("repo",meta.full_name||repo);Object.keys(map).forEach(k=>{if(map[k]&&!(m[k]||"").trim()){setPm(k,map[k]);filled.push(k)}});
+  render(route,true);toast(filled.length?"Filled "+filled.length+" field"+(filled.length>1?"s":"")+" from GitHub":"Nothing new to fill. Your fields are already set.");
+}
+/* backup: move your progress between computers when sync is blocked */
+function exportBackup(){const d={app:"vibe-coach",v:1,at:new Date().toISOString(),data:{}};SKEYS.forEach(k=>{d.data[k]=S[k]});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:"application/json"}));a.download="vibe-coach-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Backup downloaded")}
+function importBackup(file){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||d.app!=="vibe-coach"||!d.data)throw 0;if(!confirm("Replace this device's Vibe Coach data with the backup from "+(d.at||"").slice(0,10)+"?"))return;Object.keys(d.data).forEach(k=>{if(SKEYS.indexOf(k)>=0&&d.data[k]!==undefined&&d.data[k]!==null){S[k]=d.data[k];save("vc."+k,d.data[k])}});if(S.projects.indexOf(S.cur)<0)S.cur=S.projects[0];render(route,true);toast("Backup restored")}catch(x){toast("That file isn't a Vibe Coach backup")}};fr.readAsText(file)}
 /* ---------- cheat sheets ---------- */
 const cheatById=id=>CHEATS.find(c=>c.id===id);
 function vCheat(c){
@@ -1827,6 +1852,7 @@ document.addEventListener("click",e=>{
   if(d.act==="savep"){const m=pmOf();const title=(S.gen.what||"Prompt").slice(0,60);m.prompts=(m.prompts||[]).concat([{t:Date.now(),title,text:($("#gAIT")||$("#gOut")).textContent}]).slice(-30);S.pm[S.cur]=m;save("vc.pm",S.pm);toast("Saved to "+S.cur);return}
   if(d.act==="scan"){runScan();return}
   if(d.act==="fillrepo"){fillFromRepo(t);return}
+  if(d.act==="export"){exportBackup();return}
   if(d.act==="errclear"){errDraft="";save("vc.errdraft","");render(route,true);$("#errIn").focus();return}
   if(d.act==="errai"){const c=cleanErr(errDraft);aiInto("errAI","ask","Explain this error in plain language, say where it most likely comes from, and the smallest fix to try first:\n\n"+c.text,"AI explanation");return}
   if(d.cc!==undefined){copyText(d.cc,t);return}
@@ -1858,7 +1884,7 @@ document.addEventListener("click",e=>{
   if(t.id==="projAdd"){const v=($("#projNew").value||"").trim().slice(0,40);if(!v){toast("Type a project name first");return}if(S.projects.indexOf(v)<0)S.projects.push(v);S.cur=v;save("vc.projects",S.projects);save("vc.cur",S.cur);render(route,true);toast("Now working on "+v);return}
 });
 let pmT=null,errT=null;
-document.addEventListener("change",e=>{const t=e.target;
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="importIn"&&t.files&&t.files[0]){importBackup(t.files[0]);t.value="";return}
   if(t.classList.contains("projpick")){S.cur=t.value;save("vc.cur",S.cur);if(route.indexOf("s-")===0)go("today");else render(route,true);toast("Now working on "+S.cur)}
   else if(t.id==="sTool"||t.id==="sTier"){if(S.timer){S.timer[t.id==="sTool"?"tool":"tier"]=t.value;save("vc.timer",S.timer)}if(t.id==="sTool")setGen("tool",t.value);render(route,true)}
   else if(t.id==="kStack"){S.stack=t.value;save("vc.stack",S.stack);$("#kOut").textContent=kickText()}
@@ -1894,7 +1920,8 @@ async function aiInto(boxId,mode,input,label){
   const b=document.getElementById(boxId);if(!b)return;if(!input.trim()){toast("Add some text first");return}
   b.innerHTML='<div class="msg ai wait" style="margin-top:10px"><span></span><span></span><span></span></div>';
   try{const text=await aiCall(mode,input,{tool:(TOOLMAP[(S.timer&&S.timer.tool)||S.gen.tool]||{}).n});b.innerHTML='<div style="margin-top:10px">'+code(boxId+"T",text,label)+'</div>'}
-  catch(e){b.innerHTML='<p class="smsg">'+esc(e.message+offlineNote())+'</p>'}
+  catch(e){const alt=mode==="generate"?"Improve this prompt so it's clear and specific: goal, context, constraints and how to check it's done. Return only the improved prompt.\n\n"+input:mode==="review"?"Review this prompt. List what's missing or unclear, then give a rewritten version.\n\n"+input:input;
+    b.innerHTML='<p class="smsg">'+esc(netMsg(e))+'</p>'+(e.blocked?copilotBox(boxId+"C",alt):'')}
 }
 
 try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}

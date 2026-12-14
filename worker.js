@@ -5,6 +5,7 @@ const ORIGINS = [
   /^https:\/\/vibe-coach-blond\.vercel\.app$/,
   /^https:\/\/vibe-coach[a-z0-9-]*-nikkimasanis-projects\.vercel\.app$/,
   /^https:\/\/vibe-coach-cloudflare\.nikkimasani\.workers\.dev$/,
+  /^https:\/\/nikkimasani\.github\.io$/,
 ];
 const MAX_BYTES = 64 * 1024;
 
