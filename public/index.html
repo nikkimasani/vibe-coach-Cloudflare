@@ -1280,7 +1280,8 @@ function vToday(){
   if(tm){const p=playById(tm.play);h+=grp("In progress",cells([cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:stepsDone(p.id)+" of "+p.steps.length+" steps · "+esc((TOOLMAP[tm.tool]||{n:""}).n),v:'<span class="tm" data-start="'+tm.start+'">'+mmss(Date.now()-tm.start)+'</span>'})]))}
   h+=grp(tm?"Switch to":"Start a session",cells(PLAYS.filter(p=>!tm||p.id!==tm.play).map(p=>cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:esc(p.s)}))),"Opening one starts a timer. When you finish, tap how it went and it's logged.");
   h+=grp("Tools",cells([cell({go:"fix",icon:"alert",t:"Paste an error",s:"What it means, what to check, and a fix prompt"}),cell({go:"kit",icon:"kit",t:"Copilot kit",s:"Put these sessions inside GitHub Copilot as /prompts"}),cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task"}),cell({go:"library",data:' data-ltab2="cheats"',icon:"list",t:"Cheat sheets",s:"Commands for Claude Code, Codex, Copilot, Git and more"}),cell({go:"library",data:' data-ltab2="gloss"',icon:"book",t:"Glossary",s:"What npm, MCP, an API or a hook actually is"})]));
-  if(S.tools.indexOf("copilot")>=0&&(+cpuNow().allow||cpSessions().length))h+=grp("GitHub Copilot",cells(cpuCells()),'<a href="#project" data-go="project" data-anchor="cpusage">Update usage</a> · <a href="#kit" data-go="kit">Copilot kit</a>');
+  if(readings().length||saveOn())h+=grp("Copilot credits",'<div class="cells">'+stretchCells(true).join("")+'<div class="frow"><span class="fl">Now at (%)</span><input id="cpPctT" class="inp" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="Update from Copilot"><button class="btn sm" data-act="cprdT">Save</button></div></div>',(saveOn()?"Save mode is on. ":"")+'<a href="#project" data-go="project" data-anchor="stretch">Planner</a>',"credits");
+  else if(S.tools.indexOf("copilot")>=0&&(+cpuNow().allow||cpSessions().length))h+=grp("GitHub Copilot",cells(cpuCells()),'<a href="#project" data-go="project" data-anchor="cpusage">Update usage</a> · <a href="#kit" data-go="kit">Copilot kit</a>');
   const BR=budgetRows();if(BR.length)h+=grp("Weekly budget",cells(BR.map(budgetCell)),'Rolling 7 days, including the session that\'s running. <a href="#project" data-go="project" data-anchor="budget">Edit</a>');
   h+=grp("Last 7 days",cells([cell({t:"Sessions",v:week.length}),cell({t:"Time",v:fmtMin(wm)}),cell({t:"Worked",v:week.length?worked+"%":"–",vc:week.length?(worked>=60?"ok":worked>=40?"warn":"bad"):""})])
     +'<ul class="pts cells" style="margin-top:10px">'+ins.tips.map(t=>'<li>'+esc(t.replace('It takes ten seconds after each one.','Finish a session with one tap to log it.'))+'</li>').join("")+'</ul>',(ins.E.length>=3?"Patterns from "+esc(ins.scope)+". ":"")+(BR.length?"":'<a href="#project" data-go="project" data-anchor="budget">Set a weekly budget</a>'));
@@ -1383,7 +1384,7 @@ function vGuide(l){
 /* ---------- PROJECT ---------- */
 const frow=(k,label,val,ph)=>'<label class="frow"><span class="fl">'+label+'</span><input class="inp pmf" data-pm="'+k+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'"></label>';
 const farea=(k,label,val,ph)=>'<div class="field"><label>'+label+'</label><textarea class="inp pmf" data-pm="'+k+'" rows="2" placeholder="'+esc(ph)+'">'+esc(val)+'</textarea></div>';
-const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["copilot","Copilot"],["ship","Ship checklist"],["settings","Tools"],["cpusage","Copilot usage"],["github","GitHub"],["budget","Budget"],["about","Updates"]];
+const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["copilot","Copilot"],["ship","Ship checklist"],["settings","Tools"],["stretch","Credit planner"],["cpusage","Copilot usage"],["github","GitHub"],["budget","Budget"],["about","Updates"]];
 function vProject(){
   const m=pmOf(),[cd,cn]=mustCount(),last=S.scan[S.cur],wk=Date.now()-7*864e5,week=S.log.filter(e=>e.t>wk&&e.p===S.cur),f=FILES[fileTarget];
   let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">'+esc(S.cur)+'</h1><div class="shead">'+projPick()+'<button class="pillr" data-act="projnew">'+I.plus.replace('class="i"','class="i" style="width:14px;height:14px"')+'New project</button></div>'
@@ -1399,6 +1400,7 @@ function vProject(){
   h+=grp("Ship checklist",shipList(),'All checks live in <a href="#g-secure-0" data-go="g-secure-0">Security guides</a>.',"ship");
   if(m.prompts.length)h+=grp("Saved prompts",'<div class="cells">'+m.prompts.map((p,i)=>'<details class="cell" style="display:block"><summary style="list-style:none;display:flex;gap:12px;align-items:center;cursor:pointer"><span class="t"><b>'+esc(p.title)+'</b><small>'+new Date(p.t).toLocaleDateString()+'</small></span>'+CHEV+'</summary><div style="margin-top:8px">'+code("sp"+i,p.text)+'<button class="lnk" data-pdel="'+i+'" style="margin-top:8px;font-size:13px">Delete</button></div></details>').join("")+'</div>');
   h+='<section class="grp anchor" id="settings"><h3 class="gh"><span>AI tools you use</span></h3>'+cells(TOOLS.map(t=>'<button class="cell" data-tool="'+t.id+'" aria-pressed="'+(S.tools.indexOf(t.id)>=0)+'"><span class="t"><b>'+esc(t.n)+'</b></span><span class="switch"></span></button>'))+'<p class="gf">Sessions and Ask tailor their tips to these.</p></section>';
+  h+=grp("Make it to month end",stretchEditor(),"Enter the usage % shown in Copilot (in VS Code, click the Copilot icon in the status bar). Update it each morning; Vibe Coach splits what's left across your working days. Change the day count for holidays or days off.","stretch");
   h+=grp("Copilot usage",cpuEditor(),"Plans include a monthly allowance of GitHub AI credits; Business and Enterprise allowances are pooled across your company. Find your usage on GitHub, or ask your admin. Completions as you type don't use credits.","cpusage");
   h+=grp("GitHub",ghCard(),GH.token?"AI answers, sync and scans of private repos use this token from your browser. Nothing is sent to Vibe Coach's server.":'Lets Vibe Coach work where its own server is blocked. On GitHub, go to Settings › Developer settings › <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained tokens</a>, then under Account permissions give <b>Gists: Read and write</b> and <b>Models: Read</b>. Add <b>Contents: Read</b> on specific repos to scan private ones. The token is saved only in this browser; check your company allows personal tokens.',"github");
   h+=grp("Weekly budget",budgetEditor(),"Hours or sessions per tool over the last 7 days. Today warns you at 80% and when you start a session over the limit.","budget");
@@ -1414,7 +1416,7 @@ function vProject(){
 const PAL={on:false,mode:"search",q:"",sel:0,items:[],scope:""};
 const ACTIONS=[
   ["Open project memory","proj","project","memory"],["Copy handoff prompt","doc","#copyhand",""],["Scan a GitHub repo","scan","project","scan"],["Ship checklist","shield","project","ship"],
-  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Check for updates and version","sync","project","about"],["Copilot kit (prompt files, instructions, agent)","kit","kit",""],["Copilot usage and AI credits","gauge","project","cpusage"],["Connect GitHub (token, Gist sync, GitHub Models)","gh","project","github"],["Copilot Fusion","layers","g-tools-fusion",""],["Glossary","book","library#gloss",""],["AI, coding and vibe coding explained","book","primer",""],["API vs MCP vs connector vs skill vs hook","layers","compare",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
+  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Check for updates and version","sync","project","about"],["Copilot credit planner and save mode","gauge","project","stretch"],["Stretch your Copilot credits","gauge","g-tools-stretch",""],["Copilot kit (prompt files, instructions, agent)","kit","kit",""],["Copilot usage and AI credits","gauge","project","cpusage"],["Connect GitHub (token, Gist sync, GitHub Models)","gh","project","github"],["Copilot Fusion","layers","g-tools-fusion",""],["Glossary","book","library#gloss",""],["AI, coding and vibe coding explained","book","primer",""],["API vs MCP vs connector vs skill vs hook","layers","compare",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
 function palItems(q){
   const out=[],ql=q.toLowerCase().trim(),ws=ql.split(/\s+/).filter(Boolean);
   const hit=s=>ws.every(w=>s.toLowerCase().indexOf(w)>=0);
@@ -1787,7 +1789,7 @@ Object.assign(SRC,{
 const FUSION={fast:"Standard",everyday:"Standard",deep:"High",top:"Max"};
 const CPLANS=[["business","Copilot Business",1900],["enterprise","Copilot Enterprise",3900],["pro","Copilot Pro",1500],["proplus","Copilot Pro+",7000],["max","Copilot Max",20000],["free","Copilot Free",0],["custom","Set my own number",0]];
 const fusionOK=()=>{const p=(S.cpu||{}).plan||"business";return p!=="free"&&p!=="pro"};
-const fusionFor=tier=>{const f=FUSION[tier]||"Standard";return fusionOK()?f:"Standard"};
+const fusionFor=tier=>{const f=FUSION[tier]||"Standard";return saveOn()||!fusionOK()?"Standard":f};
 /* how to run each session in Copilot */
 const CP={
  new:{mode:"Plan, then Agent",why:"Plan mode writes the plan without touching files. Switch to Agent once you agree with it.",refs:"#codebase once there is code",pf:"kickoff"},
@@ -1803,8 +1805,9 @@ const copilotOn=()=>curTool()==="copilot";
 /* Copilot-flavoured prompts */
 const _genText=genText;
 genText=function(g){let t=_genText(g);g=g||S.gen;if(!copilotOn()||g.type==="work"||g.type==="new")return t;
-  const refs=g.type==="bug"?"#file:[the file with the bug]":g.type==="explain"?"#file:[the file] (or select the lines first)":"#codebase";
+  const refs=g.type==="bug"?"#file:[the file with the bug]":g.type==="explain"?"#file:[the file] (or select the lines first)":saveOn()?"#file:[only the files involved]":"#codebase";
   t=t.replace(/^Context: (.*)$/m,(m,c)=>"Context: "+c+" "+refs);if(t.indexOf("#")<0)t=refs+"\n"+t;
+  if(saveOn())t+="\nKeep it efficient: give the plan and the complete changes in one reply, with no extra explanation. Ask me only if something is truly blocking.";
   return t+"\n\n(Copilot: "+(CP[PLAYTASK_REV[g.type]]||CP.feature).mode+" mode · Copilot Fusion "+fusionFor(GTIER[g.type]||"everyday")+")";
 };
 const PLAYTASK_REV={new:"new",feature:"feature",bug:"bug",refactor:"long",review:"ship",explain:"learn",work:"work"};
@@ -1812,10 +1815,11 @@ function copilotCard(p,tm){
   const c=CP[p.id]||CP.feature,f=fusionFor(tm.tier);
   return grp("In GitHub Copilot",cells([
     cell({t:"Mode",v:esc(c.mode),s:esc(c.why)}),
-    cell({t:"Model",v:"Copilot Fusion · "+f,s:f==="Standard"&&!fusionOK()&&tm.tier!=="fast"&&tm.tier!=="everyday"?"Your plan only has Standard. Pick a stronger model yourself if it struggles.":"Pick Copilot Fusion in the model picker, then "+f+". It chooses the models for you."}),
-    cell({t:"Add context",s:esc(c.refs)}),
+    saveOn()?cell({t:"Save mode is on",s:"Stay on Fusion Standard, attach only the files you need, and finish in one chat. Move up to High only if Standard fails twice.",vc:"warn",v:"Saving"}):"",
+    cell({t:"Model",v:"Copilot Fusion · "+f,s:saveOn()?"Standard only while you're saving credits.":f==="Standard"&&!fusionOK()&&tm.tier!=="fast"&&tm.tier!=="everyday"?"Your plan only has Standard. Pick a stronger model yourself if it struggles.":"Pick Copilot Fusion in the model picker, then "+f+". It chooses the models for you."}),
+    cell({t:"Add context",s:saveOn()?"#file:path for only the files you need. Avoid #codebase while saving.":esc(c.refs)}),
     cell({t:"Prompt file",v:"/"+c.pf,s:"If you added the Copilot kit to this repo, type /"+c.pf+" in chat instead of pasting.",go:"kit",chev:true})
-  ]),'<a href="#g-tools-fusion" data-go="g-tools-fusion">How Copilot Fusion works</a>');
+  ].filter(Boolean)),'<a href="#g-tools-fusion" data-go="g-tools-fusion">How Copilot Fusion works</a>')+(saveOn()?saveTips():"");
 }
 
 /* ---------- Copilot kit ---------- */
@@ -1894,6 +1898,63 @@ function cpuEditor(){
    +'<label class="frow"><span class="fl">Monthly credits</span><input id="cpAllow" class="inp" type="number" inputmode="numeric" min="0" value="'+(+u.allow||"")+'" placeholder="1900"></label>'
    +'<label class="frow"><span class="fl">Used so far</span><input id="cpUsed" class="inp" type="number" inputmode="numeric" min="0" value="'+(+u.used||"")+'" placeholder="From your usage page"></label></div>';
 }
+
+
+/* ---------- stretch planner + save mode ---------- */
+function saveOn(){return !!(S.cpu&&S.cpu.save)}
+function isWD(d){const k=d.getDay();return k!==0&&k!==6}
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+function wdLeftAuto(){const d=new Date(),end=new Date(d.getFullYear(),d.getMonth()+1,0);let n=0;for(let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x<=end;x.setDate(x.getDate()+1))if(isWD(x))n++;return Math.max(1,n)}
+function wdSince(key){const p=key.split("-").map(Number),a=new Date(p[0],p[1]-1,p[2]),t=new Date();t.setHours(0,0,0,0);let n=0;for(let x=new Date(a.getTime()+864e5);x<=t;x.setDate(x.getDate()+1))if(isWD(x))n++;return n}
+function daysLeft(){const u=cpuNow();if(+u.days&&u.daysAt)return Math.max(1,(+u.days)-wdSince(u.daysAt));return wdLeftAuto()}
+function readings(){const u=cpuNow();return Array.isArray(u.rd)?u.rd:[]}
+function stretch(){
+  const R=readings();if(!R.length)return null;
+  const today=dayKey(Date.now()),last=R[R.length-1],before=R.filter(r=>dayKey(r.t)<today),start=before.length?before[before.length-1].pct:R.find(r=>dayKey(r.t)===today).pct;
+  const days=daysLeft(),left=Math.max(0,100-start),per=left/days,stop=Math.min(100,start+per),usedToday=Math.max(0,last.pct-start);
+  let proj=null;
+  if(before.length>=2){const lb=before[before.length-1],win=before.filter(r=>lb.t-r.t<=8*864e5),first=win[0],wd=wdSince(dayKey(first.t))-wdSince(dayKey(lb.t));
+    if(wd>=1&&lb.pct>first.pct){const rate=(lb.pct-first.pct)/wd,need=(100-start)/rate;proj={rate,days:need,ok:need>=days}}}
+  return{now:last.pct,start,days,per,stop,usedToday,todayP:per?usedToday/per:0,proj,at:last.t};
+}
+function addReading(v){
+  v=Math.max(0,Math.min(100,+v));if(isNaN(v))return;const u=cpuNow(),R=readings().slice(),today=dayKey(Date.now());
+  const todays=R.filter(r=>dayKey(r.t)===today),lastI=R.length-1;
+  if(todays.length>=2&&Date.now()-R[lastI].t<10*60e3)R[lastI]={t:Date.now(),pct:v};else R.push({t:Date.now(),pct:v});
+  S.cpu=Object.assign({},u,{rd:R.slice(-60),pct:v});save("vc.cpu",S.cpu);
+}
+function stretchCells(compact){
+  const st=stretch();
+  if(!st)return [cell({t:"Enter the usage % Copilot shows you",s:"Then Vibe Coach works out how much you can use each working day."})];
+  const over=st.now>=st.stop+0.05,near=!over&&st.todayP>=.8,cls=over?"bad":near?"warn":"ok";
+  const rows=[cell({t:"Today: stop around "+st.stop.toFixed(1)+"%",s:"You're at "+st.now.toFixed(1)+"% · "+st.per.toFixed(1)+"% per working day for "+st.days+" working day"+(st.days===1?"":"s"),v:over?"Over for today":near?"Nearly there":"On track",vc:cls,after:'<span class="meterw"><i style="width:'+Math.min(100,Math.round(st.todayP*100))+'%" class="'+cls+'"></i></span>'})];
+  if(!compact&&st.proj)rows.push(cell({t:st.proj.ok?"At this pace you'll make it":"At this pace you'll run out early",s:"About "+st.proj.rate.toFixed(1)+"% per working day so far; "+(st.proj.ok?"lasting":"lasting only")+" about "+Math.floor(st.proj.days)+" more working day"+(Math.floor(st.proj.days)===1?"":"s"),vc:st.proj.ok?"ok":"bad",v:st.proj.ok?"OK":"Slow down"}));
+  if(over&&!compact)rows.push(cell({t:"You've used today's share",s:"Switch to free help for the rest of the day: completions as you type, Paste an error, the glossary and cheat sheets. Or take from tomorrow knowingly."}));
+  return rows;
+}
+function stretchEditor(){
+  const u=cpuNow(),auto=wdLeftAuto();
+  return '<div class="ex"><label class="frow"><span class="fl">Used (%)</span><input id="cpPct" class="inp" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+(u.pct!==undefined&&u.pct!==""?u.pct:"")+'" placeholder="From Copilot, e.g. 87"><button class="btn sm" data-act="cprd">Save</button></label>'
+   +'<label class="frow"><span class="fl">Working days left</span><input id="cpDays" class="inp" type="number" inputmode="numeric" min="1" max="31" value="'+(+u.days&&u.daysAt?daysLeft():"")+'" placeholder="'+auto+' (weekdays to month end)"></label>'
+   +'<button class="cell" data-act="cpsave" aria-pressed="'+saveOn()+'"><span class="t"><b>Save mode</b><small>Sessions recommend Fusion Standard, smaller context, fewer turns and free help first</small></span><span class="switch"></span></button></div>'
+   +'<div class="cells" style="margin-top:10px" id="stretchOut">'+stretchCells().join("")+'</div>';
+}
+function saveTips(){
+  return grp("Save mode · before you ask Copilot",cells([
+    cell({go:"fix",icon:"alert",t:"Paste an error here first",s:"Explains it on your computer, no credits"}),
+    cell({go:"library",data:' data-ltab2="cheats"',icon:"list",t:"Cheat sheets and glossary",s:"Commands and definitions, no credits"}),
+    cell({t:"Let completions do the typing",s:"Write a comment describing the code and accept the suggestion. Completions as you type don't use credits."}),
+    cell({t:"One message, whole task",s:"Put the goal, files, rules and 'done when' in your first message, so it doesn't take five back-and-forths."})
+  ]),'<a href="#g-tools-stretch" data-go="g-tools-stretch">How to stretch your credits</a>');
+}
+KB.push({id:"tools-stretch",topic:"tools",lab:"GitHub docs",t:"Stretch your Copilot credits to month end",m:4,
+  intro:"Copilot chat and agents spend your monthly AI credits based on the models used and how much text goes back and forth. When you're running low, a few habits cut usage sharply without stopping work.",
+  take:"Work out a daily share and stop there, stay on Fusion Standard, keep chats short and focused, and use the free parts of Copilot for everything else.",
+  pts:["Divide what's left by the working days left, and check the % each morning and after lunch.","Stay on Copilot Fusion Standard. High and Max can call several models and use more credits for the same task.","Start a new chat per task. Every turn resends the whole conversation, so long chats cost more each time.","Attach only the files that matter with #file instead of #codebase, which pulls in much more.","Use Ask or Plan to agree the approach, then let Agent do it in one go. Agent mode makes many model calls per request.","Code completions and next edit suggestions don't use credits on paid plans. Lean on them for routine typing.","Skip optional extras like Copilot code review on pull requests when you're low; it uses credits too.","If you'll still run short, ask your admin: Business and Enterprise credits are pooled and budgets can be adjusted."],
+  try:"I'm low on Copilot credits. Do this whole task in one reply: show a 3-step plan, then the complete changes as a diff, then the one command to verify it. No extra explanation. Task: [task] Files: #file:[path]",
+  q:["Which habit saves the most credits on a long task?",["Switching to Fusion Max so it gets it right","Starting a fresh, focused chat per task","Adding #codebase so it has everything"],1,"A long chat resends all its history every turn. A fresh chat with only the files you need sends far less."],
+  src:["credits","fusion"]});
+(function(){const g=KB[KB.length-1],mi=COURSE.findIndex(x=>x.id===g.topic),c=COURSE[mi];if(!c||c.lessons.some(l=>l[0]===g.id))return;c.lessons.push([g.id,g.t,g.m,g.intro,g.take]);LABMAP[g.id]=g;const last=LS.reduce((a,l,i)=>l.mi===mi?i:a,-1);LS.splice(last+1,0,{id:g.id,mi,k:c.lessons.length-1,title:g.t,mins:g.m,intro:g.intro,take:g.take})})();
 
 /* ---------- GitHub connection (token stays on this device) ---------- */
 const GH={token:load("vc.ghtoken",""),login:load("vc.ghlogin",""),ai:load("vc.ghai",false),model:load("vc.ghmodel",""),gist:load("vc.gist",""),gstate:"",gmsg:"",glast:load("vc.gistlast",0),models:[]};
@@ -2037,8 +2098,9 @@ GL.sort((a,b)=>a.t.toLowerCase().localeCompare(b.t.toLowerCase()));
 (function(){const c=CHEATS.find(x=>x.id==="copilot");if(!c)return;c.groups.unshift(["Model and modes",[["Copilot Fusion","Model picker: let Copilot choose models"],["Standard · High · Max","Fusion effort: everyday · complex · hardest"],["Ask","Explain without editing"],["Plan","Write a plan without editing"],["Agent","Edit files and run commands"],["Ctrl+L / ⌘L","New chat, which saves credits"]]]);c.groups.push(["Prompt files",[["/fix-bug","Run .github/prompts/fix-bug.prompt.md"],["${input:task:hint}","Ask for a value when run"],["${selection}","Use the selected code"],["agent: plan","Frontmatter: run in Plan mode"]]])})();
 
 /* ================= versions and updates ================= */
-const APP_VERSION="2026.12.14";
+const APP_VERSION="2026.12.14.2";
 const WHATSNEW=[
+ ["2026.12.14.2","Copilot credit planner",["Make it to month end: enter Copilot's usage % and get a daily limit","Save mode: Fusion Standard, smaller context, one-message tasks, free help first","New guide: Stretch your Copilot credits"]],
  ["2026.12.14","Copilot at work",["Copilot kit: prompt files, instructions and a custom agent for your repo","Copilot-style sessions with mode and Copilot Fusion level","Copilot Fusion and AI credits guides; usage tracker","GitHub token: GitHub Models answers, Gist sync, private repo scans","Works offline as a local file; backup and restore; update checker"]],
  ["2026.12.13","Glossary and smoother navigation",["Glossary with about 100 terms, a primer and a comparison page","Swipe back, pinned top bar, page transitions","Paste an error, weekly budget, fill from GitHub, session notes","18 new guides and 7 cheat sheets"]]
 ];
@@ -2175,7 +2237,9 @@ document.addEventListener("click",e=>{
   if(d.act==="savep"){const m=pmOf();const title=(S.gen.what||"Prompt").slice(0,60);m.prompts=(m.prompts||[]).concat([{t:Date.now(),title,text:($("#gAIT")||$("#gOut")).textContent}]).slice(-30);S.pm[S.cur]=m;save("vc.pm",S.pm);toast("Saved to "+S.cur);return}
   if(d.act==="scan"){runScan();return}
   if(d.act==="fillrepo"){fillFromRepo(t);return}
-  if(d.act==="update"){doUpdate();return}if(d.act==="updcheck"){checkUpdate(true);return}
+  if(d.act==="update"){doUpdate();return}
+  if(d.act==="cprd"||d.act==="cprdT"){const el=$(d.act==="cprd"?"#cpPct":"#cpPctT");if(!el||el.value===""){toast("Enter the % Copilot shows");return}addReading(el.value);render(route,true);const st=stretch();toast(st?"Today: stop around "+st.stop.toFixed(1)+"%":"Saved");return}
+  if(d.act==="cpsave"){S.cpu=Object.assign({},cpuNow(),{save:!saveOn()});save("vc.cpu",S.cpu);render(route,true);toast(saveOn()?"Save mode on: sessions now steer to cheaper choices":"Save mode off");return}if(d.act==="updcheck"){checkUpdate(true);return}
   if(d.act==="updhide"){try{sessionStorage.setItem("vc.updhide",UPD.latest)}catch(x){}const b=$("#updBar");if(b)b.remove();return}
   if(d.act==="kitprompt"){copyText(kitSetupPrompt(),t);toast("Setup prompt copied. Paste it into Copilot Chat in Agent mode.");return}
   if(d.act==="kitzip"){const F=kitFiles().filter(kitOn);if(!F.length){toast("Tick at least one file");return}download(makeZip(F),"copilot-kit-"+S.cur.replace(/[^\w-]+/g,"-").toLowerCase()+".zip");toast("Kit downloaded");return}
@@ -2226,6 +2290,7 @@ document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="kIdea"){S.idea=t.value;save("vc.idea",S.idea);$("#kOut").textContent=kickText()}
   else if(t.id==="gWhat"||t.id==="gCtx"||t.id==="gDone"||t.id==="gSrc"){setGen({gWhat:"what",gCtx:"ctx",gDone:"done",gSrc:"src"}[t.id],t.value);const o=$("#gOut");if(o)o.textContent=genNow()}
   else if(t.id==="errIn"){errDraft=t.value;try{localStorage.setItem("vc.errdraft",JSON.stringify(errDraft))}catch(x){}clearTimeout(errT);errT=setTimeout(()=>{const o=$("#errOut");if(o)o.innerHTML=errOut()},250)}
+  else if(t.id==="cpDays"){const v=Math.round(+t.value||0);S.cpu=Object.assign({},cpuNow(),v>0?{days:v,daysAt:dayKey(Date.now())}:{days:0,daysAt:""});save("vc.cpu",S.cpu);const o=$("#stretchOut");if(o)o.innerHTML=stretchCells().join("")}
   else if(t.id==="cpAllow"||t.id==="cpUsed"){S.cpu=Object.assign({},cpuNow(),{[t.id==="cpAllow"?"allow":"used"]:Math.max(0,+t.value||0)});save("vc.cpu",S.cpu)}
   else if(t.id==="sNote"||t.id==="sNext"){if(S.timer){S.timer[t.id==="sNote"?"note":"next"]=t.value;save("vc.timer",S.timer)}}
   else if(t.classList.contains("bud")){const k=t.dataset.bt,b=S.budget[k]=Object.assign({},S.budget[k]);const v=Math.max(0,+t.value||0);b[t.dataset.bk]=v;if(!+b.h&&!+b.n)delete S.budget[k];save("vc.budget",S.budget)}
@@ -2243,7 +2308,7 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&tg.id==="palIn"){e.preventDefault();if(PAL.mode==="ask"){const q=tg.value;tg.value="";palAsk(q)}else palPick(PAL.sel);return}
     return;
   }
-  if(e.key==="Enter"){if(tg.id==="ghTok"){e.preventDefault();ghConnect();return}if(tg.id==="syncIn")syncJoin();else if(tg.id==="scanRepo"){e.preventDefault();runScan()}else if(tg.id==="decIn"){e.preventDefault();$("#decAdd").click()}else if(tg.id==="projNew"){e.preventDefault();$("#projAdd").click()}return}
+  if(e.key==="Enter"){if(tg.id==="cpPct"||tg.id==="cpPctT"){e.preventDefault();$(tg.id==="cpPct"?"[data-act=cprd]":"[data-act=cprdT]").click();return}if(tg.id==="ghTok"){e.preventDefault();ghConnect();return}if(tg.id==="syncIn")syncJoin();else if(tg.id==="scanRepo"){e.preventDefault();runScan()}else if(tg.id==="decIn"){e.preventDefault();$("#decAdd").click()}else if(tg.id==="projNew"){e.preventDefault();$("#projAdd").click()}return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==="/"){e.preventDefault();palOpen();return}
   if(e.key==="Escape"&&parentOf(route)){e.preventDefault();goBack();return}
