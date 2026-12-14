@@ -1276,7 +1276,8 @@ function vToday(){
   const bw=budgetWarn();if(bw.length)h+='<div class="callout warnc" style="margin-top:14px"><span class="k">Weekly budget</span>'+bw.map(r=>esc(TOOLMAP[r.k].n)+(r.p>=1?" is over":" is close to")+" your limit").join(". ")+'. <a class="lnk" href="#project" data-go="project" data-anchor="budget" style="font-size:inherit">Adjust</a></div>';
   if(tm){const p=playById(tm.play);h+=grp("In progress",cells([cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:stepsDone(p.id)+" of "+p.steps.length+" steps · "+esc((TOOLMAP[tm.tool]||{n:""}).n),v:'<span class="tm" data-start="'+tm.start+'">'+mmss(Date.now()-tm.start)+'</span>'})]))}
   h+=grp(tm?"Switch to":"Start a session",cells(PLAYS.filter(p=>!tm||p.id!==tm.play).map(p=>cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:esc(p.s)}))),"Opening one starts a timer. When you finish, tap how it went and it's logged.");
-  h+=grp("Tools",cells([cell({go:"fix",icon:"alert",t:"Paste an error",s:"What it means, what to check, and a fix prompt"}),cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task"}),cell({go:"library",data:' data-ltab2="cheats"',icon:"list",t:"Cheat sheets",s:"Commands for Claude Code, Codex, Copilot, Git and more"}),cell({go:"library",data:' data-ltab2="gloss"',icon:"book",t:"Glossary",s:"What npm, MCP, an API or a hook actually is"})]));
+  h+=grp("Tools",cells([cell({go:"fix",icon:"alert",t:"Paste an error",s:"What it means, what to check, and a fix prompt"}),cell({go:"kit",icon:"kit",t:"Copilot kit",s:"Put these sessions inside GitHub Copilot as /prompts"}),cell({go:"build",icon:"term",t:"Prompt builder",s:"Fill in the blanks for any task"}),cell({go:"library",data:' data-ltab2="cheats"',icon:"list",t:"Cheat sheets",s:"Commands for Claude Code, Codex, Copilot, Git and more"}),cell({go:"library",data:' data-ltab2="gloss"',icon:"book",t:"Glossary",s:"What npm, MCP, an API or a hook actually is"})]));
+  if(S.tools.indexOf("copilot")>=0&&(+cpuNow().allow||cpSessions().length))h+=grp("GitHub Copilot",cells(cpuCells()),'<a href="#project" data-go="project" data-anchor="cpusage">Update usage</a> · <a href="#kit" data-go="kit">Copilot kit</a>');
   const BR=budgetRows();if(BR.length)h+=grp("Weekly budget",cells(BR.map(budgetCell)),'Rolling 7 days, including the session that\'s running. <a href="#project" data-go="project" data-anchor="budget">Edit</a>');
   h+=grp("Last 7 days",cells([cell({t:"Sessions",v:week.length}),cell({t:"Time",v:fmtMin(wm)}),cell({t:"Worked",v:week.length?worked+"%":"–",vc:week.length?(worked>=60?"ok":worked>=40?"warn":"bad"):""})])
     +'<ul class="pts cells" style="margin-top:10px">'+ins.tips.map(t=>'<li>'+esc(t.replace('It takes ten seconds after each one.','Finish a session with one tap to log it.'))+'</li>').join("")+'</ul>',(ins.E.length>=3?"Patterns from "+esc(ins.scope)+". ":"")+(BR.length?"":'<a href="#project" data-go="project" data-anchor="budget">Set a weekly budget</a>'));
@@ -1300,7 +1301,8 @@ function vSession(id){
    +'<label class="pselect"><span>'+TIERLAB[tm.tier]+' model</span><select id="sTier" aria-label="Model">'+["fast","everyday","deep","top"].map(k=>'<option value="'+k+'"'+(k===tm.tier?" selected":"")+'>'+TIERLAB[k]+'</option>').join("")+'</select></label></div>';
   const pmw=pmOf();if(pmw.where||pmw.next)h+=grp("Last time",cells([pmw.where?cell({t:esc(pmw.where),s:"Where you left off"}):"",pmw.next?cell({t:esc(pmw.next),s:"Planned next"}):""].filter(Boolean)));
   if(id==="bug")h+=grp("",cells([cell({go:"fix",icon:"alert",t:"Paste the error",s:"Get what it means and a fix prompt",cls:"tintc"})]));
-  h+=grp("Model",cells([cell({t:esc(tier.n),s:esc(m365?(tm.tier==="fast"?"In Microsoft 365 Copilot: Quick response.":"In Microsoft 365 Copilot: Think deeper."):tier.m)})]),esc(tier.why));
+  const isCp=tm.tool==="copilot";
+  if(isCp)h+=copilotCard(p,tm);else h+=grp("Model",cells([cell({t:esc(tier.n),s:esc(m365?(tm.tier==="fast"?"In Microsoft 365 Copilot: Quick response.":"In Microsoft 365 Copilot: Think deeper."):tier.m)})]),esc(tier.why));
   h+=grp("Steps",'<div class="ex">'+p.steps.map((s,i)=>'<button class="opt" data-pb="'+id+'" data-i="'+i+'" aria-pressed="'+!!st[i]+'">'+CB+'<span class="tx"><b>'+esc(s)+'</b></span></button>').join("")+'</div>','<span id="pbOut">'+stepsDone(id)+' of '+p.steps.length+' done</span>',"steps");
   if(p.tool==="kickoff")h+=grp("Kickoff prompt",BODY["plan-2"](),"","prompt");
   else if(p.tool==="scope")h+=grp("Is it ready to send?",'<div class="ex">'+SCOPE.map((s,i)=>chk("scope",i,s[0],S.scope[i])).join("")+res("scopeOut",scopeRes())+'</div>');
@@ -1308,7 +1310,7 @@ function vSession(id){
   else if(p.tool==="ship")h+=grp("Must-haves · "+esc(S.cur),shipList(),'Then run the <a href="#project" data-go="project" data-anchor="scan">repo scan</a>.');
   if(p.gen)h+=grp("Prompt",builder(p.gen),"","prompt");
   h+=grp("",checker());
-  h+=tipsFor(p.tips);
+  h+=isCp?"":tipsFor(p.tips);
   h+=grp("Related guides",cells(p.rel.map(byId).filter(Boolean).map(l=>cell({go:"g-"+l.id,t:esc(l.title),s:(LABMAP[l.id]?"From "+LABMAP[l.id].lab:TOPIC[topicOf(l)])+" · "+l.mins+" min"}))));
   h+=grp("Notes",'<div class="ex"><div class="field"><label for="sNote">Where you are</label><textarea id="sNote" class="inp" rows="2" placeholder="Login works; the save button still fails on iPhone">'+esc(tm.note||"")+'</textarea></div><label class="frow"><span class="fl">Next step</span><input id="sNext" class="inp" value="'+esc(tm.next||"")+'" placeholder="Fix the iPhone save bug"></label></div>',"When you finish, these update "+esc(S.cur)+"'s handoff prompt, so a new chat picks up here.");
   h+=grp("Finish",'<div class="cells">'+cell({t:"Times you restarted the chat",after:'<span class="stepper"><button data-act="rs-" aria-label="Fewer">−</button><span id="rsN">'+(tm.rs||0)+'</span><button data-act="rs+" aria-label="More">+</button></span>'})+'</div><div class="outc" style="margin-top:10px"><button class="w" data-end="worked">Worked</button><button class="p" data-end="partly">Partly</button><button class="f" data-end="failed">Didn\'t work</button></div>','Logs '+esc(S.cur)+', the tool, model and time. <button class="lnk" data-act="discard" style="font-size:inherit">Discard session</button>');
@@ -1378,7 +1380,7 @@ function vGuide(l){
 /* ---------- PROJECT ---------- */
 const frow=(k,label,val,ph)=>'<label class="frow"><span class="fl">'+label+'</span><input class="inp pmf" data-pm="'+k+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'"></label>';
 const farea=(k,label,val,ph)=>'<div class="field"><label>'+label+'</label><textarea class="inp pmf" data-pm="'+k+'" rows="2" placeholder="'+esc(ph)+'">'+esc(val)+'</textarea></div>';
-const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["ship","Ship checklist"],["settings","Tools"],["budget","Budget"]];
+const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["copilot","Copilot"],["ship","Ship checklist"],["settings","Tools"],["cpusage","Copilot usage"],["github","GitHub"],["budget","Budget"]];
 function vProject(){
   const m=pmOf(),[cd,cn]=mustCount(),last=S.scan[S.cur],wk=Date.now()-7*864e5,week=S.log.filter(e=>e.t>wk&&e.p===S.cur),f=FILES[fileTarget];
   let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">'+esc(S.cur)+'</h1><div class="shead">'+projPick()+'<button class="pillr" data-act="projnew">'+I.plus.replace('class="i"','class="i" style="width:14px;height:14px"')+'New project</button></div>'
@@ -1390,14 +1392,17 @@ function vProject(){
   h+=grp("Instructions file",'<div class="seg" role="tablist" style="margin-top:0;margin-bottom:10px">'+FILES.map((x,i)=>'<button role="tab" data-ftarget="'+i+'" aria-selected="'+(i===fileTarget)+'">'+FILELAB[i]+'</button>').join("")+'</div>'
    +'<div class="ex">'+farea("conv","Conventions",m.conv,"Plain JS, no frameworks\nMobile first")+farea("dont","Do not",m.dont,"Don't change the colour tokens")+farea("done","Done means",m.done,"Works on phone and desktop\nNo console errors")+'</div><div style="margin-top:10px">'+code("instr",instrFor(fileTarget),esc(f[0]))+'</div>',esc(f[1])+". "+esc(f[2])+" One item per line.","files");
   h+=grp("Repo scan",'<div class="cells"><div class="frow"><input id="scanRepo" class="inp" value="'+esc(m.repo)+'" placeholder="owner/repo" aria-label="GitHub repo"><button class="btn sm" data-act="scan">Scan</button></div></div><div id="scanOut">'+(SCANRES[S.cur]?scanHTML(SCANRES[S.cur]):last?'<p class="gf">Last scan of '+esc(last.repo)+': '+last.high+' high, '+last.med+' to review · '+new Date(last.t).toLocaleString()+'.</p>':'')+'</div>',"Checks a public repo for leaked keys, a committed .env and secrets in browser code. Reads up to 40 files; values are masked. If a key was ever committed, rotate it even after deleting it.","scan");
+  h+=grp("GitHub Copilot",cells([cell({go:"kit",icon:"kit",t:"Copilot kit",s:"copilot-instructions.md, security rules, a /prompt for each session and a custom agent"})].concat(cpuCells())),"","copilot");
   h+=grp("Ship checklist",shipList(),'All checks live in <a href="#g-secure-0" data-go="g-secure-0">Security guides</a>.',"ship");
   if(m.prompts.length)h+=grp("Saved prompts",'<div class="cells">'+m.prompts.map((p,i)=>'<details class="cell" style="display:block"><summary style="list-style:none;display:flex;gap:12px;align-items:center;cursor:pointer"><span class="t"><b>'+esc(p.title)+'</b><small>'+new Date(p.t).toLocaleDateString()+'</small></span>'+CHEV+'</summary><div style="margin-top:8px">'+code("sp"+i,p.text)+'<button class="lnk" data-pdel="'+i+'" style="margin-top:8px;font-size:13px">Delete</button></div></details>').join("")+'</div>');
   h+='<section class="grp anchor" id="settings"><h3 class="gh"><span>AI tools you use</span></h3>'+cells(TOOLS.map(t=>'<button class="cell" data-tool="'+t.id+'" aria-pressed="'+(S.tools.indexOf(t.id)>=0)+'"><span class="t"><b>'+esc(t.n)+'</b></span><span class="switch"></span></button>'))+'<p class="gf">Sessions and Ask tailor their tips to these.</p></section>';
+  h+=grp("Copilot usage",cpuEditor(),"Plans include a monthly allowance of GitHub AI credits; Business and Enterprise allowances are pooled across your company. Find your usage on GitHub, or ask your admin. Completions as you type don't use credits.","cpusage");
+  h+=grp("GitHub",ghCard(),GH.token?"AI answers, sync and scans of private repos use this token from your browser. Nothing is sent to Vibe Coach's server.":'Lets Vibe Coach work where its own server is blocked. On GitHub, go to Settings › Developer settings › <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained tokens</a>, then under Account permissions give <b>Gists: Read and write</b> and <b>Models: Read</b>. Add <b>Contents: Read</b> on specific repos to scan private ones. The token is saved only in this browser; check your company allows personal tokens.',"github");
   h+=grp("Weekly budget",budgetEditor(),"Hours or sessions per tool over the last 7 days. Today warns you at 80% and when you start a session over the limit.","budget");
   h+=grp("Sync",'<div class="card" id="syncCard">'+syncCard()+'</div>');
   h+=grp("Backup",cells([cell({act:"export",icon:"doc",t:"Download a backup",s:"Everything in one file"}),'<label class="cell ic" style="cursor:pointer">'+I.sync+'<span class="t"><b>Restore from a backup</b><small>Replaces this device\'s data</small></span><input type="file" id="importIn" accept="application/json,.json" class="sr"></label>']),"Use this to move progress between computers when sync is blocked, for example at work.");
   if(S.projects.length>1)h+=grp("",cells([cell({act:"projdel",t:"Remove “"+esc(S.cur)+"”",cls:"redc center"})]));
-  h+=grp("Knowledge sources",cells(Object.keys(SRC).map(k=>'<a class="cell" href="'+SRC[k][1]+'" target="_blank" rel="noopener"><span class="t"><b>'+esc(SRC[k][0])+'</b></span>'+CHEV+'</a>')),"Guides summarise these in our own words. Ask runs on Cloudflare Workers AI and can be wrong.");
+  h+=grp("",'<details class="ex"><summary class="cell"><span class="t"><b>Knowledge sources</b><small>'+Object.keys(SRC).length+' official docs the guides summarise</small></span>'+CHEV+'</summary>'+Object.keys(SRC).map(k=>'<a class="cell" href="'+SRC[k][1]+'" target="_blank" rel="noopener"><span class="t"><b>'+esc(SRC[k][0])+'</b></span>'+CHEV+'</a>').join("")+'</details>',"Guides summarise these in our own words. Ask runs on Cloudflare Workers AI and can be wrong.");
   return '<div class="withtoc"><div>'+h+'</div><nav class="toc" aria-label="On this page"><b>On this page</b>'+PSECT.map(s=>'<a href="#project" data-go="project" data-anchor="'+s[0]+'">'+s[1]+'</a>').join("")+'</nav></div>';
 }
 
@@ -1405,7 +1410,7 @@ function vProject(){
 const PAL={on:false,mode:"search",q:"",sel:0,items:[],scope:""};
 const ACTIONS=[
   ["Open project memory","proj","project","memory"],["Copy handoff prompt","doc","#copyhand",""],["Scan a GitHub repo","scan","project","scan"],["Ship checklist","shield","project","ship"],
-  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Glossary","book","library#gloss",""],["AI, coding and vibe coding explained","book","primer",""],["API vs MCP vs connector vs skill vs hook","layers","compare",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
+  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Copilot kit (prompt files, instructions, agent)","kit","kit",""],["Copilot usage and AI credits","gauge","project","cpusage"],["Connect GitHub (token, Gist sync, GitHub Models)","gh","project","github"],["Copilot Fusion","layers","g-tools-fusion",""],["Glossary","book","library#gloss",""],["AI, coding and vibe coding explained","book","primer",""],["API vs MCP vs connector vs skill vs hook","layers","compare",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
 function palItems(q){
   const out=[],ql=q.toLowerCase().trim(),ws=ql.split(/\s+/).filter(Boolean);
   const hit=s=>ws.every(w=>s.toLowerCase().indexOf(w)>=0);
@@ -1476,6 +1481,7 @@ function msgHTML(m){
 TOPIC.deploy="Shipping & hosting";
 (function(){const c=TOOLMAP.cursor;if(c){c.n="Grok Build (Cursor)";c.file=".cursor/rules or AGENTS.md";c.plan="Ask the Agent for a plan first, and accept edits only after you've read it.";c.fresh="Start a new Agent chat for each task. Rules and AGENTS.md carry over.";}})();
 FILES.push([".cursor/rules/project.mdc","Grok Build (formerly Cursor)","Save in a .cursor/rules folder. The frontmatter makes it apply to every Agent chat."]);
+if(S.tools.length===1&&S.tools[0]==="copilot")fileTarget=2;
 const FILELAB=["CLAUDE.md","AGENTS.md","Copilot","Chat","Cursor"];
 function instrFor(i){const t=instrText();return i===4?"---\ndescription: Project rules for "+S.cur+"\nalwaysApply: true\n---\n\n"+t:t}
 I.alert=sv('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.1"/>');
@@ -1759,14 +1765,281 @@ function vPrimer(){
 const TCOMMON=new Set(["build","test","bug","error","function","variable","table","server","prompt","context","model","branch","commit","hosting","production","coding","refactor","deploy","database","library","package","framework","secret","domain","preview","rollback","agent","terminal"]);
 function termsIn(text){const t=" "+String(text).toLowerCase()+" ";return GL.filter(x=>{if(TCOMMON.has(x.id))return false;const n=x.t.replace(/ \(.*\)$/,"").toLowerCase().split(/ \/ | vs | and |, /)[0];return n.length>2&&new RegExp("[^a-z]"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[^a-z]").test(t)}).slice(0,10).map(x=>x.id)}
 
+
+/* ================= v9: GitHub Copilot at work ================= */
+I.gh=sv('<path d="M12 3.5a8.5 8.5 0 0 0-2.7 16.6c.4.1.6-.2.6-.4v-1.5c-2.4.5-2.9-1-2.9-1-.4-1-1-1.3-1-1.3-.8-.5.1-.5.1-.5.9.1 1.3.9 1.3.9.8 1.3 2 1 2.5.7.1-.6.3-1 .6-1.2-1.9-.2-3.9-1-3.9-4.2 0-.9.3-1.7.9-2.3-.1-.2-.4-1.1.1-2.3 0 0 .7-.2 2.3.9a8 8 0 0 1 4.2 0c1.6-1.1 2.3-.9 2.3-.9.5 1.2.2 2.1.1 2.3.6.6.9 1.4.9 2.3 0 3.2-2 4-3.9 4.2.3.3.6.8.6 1.5v2.3c0 .2.2.5.6.4A8.5 8.5 0 0 0 12 3.5z"/>');
+I.kit=sv('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>');
+I.gauge=sv('<path d="M4.5 16a7.5 7.5 0 1 1 15 0"/><path d="M12 16l3.5-4.5"/>');
+
+/* ---------- Copilot facts (Dec 2026) ---------- */
+Object.assign(SRC,{
+  fusion:["GitHub · Copilot Fusion (changelog)","https://github.blog/changelog/2026-10-28-route-and-orchestrate-models-with-github-copilot-fusion"],
+  fusiondocs:["GitHub Docs · About Copilot Fusion","https://docs.github.com/en/copilot/concepts/models/copilot-fusion"],
+  credits:["GitHub Docs · Usage-based billing for organizations","https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-organizations-and-enterprises"],
+  creditsind:["GitHub Docs · Usage-based billing for individuals","https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals"],
+  promptfiles:["VS Code · Prompt files","https://code.visualstudio.com/docs/agent-customization/prompt-files"],
+  ghmodels:["GitHub Docs · Prototyping with GitHub Models","https://docs.github.com/en/github-models/use-github-models/prototyping-with-ai-models"]
+});
+const FUSION={fast:"Standard",everyday:"Standard",deep:"High",top:"Max"};
+const CPLANS=[["business","Copilot Business",1900],["enterprise","Copilot Enterprise",3900],["pro","Copilot Pro",1500],["proplus","Copilot Pro+",7000],["max","Copilot Max",20000],["free","Copilot Free",0],["custom","Set my own number",0]];
+const fusionOK=()=>{const p=(S.cpu||{}).plan||"business";return p!=="free"&&p!=="pro"};
+const fusionFor=tier=>{const f=FUSION[tier]||"Standard";return fusionOK()?f:"Standard"};
+/* how to run each session in Copilot */
+const CP={
+ new:{mode:"Plan, then Agent",why:"Plan mode writes the plan without touching files. Switch to Agent once you agree with it.",refs:"#codebase once there is code",pf:"kickoff"},
+ feature:{mode:"Agent",why:"Agent mode can edit several files and run the build. Ask it for a plan first.",refs:"#file:path for the files involved, or #codebase",pf:"add-feature"},
+ bug:{mode:"Agent",why:"It can reproduce the bug, run tests and fix it. For one small function, select it and type /fix instead.",refs:"#file:path plus the first lines of the error",pf:"fix-bug"},
+ long:{mode:"New chat",why:"Start a fresh chat (Ctrl+L) and paste the handoff. Old history costs credits on every turn.",refs:"#file:path for only the files you need next",pf:"handoff"},
+ ship:{mode:"Agent",why:"Agent mode can check files and run the build. Copilot code review on a pull request also uses credits and Actions minutes.",refs:"#codebase",pf:"ship-check"},
+ learn:{mode:"Ask",why:"Ask mode explains without changing anything. Select code and type /explain for a quick one.",refs:"#file:path or a selection",pf:"explain-code"},
+ work:{mode:"Ask",why:"Ask mode answers without editing your repo.",refs:"#file:path for any documents in the repo",pf:"work-task"}
+};
+const curTool=()=>(S.timer&&S.timer.tool)||S.gen.tool||S.tools[0]||"";
+const copilotOn=()=>curTool()==="copilot";
+/* Copilot-flavoured prompts */
+const _genText=genText;
+genText=function(g){let t=_genText(g);g=g||S.gen;if(!copilotOn()||g.type==="work"||g.type==="new")return t;
+  const refs=g.type==="bug"?"#file:[the file with the bug]":g.type==="explain"?"#file:[the file] (or select the lines first)":"#codebase";
+  t=t.replace(/^Context: (.*)$/m,(m,c)=>"Context: "+c+" "+refs);if(t.indexOf("#")<0)t=refs+"\n"+t;
+  return t+"\n\n(Copilot: "+(CP[PLAYTASK_REV[g.type]]||CP.feature).mode+" mode · Copilot Fusion "+fusionFor(GTIER[g.type]||"everyday")+")";
+};
+const PLAYTASK_REV={new:"new",feature:"feature",bug:"bug",refactor:"long",review:"ship",explain:"learn",work:"work"};
+function copilotCard(p,tm){
+  const c=CP[p.id]||CP.feature,f=fusionFor(tm.tier);
+  return grp("In GitHub Copilot",cells([
+    cell({t:"Mode",v:esc(c.mode),s:esc(c.why)}),
+    cell({t:"Model",v:"Copilot Fusion · "+f,s:f==="Standard"&&!fusionOK()&&tm.tier!=="fast"&&tm.tier!=="everyday"?"Your plan only has Standard. Pick a stronger model yourself if it struggles.":"Pick Copilot Fusion in the model picker, then "+f+". It chooses the models for you."}),
+    cell({t:"Add context",s:esc(c.refs)}),
+    cell({t:"Prompt file",v:"/"+c.pf,s:"If you added the Copilot kit to this repo, type /"+c.pf+" in chat instead of pasting.",go:"kit",chev:true})
+  ]),'<a href="#g-tools-fusion" data-go="g-tools-fusion">How Copilot Fusion works</a>');
+}
+
+/* ---------- Copilot kit ---------- */
+let kitSel=load("vc.kitsel",{});
+const PFAGENT={kickoff:"plan","add-feature":"agent","fix-bug":"agent",handoff:"ask","ship-check":"agent","explain-code":"ask","work-task":"ask"};
+function pfBody(p){
+  const c=CP[p.id];
+  const hint={new:"Describe the app idea",feature:"Describe the feature",bug:"Describe the bug and paste the first error lines",long:"",ship:"",learn:"Which code to explain",work:"Describe the task"}[p.id];
+  const L=[];
+  if(p.id==="long"){L.push("Write a handoff note for a fresh chat about this project. Use [project memory](../copilot-instructions.md) and what we did in this chat.","","Include: what the app is, stack, how to run and test it, where we left off, the next step, decisions made, and the files that matter. Under 200 words, as a bulleted list I can paste into a new chat.");return L.join("\n")}
+  if(p.id==="ship"){L.push("Check this repo is safe to ship. Go through each item, tell me pass, fail or unsure with the file and line, and propose fixes for anything that fails. Don't change files until I say so.","");ALLSEC.filter(i=>i[1]==="must").forEach(i=>L.push("- "+i[2]));L.push("","Finish with the build command and its output.");return L.join("\n")}
+  L.push("Task: ${input:task:"+hint+"}","");
+  if(p.id==="work"){L.push("Context: ${input:context:Who it's for and why}","Expectations: ${input:format:Format, length and tone}","","Use only the files I reference. Say what you're unsure of instead of guessing. Check names, numbers and dates against the sources.");return L.join("\n")}
+  if(p.id==="learn"){L.push("Explain ${selection} in plain language for someone who builds with AI but is new to code. Then tell me one way it could break and how I'd notice.");return L.join("\n")}
+  L.push("Steps to follow:");p.steps.filter(s=>!/below|Projects ›|Vibe Coach|repo scan/i.test(s)).forEach((s,i)=>L.push((i+1)+". "+s));
+  L.push("","Rules:","- Only change what this task needs. Ask before adding any package.","- Never put secrets in code; use environment variables.");
+  if(p.id==="bug")L.push("- Reproduce the bug with a failing test before fixing it. One fix at a time.","- If the same fix fails twice, stop and tell me what you learned.");
+  else L.push("- Give me a short plan first and wait for my OK.");
+  L.push("- After the change, run the relevant test or build and show the command and output.");
+  return L.join("\n");
+}
+function kitFiles(){
+  const m=pmOf(),F=[];
+  F.push({id:"instr",path:".github/copilot-instructions.md",what:"Always-on rules for every Copilot chat in this repo",text:instrFor(2)});
+  F.push({id:"sec",path:".github/instructions/security.instructions.md",what:"Security rules Copilot applies to every file",text:'---\napplyTo: "**"\ndescription: Security rules for '+S.cur+'\n---\n\n# Security rules\n\n'+ALLSEC.filter(i=>i[1]==="must").map(i=>"- "+i[2]).join("\n")+"\n- Never paste or print secrets. Refer to environment variable names instead.\n- Ask before adding any dependency, and check that the package really exists and is maintained.\n"});
+  PLAYS.forEach(p=>{const c=CP[p.id];if(!c)return;F.push({id:"pf-"+c.pf,path:".github/prompts/"+c.pf+".prompt.md",what:"Type /"+c.pf+" in Copilot Chat · "+p.t,text:"---\nname: "+c.pf+"\ndescription: "+p.t+" (from Vibe Coach)\nagent: "+(PFAGENT[c.pf]||"agent")+"\n---\n\n"+pfBody(p)+"\n"})});
+  F.push({id:"agent",path:".github/agents/vibe-coach.agent.md",what:"A custom agent that works the Vibe Coach way",text:"---\nname: vibe-coach\ndescription: Careful pair programmer for "+S.cur+". Plans first, works in small steps, checks security, explains in plain language.\n---\n\nYou are a careful pair programmer helping someone who builds apps with AI and is still learning to code.\n\n- Start by restating the goal and giving a short plan. Wait for an OK before editing.\n- Work in small steps. After each one, run the relevant test or build and show the command and output.\n- Explain what you changed in plain language, in a few bullets.\n- Ask before adding a package; confirm it exists and is maintained.\n- Never put secrets in code or chat. Check permissions on the server for any route you touch.\n- If the same fix fails twice, stop, summarise what you learned and suggest a fresh approach.\n- When the chat gets long, offer a handoff note so we can start a fresh chat.\n"+(m.about?"\nProject: "+m.about+(m.stack?" ("+m.stack+")":"")+"\n":"")});
+  return F;
+}
+const kitOn=f=>kitSel[f.id]!==false;
+function kitSetupPrompt(){
+  const F=kitFiles().filter(kitOn);
+  return "Create the following files in this repository exactly as written. Create folders as needed. If a file already exists, show me the differences and ask before replacing it. Don't change any other files. When you're done, list the files you created.\n\n"+F.map(f=>"=== FILE: "+f.path+" ===\n"+f.text.trim()+"\n=== END FILE ===").join("\n\n");
+}
+/* tiny zip writer (stored, no compression) */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  files.forEach(f=>{const name=enc.encode(f.path),data=enc.encode(f.text),crc=crc32(data);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
+    parts.push(lh,name,data);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=lh.length+name.length+data.length});
+  const csize=cen.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(csize),...u32(off),...u16(0)]);
+  return new Blob(parts.concat(cen,[end]),{type:"application/zip"});
+}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function vKit(){
+  const F=kitFiles();
+  return nav("project","Project")+'<p class="meta">Project · '+esc(S.cur)+'</p><h1 class="lt sm">Copilot kit</h1><p class="sub">Files that put Vibe Coach inside GitHub Copilot: project rules, security rules, a /prompt for each kind of session, and a careful custom agent.</p>'
+   +grp("Add it to your repo",cells([cell({act:"kitprompt",icon:"term",t:"Copy the setup prompt",s:"Paste into Copilot Chat in Agent mode and it creates the files",cls:"tintc"}),cell({act:"kitzip",icon:"kit",t:"Download as a .zip",s:"Unzip into the root of your repo"})]),"Fill in Project memory first: the files are built from it. They work in VS Code, and the instructions also apply on GitHub.com.")
+   +grp("Files",'<div class="ex">'+F.map(f=>'<button class="opt" data-kit="'+f.id+'" aria-pressed="'+kitOn(f)+'">'+CB+'<span class="tx"><b class="mono" style="font-size:13px">'+esc(f.path)+'</b><small>'+esc(f.what)+'</small></span></button>').join("")+'</div>',"Untick any you don't want.")
+   +F.filter(kitOn).map(f=>grp(esc(f.path.split("/").pop()),code("kf-"+f.id,f.text,esc(f.path)))).join("")
+   +grp("Using it",'<ul class="pts cells"><li>In Copilot Chat, type <b>/</b> to see your prompt files, for example /fix-bug.</li><li>Pick <b>vibe-coach</b> from the agent list for the careful step-by-step style.</li><li>copilot-instructions.md loads in every chat; keep it short.</li><li>When project memory changes, come back and copy the new version.</li></ul>','<a href="#g-tools-copilot" data-go="g-tools-copilot">Copilot customization guide</a>');
+}
+
+/* ---------- Copilot usage (AI credits) ---------- */
+S.cpu=load("vc.cpu",{plan:"business",allow:1900,used:0,month:""});if(!S.cpu||typeof S.cpu!=="object")S.cpu={plan:"business",allow:1900,used:0,month:""};
+if(SKEYS.indexOf("cpu")<0)SKEYS.push("cpu");
+const monthKey=()=>new Date().toISOString().slice(0,7);
+function cpuNow(){const u=S.cpu;if(u.month!==monthKey()){u.month=monthKey();u.used=0;save("vc.cpu",u)}return u}
+function cpSessions(){const m=monthKey();return S.log.filter(e=>e.tool==="copilot"&&new Date(e.t).toISOString().slice(0,7)===m)}
+function cpuCells(){
+  const u=cpuNow(),allow=+u.allow||0,used=+u.used||0,d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),pace=allow?Math.round(allow*d.getDate()/dim):0,ss=cpSessions(),p=allow?used/allow:0;
+  const rows=[];
+  if(allow)rows.push(cell({t:"AI credits this month",s:used?(used>pace?"Ahead of pace: about "+pace.toLocaleString()+" would be on track for today":"On pace: about "+pace.toLocaleString()+" expected by today"):"Enter what you've used from GitHub's usage page",v:used.toLocaleString()+" of "+allow.toLocaleString(),vc:p>=1?"bad":p>=.8||used>pace?"warn":"ok",after:'<span class="meterw"><i style="width:'+Math.min(100,Math.round(p*100))+'%" class="'+(p>=1?"bad":p>=.8?"warn":"ok")+'"></i></span>'}));
+  rows.push(cell({t:"Copilot sessions this month",v:ss.length+(ss.length?" · "+fmtMin(ss.reduce((a,e)=>a+(+e.min||0),0)):""),s:"From the sessions you log in Today"}));
+  return rows;
+}
+function cpuEditor(){
+  const u=cpuNow();
+  return '<div class="ex"><label class="frow"><span class="fl">Plan</span><select id="cpPlan" class="inp">'+CPLANS.map(p=>'<option value="'+p[0]+'"'+(p[0]===u.plan?" selected":"")+'>'+p[1]+(p[2]?" · "+p[2].toLocaleString()+" credits":"")+'</option>').join("")+'</select></label>'
+   +'<label class="frow"><span class="fl">Monthly credits</span><input id="cpAllow" class="inp" type="number" inputmode="numeric" min="0" value="'+(+u.allow||"")+'" placeholder="1900"></label>'
+   +'<label class="frow"><span class="fl">Used so far</span><input id="cpUsed" class="inp" type="number" inputmode="numeric" min="0" value="'+(+u.used||"")+'" placeholder="From your usage page"></label></div>';
+}
+
+/* ---------- GitHub connection (token stays on this device) ---------- */
+const GH={token:load("vc.ghtoken",""),login:load("vc.ghlogin",""),ai:load("vc.ghai",false),model:load("vc.ghmodel",""),gist:load("vc.gist",""),gstate:"",gmsg:"",glast:load("vc.gistlast",0),models:[]};
+const ghH=()=>Object.assign({Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},GH.token?{Authorization:"Bearer "+GH.token}:{});
+async function ghApi(path,opts){const r=await fetch("https://api.github.com"+path,Object.assign({headers:Object.assign(ghH(),opts&&opts.body?{"Content-Type":"application/json"}:{})},opts||{}));let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j&&j.message?"GitHub: "+j.message:"GitHub returned "+r.status);e.status=r.status;throw e}return j}
+async function ghConnect(){
+  const v=($("#ghTok")||{}).value||"";if(!v.trim()){toast("Paste a token first");return}
+  GH.token=v.trim();try{const u=await ghApi("/user");GH.login=u.login;raw("vc.ghtoken",GH.token);raw("vc.ghlogin",GH.login);toast("Connected as "+GH.login);ghModels()}
+  catch(e){GH.token="";toast(e.status===401?"That token wasn't accepted. Check it and try again.":netMsg(e))}
+  render(route,true);
+}
+function ghDisconnect(){GH.token="";GH.login="";GH.gist="";["vc.ghtoken","vc.ghlogin","vc.gist"].forEach(k=>raw(k,""));render(route,true);toast("Token removed from this device")}
+async function ghModels(){try{const r=await fetch("https://models.github.ai/catalog/models",{headers:{Authorization:"Bearer "+GH.token}});if(!r.ok)return;const j=await r.json();GH.models=(Array.isArray(j)?j:[]).filter(m=>!m.supported_output_modalities||m.supported_output_modalities.indexOf("text")>=0).map(m=>m.id).filter(Boolean);
+  if(!GH.model||GH.models.indexOf(GH.model)<0){GH.model=GH.models.find(x=>/gpt.*mini/i.test(x))||GH.models[0]||"";raw("vc.ghmodel",GH.model)}if(route==="project")render(route,true)}catch(e){}}
+const SYSP={ask:"You are Vibe Coach, a friendly guide for someone who builds apps with AI tools and is new to coding. Answer in plain language, briefly, with one concrete example. Use the provided context when relevant. If unsure, say so.",
+ generate:"Improve the user's prompt for an AI coding assistant so it is clear and specific: goal, context, constraints, and how to check it's done. Don't invent details; use [bracketed placeholders]. Return only the improved prompt.",
+ review:"Review the user's prompt for an AI coding assistant. Part 1: list what's missing or unclear (max 5 bullets). Part 2, headed 'Improved prompt:', give a rewritten version with [bracketed placeholders] for unknowns. Under 300 words."};
+async function ghModelsCall(mode,input,extra){
+  if(!GH.model)await ghModels();if(!GH.model)throw new Error("Couldn't load the GitHub Models list. Check the token has Models: read.");
+  const msgs=[{role:"system",content:SYSP[mode]||SYSP.ask}];
+  if(extra&&extra.context)msgs.push({role:"system",content:"Context:\n"+String(extra.context).slice(0,9000)});
+  ((extra&&extra.history)||[]).forEach(m=>msgs.push({role:m.role,content:String(m.content).slice(0,2000)}));
+  msgs.push({role:"user",content:String(input).slice(0,4000)});
+  let r;try{r=await fetch("https://models.github.ai/inference/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+GH.token,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({model:GH.model,messages:msgs,max_tokens:900})})}catch(e){throw blockedErr()}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===429)throw new Error("GitHub Models' free limit was reached. Try again later or pick another model.");
+  if(!r.ok)throw new Error((j&&(j.error&&j.error.message||j.message))||"GitHub Models returned "+r.status);
+  const t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error("GitHub Models sent an empty answer.");return t;
+}
+const _aiCall=aiCall;
+aiCall=async function(mode,input,extra){
+  if(GH.ai&&GH.token)return ghModelsCall(mode,input,extra);
+  try{return await _aiCall(mode,input,extra)}catch(e){if(e.blocked&&GH.token)return ghModelsCall(mode,input,extra);throw e}
+};
+/* gist sync */
+const GFILE="vibe-coach-sync.json";let gT=null;
+async function gistFind(){const L=await ghApi("/gists?per_page=100");const g=(L||[]).find(x=>x.files&&x.files[GFILE]);return g?g.id:""}
+async function gistRead(){const g=await ghApi("/gists/"+GH.gist);const f=g.files&&g.files[GFILE];if(!f)return null;let txt=f.content;if(f.truncated&&f.raw_url)txt=await (await fetch(f.raw_url)).text();try{return JSON.parse(txt)}catch(e){return null}}
+function gistStamp(ok,msg){GH.gstate=ok?"ok":"error";GH.gmsg=msg||"";if(ok){GH.glast=Date.now();raw("vc.gistlast",GH.glast)}const el=$("#gistStat");if(el)el.innerHTML=gistStatus()}
+async function gistPush(){if(!GH.gist||!GH.token)return;try{await ghApi("/gists/"+GH.gist,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:JSON.stringify({updated:SY.updated||Date.now(),data:snapshot()})}}})});gistStamp(true)}catch(e){gistStamp(false,netMsg(e))}}
+async function gistPull(){if(!GH.gist||!GH.token)return;try{const rec=await gistRead();if(rec&&rec.updated>SY.updated)applySnap(rec);else if(!rec||rec.updated<SY.updated){await gistPush();return}gistStamp(true)}catch(e){gistStamp(false,e.status===404?"The sync gist was deleted. Turn Gist sync off and on again.":netMsg(e))}}
+async function gistOn(){
+  if(!GH.token){toast("Connect a GitHub token first");return}
+  try{let id=await gistFind();
+    if(!id){const g=await ghApi("/gists",{method:"POST",body:JSON.stringify({description:"Vibe Coach sync (private)",public:false,files:{[GFILE]:{content:JSON.stringify({updated:SY.updated||Date.now(),data:snapshot()})}}})});id=g.id}
+    GH.gist=id;raw("vc.gist",id);if(!SY.updated){SY.updated=Date.now();raw("vc.updated",SY.updated)}await gistPull();toast("Gist sync is on");render(route,true)}
+  catch(e){toast(e.status===403||e.status===404?"The token needs Gists: read and write.":netMsg(e))}
+}
+function gistOff(){GH.gist="";raw("vc.gist","");render(route,true);toast("Gist sync is off on this device. The gist stays on GitHub.")}
+function gistStatus(){if(!GH.gist)return'<span class="sdot"></span>Off';if(GH.gstate==="error")return'<span class="sdot bad"></span>'+esc(GH.gmsg||"Not synced");return'<span class="sdot on"></span>Synced '+ago(GH.glast)}
+const _syncTouch=syncTouch;
+syncTouch=function(k){_syncTouch(k);try{if(!applying&&GH.gist&&k.indexOf("vc.")===0&&SKEYS.indexOf(k.slice(3))>=0){clearTimeout(gT);gT=setTimeout(gistPush,3000)}}catch(e){}};
+function ghCard(){
+  if(!GH.token)return '<div class="ex"><div class="field"><label for="ghTok">Fine-grained personal access token</label><input id="ghTok" class="inp mono" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div><div class="field"><button class="btn sm" data-act="ghconnect">Connect</button></div></div>';
+  return cells([cell({icon:"gh",t:"Connected as "+esc(GH.login||"GitHub user"),s:"The token is saved only in this browser"}),
+    '<button class="cell" data-act="ghai" aria-pressed="'+!!GH.ai+'"><span class="t"><b>Use GitHub Models for AI answers</b><small>Free with rate limits. Off: only used when Vibe Coach\'s server is blocked.</small></span><span class="switch"></span></button>',
+    GH.models.length||GH.model?'<label class="frow"><span class="fl">Model</span><select id="ghModel" class="inp">'+(GH.models.length?GH.models:[GH.model]).map(m=>'<option'+(m===GH.model?" selected":"")+'>'+esc(m)+'</option>').join("")+'</select></label>':"",
+    GH.gist?cell({t:"Gist sync",s:'<span id="gistStat">'+gistStatus()+'</span>',after:'<button class="btn sm sec" data-act="gistnow">Sync now</button>'}):cell({act:"giston",icon:"sync",t:"Sync with a private GitHub Gist",s:"Keeps home and work in step without Cloudflare",cls:"tintc"}),
+    GH.gist?cell({act:"gistoff",t:"Turn off Gist sync"}):"",
+    cell({act:"ghoff",t:"Remove token from this device",cls:"redc"})].filter(Boolean));
+}
+
+/* ---------- repo scan in the browser (fallback and private repos) ---------- */
+const SC={MAX:40,TEXT:/\.(js|jsx|ts|tsx|mjs|cjs|py|json|ya?ml|toml|html?|vue|svelte|rb|go|php|java|kt|swift|cs|sh|txt|md|ini|cfg|conf|properties|tf)$/i,SKIPD:/(^|\/)(node_modules|dist|build|\.next|out|vendor|coverage|\.git|\.vercel|\.wrangler)\//,SKIPF:/(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|\.min\.js|\.map)$/i,ENV:/(^|\/)\.env(\.[\w.-]+)?$/,ENVX:/\.(example|sample|template|dist)$/i,
+ RULES:[["Anthropic API key",/sk-ant-[A-Za-z0-9_-]{20,}/g,"high"],["OpenAI API key",/sk-(?:proj-|svcacct-)?(?!ant-)[A-Za-z0-9_-]{32,}/g,"high"],["Stripe live secret key",/sk_live_[0-9A-Za-z]{16,}/g,"high"],["Stripe test secret key",/sk_test_[0-9A-Za-z]{16,}/g,"medium"],["AWS access key",/AKIA[0-9A-Z]{16}/g,"high"],["GitHub token",/(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})/g,"high"],["Slack token",/xox[baprs]-[A-Za-z0-9-]{10,}/g,"high"],["Private key",/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/g,"high"],["Google API key",/AIza[0-9A-Za-z_-]{35}/g,"medium"],["Secret in a public (browser) env variable",/\b(?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|PUBLIC)_[A-Z0-9_]*(?:SECRET|PRIVATE|SERVICE_ROLE|PASSWORD)[A-Z0-9_]*/g,"high"],["Hard-coded secret",/\b(?:api[_-]?key|secret|token|password|passwd|client[_-]?secret|auth[_-]?key)["']?\s*[:=]\s*["']([A-Za-z0-9_\-\/+=.]{16,})["']/gi,"medium"]],
+ FIX:{high:"Remove it from the code, rotate it in the provider's dashboard (treat it as leaked), and load it from a server-side environment variable.",medium:"Check whether this is a real secret. If it is, move it to a server-side environment variable and rotate it.",env:"Delete the file from the repo, add .env to .gitignore, and rotate every key it contained.",gitignore:"Add .env and .env.* to .gitignore so secrets can't be committed by accident."},
+ PH:/(your[_-]|xxx|example|placeholder|changeme|<|\$\{|process\.env|import\.meta\.env|dummy|test123|sk-\.\.\.)/i};
+const scMask=v=>{v=String(v);return v.length<=8?v.slice(0,2)+"…":v.slice(0,4)+"…"+v.slice(-2)+" ("+v.length+" chars)"};
+const scB64=s=>{try{return JSON.parse(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)))}catch(e){return null}};
+async function clientScan(repo){
+  repo=repo.trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,"");
+  if(!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repo))throw new Error("Enter a repo as owner/name.");
+  let meta;try{meta=await ghApi("/repos/"+repo)}catch(e){if(e.status===404)throw new Error(GH.token?"Repo not found, or your token can't see it.":"Repo not found. For a private repo, connect a GitHub token with Contents: read.");if(e.status===403)throw new Error("GitHub's limit for lookups without a token was reached. Connect a token or try later.");throw e}
+  const br=meta.default_branch||"main",tree=await ghApi("/repos/"+repo+"/git/trees/"+encodeURIComponent(br)+"?recursive=1"),blobs=(tree.tree||[]).filter(f=>f.type==="blob"),F=[];
+  const envs=blobs.filter(f=>SC.ENV.test(f.path)&&!SC.ENVX.test(f.path));envs.forEach(f=>F.push({sev:"high",rule:"A .env file is committed",path:f.path,line:0,sample:"",fix:SC.FIX.env}));
+  blobs.filter(f=>/\.(pem|p12|pfx|key)$|(^|\/)id_(rsa|ed25519)$/.test(f.path)).forEach(f=>F.push({sev:"high",rule:"Key file is committed",path:f.path,line:0,sample:"",fix:SC.FIX.env}));
+  const get=async p=>{const enc=p.split("/").map(encodeURIComponent).join("/");
+    if(!meta.private){try{const r=await fetch("https://raw.githubusercontent.com/"+repo+"/"+encodeURIComponent(br)+"/"+enc);if(r.ok)return await r.text()}catch(e){}}
+    const r=await fetch("https://api.github.com/repos/"+repo+"/contents/"+enc+"?ref="+encodeURIComponent(br),{headers:Object.assign(ghH(),{Accept:"application/vnd.github.raw+json"})});return r.ok?await r.text():null};
+  const gi=blobs.find(f=>f.path===".gitignore");let giOk=false;if(gi){const t=await get(".gitignore");giOk=!!t&&/(^|\n)\s*\/?\.env(\*|\.\*|\b)/.test(t)}
+  if(!giOk)F.push({sev:"medium",rule:gi?".gitignore doesn't cover .env files":"No .gitignore file",path:".gitignore",line:0,sample:"",fix:SC.FIX.gitignore});
+  const cand=blobs.filter(f=>(SC.TEXT.test(f.path)||SC.ENV.test(f.path))&&!SC.SKIPD.test(f.path)&&!SC.SKIPF.test(f.path)&&(f.size||0)<150000);
+  const score=p=>SC.ENV.test(p)?0:/(config|secret|key|env|auth|api|supabase|firebase|stripe|server|worker|lib)/i.test(p)?1:/\.(md|txt)$/i.test(p)?3:2;
+  cand.sort((a,b)=>score(a.path)-score(b.path)||a.path.length-b.path.length);
+  const pick=cand.slice(0,SC.MAX),texts=await Promise.all(pick.map(async f=>{try{const t=await get(f.path);return t==null?null:[f.path,t]}catch(e){return null}}));
+  for(const it of texts){if(!it)continue;const [path,text]=it,seen=new Set();
+    text.split("\n").forEach((ln,i)=>{if(ln.length>2000)return;
+      for(const [name,re,sev] of SC.RULES){re.lastIndex=0;let m;while((m=re.exec(ln))){const val=m[1]||m[0];if(name==="Hard-coded secret"&&SC.PH.test(ln))continue;if(name.indexOf("Secret in a public")<0&&SC.PH.test(val))continue;const key=name+":"+i;if(seen.has(key))continue;seen.add(key);
+        const browser=/(^|\/)(public|static|www)\//.test(path)||/\.html?$/.test(path),pub=name.indexOf("Secret in a public")===0;
+        F.push({sev,rule:name+(browser?" (in browser code)":""),path,line:i+1,sample:pub?m[0]:scMask(val),fix:pub?"Variables with this prefix are bundled into browser code. Rename it without the public prefix and read it only on the server.":SC.FIX[sev]})}}
+      (ln.match(/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g)||[]).forEach(t=>{const p=scB64(t.split(".")[1]);if(p&&p.role==="service_role")F.push({sev:"high",rule:"Supabase service_role key",path,line:i+1,sample:scMask(t),fix:"This key bypasses all database rules. Rotate it in Supabase now and use it only in server code."})})});
+    if(F.length>60)break}
+  F.sort((a,b)=>(a.sev==="high"?0:1)-(b.sev==="high"?0:1));
+  return{repo:meta.full_name||repo,branch:br,url:meta.html_url,totalFiles:blobs.length,scanned:texts.filter(Boolean).length,candidates:cand.length,gitignoreOk:giOk,envCommitted:envs.length>0,findings:F.slice(0,60),scannedAt:Date.now(),local:true};
+}
+runScan=async function(){
+  const inp=$("#scanRepo"),repo=(inp&&inp.value||"").trim();if(!repo){toast("Enter a repo first");return}
+  setPm("repo",repo.replace(/^https?:\/\/github\.com\//i,"").replace(/\/+$/,""));
+  const out=$("#scanOut");out.innerHTML='<div class="msg ai wait" style="margin-top:14px"><span></span><span></span><span></span></div><p class="sp">Reading files from GitHub…</p>';
+  const done=j=>{SCANRES[S.cur]=j;S.scan[S.cur]={repo:j.repo,t:j.scannedAt,high:j.findings.filter(f=>f.sev==="high").length,med:j.findings.filter(f=>f.sev!=="high").length};save("vc.scan",S.scan);out.innerHTML=scanHTML(j)+(j.local?'<p class="gf">Scanned in your browser, straight from GitHub.</p>':'');chrome(route)};
+  try{if(GH.token)throw Object.assign(new TypeError("local"),{prefer:true});const r=await fetch(API_BASE+"scan?repo="+encodeURIComponent(repo));const j=await r.json();
+    if(!r.ok){if(/private/i.test(j.error||"")&&!GH.token)throw new Error("That repo is private. Connect a GitHub token in Project › GitHub to scan it.");throw new Error(j.error||"Scan failed.")}done(j)}
+  catch(e){if(e instanceof TypeError){try{done(await clientScan(repo));return}catch(e2){out.innerHTML='<p class="smsg">'+esc(netMsg(e2,"Scan failed."))+'</p>';return}}out.innerHTML='<p class="smsg">'+esc(netMsg(e,"Scan failed."))+'</p>'}
+};
+
+/* ---------- knowledge: Copilot Fusion, AI credits, kit ---------- */
+KB.push(
+ {id:"tools-fusion",topic:"tools",lab:"GitHub docs",t:"Copilot Fusion: let Copilot pick the model",m:4,
+  intro:"Copilot Fusion became generally available on Oct 28, 2026. Instead of choosing a model, you choose Fusion and an effort level, and Copilot decides which models handle each step.",
+  take:"Use Fusion Standard for everyday work, High for tricky multi-file changes, and Max only for the hardest problems, because higher levels can use several models and more credits.",
+  pts:["Pick it in the model picker: Copilot Fusion, then Standard, High or Max.","Standard balances cost, quality and speed for everyday coding.","High suits complex bugs and changes across several files; Max is for the most demanding, deep-analysis tasks.","Behind the scenes it uses one model (Single), a cheap draft that escalates if needed (Cascade), or a draft, review and revise loop (Critique).","You pay each model's normal rate, so High and Max can use more AI credits than Standard for the same task.","Standard is on every plan. High and Max need Pro+, Max, Business or Enterprise.","It only uses models your company allows, and hovering the effort label under an answer shows which models were used.","Available in VS Code, the GitHub Copilot app, Copilot CLI and JetBrains IDEs."],
+  try:"I'm using Copilot Fusion. For this task, tell me whether Standard, High or Max fits and why, in two sentences, then start with a short plan: [task]",
+  q:["You're renaming a variable across one file. Which Fusion level?",["Standard","High","Max"],0,"Standard handles everyday work at the lowest cost. Save High and Max for tasks that need deep reasoning."],
+  src:["fusion","fusiondocs"]},
+ {id:"tools-credits",topic:"tools",lab:"GitHub docs",t:"Copilot AI credits: what uses them",m:4,
+  intro:"Since June 1, 2026, Copilot plans include a monthly allowance of GitHub AI credits instead of premium requests. One credit is one US cent of model usage.",
+  take:"Chat, agent mode and code review use credits; code completions as you type don't. Fresh chats, the right Fusion level and small, specific prompts stretch your allowance.",
+  pts:["Copilot Business includes 1,900 credits per user per month and Enterprise 3,900, pooled across the whole company.","Code completions and next edit suggestions are unlimited and don't use credits.","Chat, Copilot CLI, cloud agent, Spaces and third-party agents use credits, priced by the model and the tokens used.","Long chats cost more on every turn because the whole history is sent again. Start a new chat per task.","Copilot code review also uses GitHub Actions minutes.","Your admin sets budgets. If yours runs low, Fusion Standard and smaller prompts go further."],
+  try:"Before we start: suggest how to do this task with the fewest Copilot credits (which mode, which Fusion level, which files to include, and when to start a fresh chat): [task]",
+  q:["Which of these doesn't use AI credits?",["Agent mode","Inline code completions","Copilot code review"],1,"Completions and next edit suggestions are included without using credits on paid plans."],
+  src:["credits","creditsind"]},
+ {id:"tools-kit",topic:"tools",lab:"VS Code docs",t:"Prompt files: reusable /commands in Copilot",m:3,
+  intro:"A prompt file is a saved prompt in .github/prompts that you run by typing / and its name in Copilot Chat. Vibe Coach's Copilot kit makes one for each kind of session.",
+  take:"Turn any prompt you paste more than twice into a prompt file, and keep your always-on rules short in copilot-instructions.md.",
+  pts:["Files end in .prompt.md and live in .github/prompts so the whole team can use them.","The name after / comes from the file name, or a name field at the top.","An agent field picks the mode: ask, agent, plan, or a custom agent.","${input:task:placeholder} asks you for a value when you run it; ${selection} uses the code you've selected.","Link other files with Markdown links or #file:path.","Run one by typing /name, or with Chat: Run Prompt in the Command Palette."],
+  try:"Look at the prompts I've used in this repo's chats. Suggest two that should become prompt files in .github/prompts, and draft them.",
+  q:["Where do shared prompt files go?",[".vscode/prompts",".github/prompts","prompts.json"],1,"Workspace prompt files live in .github/prompts and are run with /name."],
+  src:["promptfiles"]}
+);
+KB.slice(-3).forEach(g=>{const mi=COURSE.findIndex(x=>x.id===g.topic),c=COURSE[mi];if(c&&!c.lessons.some(l=>l[0]===g.id)){c.lessons.push([g.id,g.t,g.m,g.intro,g.take]);LABMAP[g.id]=g;
+  const last=LS.reduce((a,l,i)=>l.mi===mi?i:a,-1);LS.splice(last+1,0,{id:g.id,mi,k:c.lessons.length-1,title:g.t,mins:g.m,intro:g.intro,take:g.take})}});
+[["copilot-fusion","Copilot Fusion","agent","A GitHub Copilot option that picks and combines models for you. You choose an effort level (Standard, High, Max) instead of a model.","Model picker › Copilot Fusion › High","An automatic gearbox instead of choosing gears.",["copilot","model","ai-credits"],["tools-fusion"]],
+ ["ai-credits","AI credits (GitHub)","agent","Copilot's usage allowance since June 2026. Chat and agents spend credits based on the model and tokens used; one credit is one US cent.","Copilot Business includes 1,900 credits per user per month, pooled.","",["copilot-fusion","token"],["tools-credits"]],
+ ["prompt-file","Prompt file","agent","A saved, reusable prompt in .github/prompts that you run with /name in Copilot Chat.","/fix-bug","A recipe card for a request you make often.",["skill","rules-file"],["tools-kit"]],
+ ["custom-agent","Custom agent","agent","A named Copilot persona with its own instructions and tool limits, defined in a Markdown file in .github/agents.","vibe-coach.agent.md","",["subagent","prompt-file"],["tools-copilot","tools-kit"]],
+ ["agent-mode","Ask, Agent and Plan modes","agent","Copilot Chat's modes. Ask explains without editing, Plan writes a plan without editing, and Agent edits files and runs commands.","Plan first, then switch to Agent.","",["plan-mode","agent"],["tools-copilot"]],
+ ["gist","Gist","code","A small file or snippet stored on GitHub. It can be private, and apps can read and write it with a token.","Vibe Coach can sync through a private gist.","",["github"],[]],
+ ["pat","Personal access token (PAT)","sec","A password-like key you create on GitHub to let an app act for you, limited to the permissions you choose. Treat it like a password.","A fine-grained token with Gists: read and write.","A spare key that only opens certain doors.",["api-key","secret"],[]]
+].forEach(a=>{if(GLMAP[a[0]])return;const x={id:a[0],t:a[1],cat:a[2],d:a[3],ex:a[4],like:a[5],see:a[6]||[],g:a[7]||[],aka:""};GL.push(x);GLMAP[x.id]=x});
+GL.sort((a,b)=>a.t.toLowerCase().localeCompare(b.t.toLowerCase()));
+(function(){const c=CHEATS.find(x=>x.id==="copilot");if(!c)return;c.groups.unshift(["Model and modes",[["Copilot Fusion","Model picker: let Copilot choose models"],["Standard · High · Max","Fusion effort: everyday · complex · hardest"],["Ask","Explain without editing"],["Plan","Write a plan without editing"],["Agent","Edit files and run commands"],["Ctrl+L / ⌘L","New chat, which saves credits"]]]);c.groups.push(["Prompt files",[["/fix-bug","Run .github/prompts/fix-bug.prompt.md"],["${input:task:hint}","Ask for a value when run"],["${selection}","Use the selected code"],["agent: plan","Frontmatter: run in Plan mode"]]])})();
+
 /* ---------- chrome + router ---------- */
 const TABS=[["today","Today","today"],["library","Library","lib"],["project","Project","proj"]];
 $("#tabs").innerHTML=TABS.map(t=>'<button data-go="'+t[0]+'">'+I[t[2]]+'<span>'+t[1]+'</span></button>').join("")+'<button data-act="pal">'+I.search+'<span>Search</span></button>';
-function areaOf(r){if(r.indexOf("s-")===0||r==="fix")return "today";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";return r}
+function areaOf(r){if(r==="kit")return "project";if(r.indexOf("s-")===0||r==="fix")return "today";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";return r}
 function crumbs(r){
   const a=areaOf(r),A=TABS.find(t=>t[0]===a),parts=['<a href="#'+a+'" data-go="'+a+'">'+A[1]+'</a>'];
   const g=r.indexOf("g-")===0&&byId(r.slice(2)),p=r.indexOf("s-")===0&&playById(r.slice(2));
-  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r.indexOf("t-")===0&&gterm(r.slice(2)))parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+esc(gterm(r.slice(2)).t)+'</b>');else if(r==="compare"||r==="primer")parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+(r==="compare"?"Compare":"Start here")+'</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
+  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r==="kit")parts.push('<b>Copilot kit</b>');else if(r.indexOf("t-")===0&&gterm(r.slice(2)))parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+esc(gterm(r.slice(2)).t)+'</b>');else if(r==="compare"||r==="primer")parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+(r==="compare"?"Compare":"Start here")+'</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
   return parts.join('<span class="sl">/</span>');
 }
 function chrome(r){const tb=$("#tback");if(tb){tb.hidden=!parentOf(r)}
@@ -1791,7 +2064,7 @@ function legacy(r){
 }
 function render(name,keep){
   let r=legacy(name||"today"),html;
-  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();else if(r==="fix")html=vFix();else if(r==="compare")html=vCompare();else if(r==="primer")html=vPrimer();
+  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();else if(r==="fix")html=vFix();else if(r==="kit")html=vKit();else if(r==="compare")html=vCompare();else if(r==="primer")html=vPrimer();
   else if(r.indexOf("t-")===0&&gterm(r.slice(2)))html=vTerm(gterm(r.slice(2)));
   else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))html=vCheat(cheatById(r.slice(2)));
   else if(r.indexOf("g-")===0&&byId(r.slice(2)))html=vGuide(byId(r.slice(2)));
@@ -1805,7 +2078,7 @@ function render(name,keep){
   const lt=$(".lt",v),nt=$(".navtitle",v);if(lt&&nt)nt.textContent=lt.textContent;navScroll();
   const nb=$(".navback span",v);if(nb&&lastPrev&&depthOf(lastPrev)===1&&lastPrev!==r)nb.textContent="Back";
   const g=r.indexOf("g-")===0?byId(r.slice(2)):null,p=r.indexOf("s-")===0?playById(r.slice(2)):null;
-  const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":r.indexOf("t-")===0&&gterm(r.slice(2))?gterm(r.slice(2)).t:r==="compare"?"Compare":r==="primer"?"AI, coding and vibe coding":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
+  const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":r==="kit"?"Copilot kit":r.indexOf("t-")===0&&gterm(r.slice(2))?gterm(r.slice(2)).t:r==="compare"?"Compare":r==="primer"?"AI, coding and vibe coding":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
   chrome(r);
   if(keep)window.scrollTo(0,y);
   else if(pendingAnchor&&document.getElementById(pendingAnchor)){const el=document.getElementById(pendingAnchor);setTimeout(()=>{el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});el.classList.add("flash")},60)}
@@ -1813,8 +2086,8 @@ function render(name,keep){
   pendingAnchor="";
 }
 const SCROLL={};
-const depthOf=r=>["today","library","project"].indexOf(r)>=0?0:1;
-function parentOf(r){if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";if(r.indexOf("s-")===0||r==="fix")return "today";return ""}
+const depthOf=r=>r==="kit"?1:["today","library","project"].indexOf(r)>=0?0:1;
+function parentOf(r){if(r==="kit")return "project";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";if(r.indexOf("s-")===0||r==="fix")return "today";return ""}
 let lastPrev="";
 function goBack(){
   const par=parentOf(route);if(!par)return;
@@ -1837,7 +2110,7 @@ setInterval(()=>{$$(".tm").forEach(el=>{el.textContent=mmss(Date.now()-(+el.data
 function setGen(k,v){S.gen=Object.assign({},S.gen,{[k]:v});save("vc.gen",S.gen)}
 function genNow(){const f=$("[data-gfixed]");return genText(Object.assign({},S.gen,{type:f?f.dataset.gfixed:S.gen.type}))}
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-act],[data-go],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-save],[data-pb],[data-qo],[data-ltab],[data-gtype],[data-ftarget],[data-tool],[data-logdel],[data-decdel],[data-pdel],[data-end],[data-pi],[data-cc],[data-gcat],#projAdd,#projDel,#decAdd,.scrim");
+  const t=e.target.closest("[data-act],[data-go],[data-copy],[data-scope],[data-health],[data-sec],[data-task],[data-flag],[data-save],[data-pb],[data-qo],[data-ltab],[data-gtype],[data-ftarget],[data-tool],[data-logdel],[data-decdel],[data-pdel],[data-end],[data-pi],[data-cc],[data-gcat],[data-kit],#projAdd,#projDel,#decAdd,.scrim");
   if(!t)return;const d=t.dataset;
   if(t.classList.contains("scrim")){palClose();return}
   if(d.pi!==undefined){palPick(+d.pi);return}
@@ -1852,6 +2125,12 @@ document.addEventListener("click",e=>{
   if(d.act==="savep"){const m=pmOf();const title=(S.gen.what||"Prompt").slice(0,60);m.prompts=(m.prompts||[]).concat([{t:Date.now(),title,text:($("#gAIT")||$("#gOut")).textContent}]).slice(-30);S.pm[S.cur]=m;save("vc.pm",S.pm);toast("Saved to "+S.cur);return}
   if(d.act==="scan"){runScan();return}
   if(d.act==="fillrepo"){fillFromRepo(t);return}
+  if(d.act==="kitprompt"){copyText(kitSetupPrompt(),t);toast("Setup prompt copied. Paste it into Copilot Chat in Agent mode.");return}
+  if(d.act==="kitzip"){const F=kitFiles().filter(kitOn);if(!F.length){toast("Tick at least one file");return}download(makeZip(F),"copilot-kit-"+S.cur.replace(/[^\w-]+/g,"-").toLowerCase()+".zip");toast("Kit downloaded");return}
+  if(d.kit){kitSel[d.kit]=!kitOn({id:d.kit});save("vc.kitsel",kitSel);render(route,true);return}
+  if(d.act==="ghconnect"){ghConnect();return}if(d.act==="ghoff"){if(confirm("Remove the GitHub token from this browser?"))ghDisconnect();return}
+  if(d.act==="ghai"){GH.ai=!GH.ai;raw("vc.ghai",GH.ai);t.setAttribute("aria-pressed",String(GH.ai));toast(GH.ai?"AI answers will use GitHub Models":"AI answers use Vibe Coach's server, with GitHub Models as backup");return}
+  if(d.act==="giston"){gistOn();return}if(d.act==="gistoff"){gistOff();return}if(d.act==="gistnow"){gistPull().then(()=>{if(GH.gstate==="ok")toast("Synced with GitHub")});return}
   if(d.act==="export"){exportBackup();return}
   if(d.act==="errclear"){errDraft="";save("vc.errdraft","");render(route,true);$("#errIn").focus();return}
   if(d.act==="errai"){const c=cleanErr(errDraft);aiInto("errAI","ask","Explain this error in plain language, say where it most likely comes from, and the smallest fix to try first:\n\n"+c.text,"AI explanation");return}
@@ -1884,7 +2163,9 @@ document.addEventListener("click",e=>{
   if(t.id==="projAdd"){const v=($("#projNew").value||"").trim().slice(0,40);if(!v){toast("Type a project name first");return}if(S.projects.indexOf(v)<0)S.projects.push(v);S.cur=v;save("vc.projects",S.projects);save("vc.cur",S.cur);render(route,true);toast("Now working on "+v);return}
 });
 let pmT=null,errT=null;
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="importIn"&&t.files&&t.files[0]){importBackup(t.files[0]);t.value="";return}
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="cpPlan"){const p=CPLANS.find(x=>x[0]===t.value);S.cpu=Object.assign({},cpuNow(),{plan:t.value});if(p&&p[2])S.cpu.allow=p[2];save("vc.cpu",S.cpu);render(route,true);return}
+  if(t.id==="ghModel"){GH.model=t.value;raw("vc.ghmodel",GH.model);toast("Model: "+GH.model);return}if(t.id==="importIn"&&t.files&&t.files[0]){importBackup(t.files[0]);t.value="";return}
   if(t.classList.contains("projpick")){S.cur=t.value;save("vc.cur",S.cur);if(route.indexOf("s-")===0)go("today");else render(route,true);toast("Now working on "+S.cur)}
   else if(t.id==="sTool"||t.id==="sTier"){if(S.timer){S.timer[t.id==="sTool"?"tool":"tier"]=t.value;save("vc.timer",S.timer)}if(t.id==="sTool")setGen("tool",t.value);render(route,true)}
   else if(t.id==="kStack"){S.stack=t.value;save("vc.stack",S.stack);$("#kOut").textContent=kickText()}
@@ -1893,6 +2174,7 @@ document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="kIdea"){S.idea=t.value;save("vc.idea",S.idea);$("#kOut").textContent=kickText()}
   else if(t.id==="gWhat"||t.id==="gCtx"||t.id==="gDone"||t.id==="gSrc"){setGen({gWhat:"what",gCtx:"ctx",gDone:"done",gSrc:"src"}[t.id],t.value);const o=$("#gOut");if(o)o.textContent=genNow()}
   else if(t.id==="errIn"){errDraft=t.value;try{localStorage.setItem("vc.errdraft",JSON.stringify(errDraft))}catch(x){}clearTimeout(errT);errT=setTimeout(()=>{const o=$("#errOut");if(o)o.innerHTML=errOut()},250)}
+  else if(t.id==="cpAllow"||t.id==="cpUsed"){S.cpu=Object.assign({},cpuNow(),{[t.id==="cpAllow"?"allow":"used"]:Math.max(0,+t.value||0)});save("vc.cpu",S.cpu)}
   else if(t.id==="sNote"||t.id==="sNext"){if(S.timer){S.timer[t.id==="sNote"?"note":"next"]=t.value;save("vc.timer",S.timer)}}
   else if(t.classList.contains("bud")){const k=t.dataset.bt,b=S.budget[k]=Object.assign({},S.budget[k]);const v=Math.max(0,+t.value||0);b[t.dataset.bk]=v;if(!+b.h&&!+b.n)delete S.budget[k];save("vc.budget",S.budget)}
   else if(t.id==="cIn"){S.checkDraft=t.value;save("vc.check",S.checkDraft);setRes("cOut",checkRes(t.value))}
@@ -1909,7 +2191,7 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&tg.id==="palIn"){e.preventDefault();if(PAL.mode==="ask"){const q=tg.value;tg.value="";palAsk(q)}else palPick(PAL.sel);return}
     return;
   }
-  if(e.key==="Enter"){if(tg.id==="syncIn")syncJoin();else if(tg.id==="scanRepo"){e.preventDefault();runScan()}else if(tg.id==="decIn"){e.preventDefault();$("#decAdd").click()}else if(tg.id==="projNew"){e.preventDefault();$("#projAdd").click()}return}
+  if(e.key==="Enter"){if(tg.id==="ghTok"){e.preventDefault();ghConnect();return}if(tg.id==="syncIn")syncJoin();else if(tg.id==="scanRepo"){e.preventDefault();runScan()}else if(tg.id==="decIn"){e.preventDefault();$("#decAdd").click()}else if(tg.id==="projNew"){e.preventDefault();$("#projAdd").click()}return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==="/"){e.preventDefault();palOpen();return}
   if(e.key==="Escape"&&parentOf(route)){e.preventDefault();goBack();return}
@@ -1926,8 +2208,8 @@ async function aiInto(boxId,mode,input,label){
 
 try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 render((location.hash||"").slice(1)||"today");
-if(SY.code)pull();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SY.code)pull()});
+if(SY.code)pull();if(GH.gist&&GH.token)gistPull();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(SY.code)pull();if(GH.gist&&GH.token)gistPull()}});
 window.addEventListener("online",()=>{if(SY.code)push()});
 })();
 </script>
