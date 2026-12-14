@@ -450,6 +450,9 @@ body{overflow-x:hidden;overscroll-behavior-x:none}
 main{overflow-x:clip}
 main{touch-action:pan-y pinch-zoom}
 .seg,.tbl,.code pre,.tags{touch-action:pan-x pan-y pinch-zoom}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;margin:0 auto;max-width:520px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--cell);box-shadow:0 8px 30px rgba(0,0,0,.18),0 0 0 .5px var(--sep);font-size:14px}
+.updbar span{flex:1;min-width:0}
+@media (min-width:960px){.updbar{bottom:20px;left:252px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -1380,7 +1383,7 @@ function vGuide(l){
 /* ---------- PROJECT ---------- */
 const frow=(k,label,val,ph)=>'<label class="frow"><span class="fl">'+label+'</span><input class="inp pmf" data-pm="'+k+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'"></label>';
 const farea=(k,label,val,ph)=>'<div class="field"><label>'+label+'</label><textarea class="inp pmf" data-pm="'+k+'" rows="2" placeholder="'+esc(ph)+'">'+esc(val)+'</textarea></div>';
-const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["copilot","Copilot"],["ship","Ship checklist"],["settings","Tools"],["cpusage","Copilot usage"],["github","GitHub"],["budget","Budget"]];
+const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["copilot","Copilot"],["ship","Ship checklist"],["settings","Tools"],["cpusage","Copilot usage"],["github","GitHub"],["budget","Budget"],["about","Updates"]];
 function vProject(){
   const m=pmOf(),[cd,cn]=mustCount(),last=S.scan[S.cur],wk=Date.now()-7*864e5,week=S.log.filter(e=>e.t>wk&&e.p===S.cur),f=FILES[fileTarget];
   let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">'+esc(S.cur)+'</h1><div class="shead">'+projPick()+'<button class="pillr" data-act="projnew">'+I.plus.replace('class="i"','class="i" style="width:14px;height:14px"')+'New project</button></div>'
@@ -1402,6 +1405,7 @@ function vProject(){
   h+=grp("Sync",'<div class="card" id="syncCard">'+syncCard()+'</div>');
   h+=grp("Backup",cells([cell({act:"export",icon:"doc",t:"Download a backup",s:"Everything in one file"}),'<label class="cell ic" style="cursor:pointer">'+I.sync+'<span class="t"><b>Restore from a backup</b><small>Replaces this device\'s data</small></span><input type="file" id="importIn" accept="application/json,.json" class="sr"></label>']),"Use this to move progress between computers when sync is blocked, for example at work.");
   if(S.projects.length>1)h+=grp("",cells([cell({act:"projdel",t:"Remove “"+esc(S.cur)+"”",cls:"redc center"})]));
+  h+=aboutSection();
   h+=grp("",'<details class="ex"><summary class="cell"><span class="t"><b>Knowledge sources</b><small>'+Object.keys(SRC).length+' official docs the guides summarise</small></span>'+CHEV+'</summary>'+Object.keys(SRC).map(k=>'<a class="cell" href="'+SRC[k][1]+'" target="_blank" rel="noopener"><span class="t"><b>'+esc(SRC[k][0])+'</b></span>'+CHEV+'</a>').join("")+'</details>',"Guides summarise these in our own words. Ask runs on Cloudflare Workers AI and can be wrong.");
   return '<div class="withtoc"><div>'+h+'</div><nav class="toc" aria-label="On this page"><b>On this page</b>'+PSECT.map(s=>'<a href="#project" data-go="project" data-anchor="'+s[0]+'">'+s[1]+'</a>').join("")+'</nav></div>';
 }
@@ -1410,7 +1414,7 @@ function vProject(){
 const PAL={on:false,mode:"search",q:"",sel:0,items:[],scope:""};
 const ACTIONS=[
   ["Open project memory","proj","project","memory"],["Copy handoff prompt","doc","#copyhand",""],["Scan a GitHub repo","scan","project","scan"],["Ship checklist","shield","project","ship"],
-  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Copilot kit (prompt files, instructions, agent)","kit","kit",""],["Copilot usage and AI credits","gauge","project","cpusage"],["Connect GitHub (token, Gist sync, GitHub Models)","gh","project","github"],["Copilot Fusion","layers","g-tools-fusion",""],["Glossary","book","library#gloss",""],["AI, coding and vibe coding explained","book","primer",""],["API vs MCP vs connector vs skill vs hook","layers","compare",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
+  ["Instructions file (CLAUDE.md, AGENTS.md)","doc","project","files"],["Paste an error","alert","fix",""],["Check for updates and version","sync","project","about"],["Copilot kit (prompt files, instructions, agent)","kit","kit",""],["Copilot usage and AI credits","gauge","project","cpusage"],["Connect GitHub (token, Gist sync, GitHub Models)","gh","project","github"],["Copilot Fusion","layers","g-tools-fusion",""],["Glossary","book","library#gloss",""],["AI, coding and vibe coding explained","book","primer",""],["API vs MCP vs connector vs skill vs hook","layers","compare",""],["Cheat sheets","list","library#cheats",""],["Weekly budget","clock","project","budget"],["Fill project from GitHub","git","project","memory"],["Prompt builder","term","build",""],["Sync across devices","sync","project","settings"],["Session log","clock","today",""]];
 function palItems(q){
   const out=[],ql=q.toLowerCase().trim(),ws=ql.split(/\s+/).filter(Boolean);
   const hit=s=>ws.every(w=>s.toLowerCase().indexOf(w)>=0);
@@ -2032,6 +2036,52 @@ KB.slice(-3).forEach(g=>{const mi=COURSE.findIndex(x=>x.id===g.topic),c=COURSE[m
 GL.sort((a,b)=>a.t.toLowerCase().localeCompare(b.t.toLowerCase()));
 (function(){const c=CHEATS.find(x=>x.id==="copilot");if(!c)return;c.groups.unshift(["Model and modes",[["Copilot Fusion","Model picker: let Copilot choose models"],["Standard · High · Max","Fusion effort: everyday · complex · hardest"],["Ask","Explain without editing"],["Plan","Write a plan without editing"],["Agent","Edit files and run commands"],["Ctrl+L / ⌘L","New chat, which saves credits"]]]);c.groups.push(["Prompt files",[["/fix-bug","Run .github/prompts/fix-bug.prompt.md"],["${input:task:hint}","Ask for a value when run"],["${selection}","Use the selected code"],["agent: plan","Frontmatter: run in Plan mode"]]])})();
 
+/* ================= versions and updates ================= */
+const APP_VERSION="2026.12.14";
+const WHATSNEW=[
+ ["2026.12.14","Copilot at work",["Copilot kit: prompt files, instructions and a custom agent for your repo","Copilot-style sessions with mode and Copilot Fusion level","Copilot Fusion and AI credits guides; usage tracker","GitHub token: GitHub Models answers, Gist sync, private repo scans","Works offline as a local file; backup and restore; update checker"]],
+ ["2026.12.13","Glossary and smoother navigation",["Glossary with about 100 terms, a primer and a comparison page","Swipe back, pinned top bar, page transitions","Paste an error, weekly budget, fill from GitHub, session notes","18 new guides and 7 cheat sheets"]]
+];
+const UPD={latest:load("vc.latest",""),notes:load("vc.latestnotes",""),checked:load("vc.updchecked",0),state:""};
+const newer=(a,b)=>String(a||"")>String(b||"");
+const isLocal=()=>location.protocol==="file:";
+async function checkUpdate(force){
+  if(!force&&Date.now()-UPD.checked<3*3600e3){updBanner();return}
+  UPD.state="checking";if(force)updRender();
+  try{const r=await fetch("https://raw.githubusercontent.com/nikkimasani/vibe-coach/main/version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
+    UPD.latest=j.version||"";UPD.notes=j.notes||"";UPD.checked=Date.now();raw("vc.latest",UPD.latest);raw("vc.latestnotes",UPD.notes);raw("vc.updchecked",UPD.checked);UPD.state="ok"}
+  catch(e){UPD.state="fail"}
+  updBanner();updRender();if(force)toast(UPD.state==="fail"?"Couldn't check GitHub for updates":newer(UPD.latest,APP_VERSION)?"A new version is available":"You're on the latest version");
+}
+function updBanner(){
+  const old=$("#updBar");if(old)old.remove();
+  let hid="";try{hid=sessionStorage.getItem("vc.updhide")||""}catch(e){}
+  if(!newer(UPD.latest,APP_VERSION)||hid===UPD.latest)return;
+  const b=document.createElement("div");b.id="updBar";b.className="updbar";b.setAttribute("role","status");
+  b.innerHTML='<span><b>Update available</b> · '+esc(UPD.latest)+(UPD.notes?" · "+esc(UPD.notes):"")+'</span><button class="btn sm" data-act="update">'+(isLocal()?"How to update":"Update now")+'</button><button class="xbtn" data-act="updhide" aria-label="Dismiss">×</button>';
+  document.body.appendChild(b);
+}
+async function doUpdate(){
+  if(isLocal()){const b=$("#updBar");if(b)b.remove();go("project","about");return}
+  try{if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  location.reload();
+}
+function updRender(){const el=$("#updCells");if(el)el.innerHTML=aboutCells()}
+function aboutCells(){
+  const nw=newer(UPD.latest,APP_VERSION),h=location.hostname,where=isLocal()?"Local copy on this computer":/vercel\.app$/.test(h)?"Vercel":/workers\.dev$/.test(h)?"Cloudflare":/github\.io$/.test(h)?"GitHub Pages":h||"This device";
+  return [cell({t:"Version",v:APP_VERSION}),cell({t:"Running from",v:esc(where)}),
+    cell({t:nw?"Version "+esc(UPD.latest)+" is available":UPD.state==="checking"?"Checking…":UPD.state==="fail"?"Couldn't reach GitHub to check":UPD.latest?"You're on the latest version":"Not checked yet",s:UPD.checked?"Checked "+ago(UPD.checked):"",v:nw?"Update":"",vc:nw?"warn":"ok"}),
+    cell({act:nw?"update":"updcheck",t:nw?(isLocal()?"How to update this copy":"Update now"):"Check for updates",cls:"tintc"})].join("");
+}
+function aboutSection(){
+  const local=isLocal();
+  return grp("About and updates",'<div class="cells" id="updCells">'+aboutCells()+'</div>'
+   +(local?'<div style="margin-top:10px">'+code("updCmd","git pull","In your vibe-coach folder, run")+'</div><div style="margin-top:10px">'+code("updCp","In my Documents/vibe-coach folder, run git pull and tell me what changed. Don't install anything.","Or ask Copilot Chat")+'</div>':''),
+   local?"This copy doesn't update itself. After pulling, refresh this page. Your data stays: it's saved in the browser, not in the folder.":"Web copies update themselves. If you still see an old version, tap Update now, or close and reopen the app.","about")
+   +grp("What's new",WHATSNEW.map((w,i)=>'<details class="ex"'+(i===0?" open":"")+'><summary class="cell"><span class="t"><b>'+esc(w[1])+'</b><small>'+esc(w[0])+'</small></span>'+CHEV+'</summary><ul class="pts">'+w[2].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></details>').join('<div style="height:8px"></div>'));
+}
+
 /* ---------- chrome + router ---------- */
 const TABS=[["today","Today","today"],["library","Library","lib"],["project","Project","proj"]];
 $("#tabs").innerHTML=TABS.map(t=>'<button data-go="'+t[0]+'">'+I[t[2]]+'<span>'+t[1]+'</span></button>').join("")+'<button data-act="pal">'+I.search+'<span>Search</span></button>';
@@ -2049,7 +2099,7 @@ function chrome(r){const tb=$("#tback");if(tb){tb.hidden=!parentOf(r)}
    +'<button class="sbtn ssearch" data-act="pal">'+I.search+'Search or ask<kbd>⌘K</kbd></button>'
    +TABS.map((t,i)=>'<button class="sbtn" data-go="'+t[0]+'"'+(t[0]===a?' aria-current="page"':'')+'>'+I[t[2]]+t[1]+'<kbd>G '+t[1][0]+'</kbd></button>').join("")
    +'<div class="slabel">Sessions</div>'+PLAYS.map(p=>'<button class="sbtn" data-go="s-'+p.id+'"'+(r==="s-"+p.id?' aria-current="page"':'')+'>'+I[PLAYICON[p.id]]+'<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.t)+'</span>'+(tm&&tm.play===p.id?'<span class="tm" data-start="'+tm.start+'" style="font-size:11px;color:var(--tint);font-variant-numeric:tabular-nums">'+mmss(Date.now()-tm.start)+'</span>':'')+'</button>').join("")
-   +'<div class="grow"></div><p class="sstat" id="syncStat">'+syncStatus()+'</p>';
+   +'<div class="grow"></div><p class="sstat" id="syncStat">'+syncStatus()+'</p><a class="sstat" href="#project" data-go="project" data-anchor="about" style="padding-top:0">Version '+APP_VERSION+(newer(UPD.latest,APP_VERSION)?' · <span style="color:var(--orange)">update available</span>':'')+'</a>';
   $("#crumb").innerHTML=crumbs(r);
 }
 let route="",skipHash=null,pendingAnchor="";
@@ -2125,6 +2175,8 @@ document.addEventListener("click",e=>{
   if(d.act==="savep"){const m=pmOf();const title=(S.gen.what||"Prompt").slice(0,60);m.prompts=(m.prompts||[]).concat([{t:Date.now(),title,text:($("#gAIT")||$("#gOut")).textContent}]).slice(-30);S.pm[S.cur]=m;save("vc.pm",S.pm);toast("Saved to "+S.cur);return}
   if(d.act==="scan"){runScan();return}
   if(d.act==="fillrepo"){fillFromRepo(t);return}
+  if(d.act==="update"){doUpdate();return}if(d.act==="updcheck"){checkUpdate(true);return}
+  if(d.act==="updhide"){try{sessionStorage.setItem("vc.updhide",UPD.latest)}catch(x){}const b=$("#updBar");if(b)b.remove();return}
   if(d.act==="kitprompt"){copyText(kitSetupPrompt(),t);toast("Setup prompt copied. Paste it into Copilot Chat in Agent mode.");return}
   if(d.act==="kitzip"){const F=kitFiles().filter(kitOn);if(!F.length){toast("Tick at least one file");return}download(makeZip(F),"copilot-kit-"+S.cur.replace(/[^\w-]+/g,"-").toLowerCase()+".zip");toast("Kit downloaded");return}
   if(d.kit){kitSel[d.kit]=!kitOn({id:d.kit});save("vc.kitsel",kitSel);render(route,true);return}
@@ -2208,7 +2260,7 @@ async function aiInto(boxId,mode,input,label){
 
 try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 render((location.hash||"").slice(1)||"today");
-if(SY.code)pull();if(GH.gist&&GH.token)gistPull();
+if(SY.code)pull();if(GH.gist&&GH.token)gistPull();setTimeout(()=>checkUpdate(false),1500);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(SY.code)pull();if(GH.gist&&GH.token)gistPull()}});
 window.addEventListener("online",()=>{if(SY.code)push()});
 })();
