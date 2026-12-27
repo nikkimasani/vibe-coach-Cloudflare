@@ -101,7 +101,7 @@ a.cell:active,button.cell:active,.opt:active{background:var(--fill)}
 .rd::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--tint);transform:scale(0);transition:transform .15s}
 [aria-pressed="true"] .rd{border-color:var(--tint)}[aria-pressed="true"] .rd::after{transform:scale(1)}
 .lvl{font-size:12px;color:var(--label2);white-space:nowrap;margin-left:8px}
-.lvl.must{color:var(--red)}
+.lvl.must{color:var(--label);font-weight:600}
 .sitem{position:relative}
 .sitem .opt{padding-bottom:4px}
 details.more{padding:0 var(--pad) 10px calc(var(--pad) + 34px)}
@@ -202,7 +202,7 @@ td:first-child{font-weight:500;white-space:nowrap}
 .pillr{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 10px;border-radius:999px;background:var(--fill);font-size:13px;color:var(--label2);font-variant-numeric:tabular-nums}
 .pillr.live{color:var(--tint);background:var(--tint-soft)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--label3);flex:none}
-.dot.on{background:var(--green)}.dot.bad{background:var(--red)}.dot.warn{background:var(--orange)}
+.mustp{border-bottom:1px solid var(--sep);padding:0 var(--pad)}.mustp:last-child{border:0}.mustp summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}.mustp summary::-webkit-details-marker{display:none}.mustp .v{color:var(--label2);white-space:nowrap}.mustp .v.ok{color:var(--green)}.mustp .opt small{display:block;color:var(--label2);font-size:14px;line-height:1.4;margin-top:2px}.mustp .btn{margin:8px 0 14px}.dot.todo{background:var(--tint)}.dot.on{background:var(--green)}.dot.bad{background:var(--red)}.dot.warn{background:var(--orange)}
 .live .dot{background:var(--tint);animation:blink 2s infinite}
 @keyframes blink{50%{opacity:.35}}
 .pselect{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:3px 26px 3px 10px;border-radius:999px;background:var(--fill);font-size:13px;color:var(--label)}
@@ -1009,7 +1009,7 @@ function healthRes(){const n=S.health.filter(Boolean).length,lab='<span class="l
   if(n<=3)return["warn",lab+'<b class="big">Getting heavy. Compact now.</b><p>In Claude Code, run <span class="kbd">/compact</span> and say what to keep. In other tools, ask for a summary and continue in a new chat.</p>'];
   return["bad",lab+'<b class="big">Restart with a handoff.</b><p>Use the handoff note in the next lesson, then open a new chat (in Claude Code, <span class="kbd">/clear</span>) and paste the summary first.</p>']}
 function secRes(){const ck=S.sec[S.cur]||{},crit=ALLSEC.filter(i=>i[1]==="must"),left=crit.filter(i=>!ck[i[0]]).length,all=ALLSEC.filter(i=>ck[i[0]]).length;
-  return left===0?["good",'<span class="lab">'+esc(S.cur)+' · '+all+' of '+ALLSEC.length+' checks</span><b class="big">All must-haves done.</b><p>You can ship. Work through the remaining checks when you can.</p>']:["bad",'<span class="lab">'+esc(S.cur)+' · '+all+' of '+ALLSEC.length+' checks</span><b class="big">Not ready to ship.</b><p>'+left+' must-have check'+(left===1?"":"s")+' left across all six sections.</p>']}
+  return left===0?["good",'<span class="lab">'+esc(S.cur)+' · '+all+' of '+ALLSEC.length+' checks</span><b class="big">All must-haves done.</b><p>You can ship. Work through the remaining checks when you can.</p>']:["",'<span class="lab">'+esc(S.cur)+' · '+all+' of '+ALLSEC.length+' checks</span><b class="big">'+left+' to go before you ship.</b><p>These are the must-have checks across all six sections.</p>']}
 function wantRes(){const w=WANTS[S.want]||WANTS[0];return["",'<span class="lab">Use this</span><b class="big">'+esc(w[1])+'</b><p>'+esc(w[2])+'</p><p><b>How:</b> '+esc(w[3])+'</p>']}
 const res=(id,r)=>'<div class="res '+r[0]+'" id="'+id+'" aria-live="polite">'+r[1]+'</div>';
 function setRes(id,r){const b=document.getElementById(id);if(!b)return;b.className="res "+r[0];b.innerHTML=r[1];void b.offsetWidth;b.classList.add("swap")}
@@ -1275,7 +1275,7 @@ function timerOn(){return S.timer&&S.timer.play&&S.timer.p===S.cur?S.timer:null}
 function vToday(){
   const tm=timerOn(),[cd,cn]=mustCount(),ins=insights(),wk=Date.now()-7*864e5,week=S.log.filter(e=>e.t>wk),wm=week.reduce((a,e)=>a+(+e.min||0),0);
   const worked=week.length?Math.round(week.filter(e=>e.out==="worked").length/week.length*100):0;
-  let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">Today</h1><div class="shead">'+projPick()+'<span class="pillr"><span class="dot '+(cd===cn?"on":"bad")+'"></span>'+(cd===cn?"Must-haves done":cd+"/"+cn+" must-haves")+'</span></div>';
+  let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">Today</h1><div class="shead">'+projPick()+'<span class="pillr"><span class="dot '+(cd===cn?"on":"todo")+'"></span>'+(cd===cn?"Must-haves done":(cn-cd)+" to go before you ship")+'</span></div>';
   const bw=budgetWarn();if(bw.length)h+='<div class="callout warnc" style="margin-top:14px"><span class="k">Weekly budget</span>'+bw.map(r=>esc(TOOLMAP[r.k].n)+(r.p>=1?" is over":" is close to")+" your limit").join(". ")+'. <a class="lnk" href="#project" data-go="project" data-anchor="budget" style="font-size:inherit">Adjust</a></div>';
   if(tm){const p=playById(tm.play);h+=grp("In progress",cells([cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:stepsDone(p.id)+" of "+p.steps.length+" steps · "+esc((TOOLMAP[tm.tool]||{n:""}).n),v:'<span class="tm" data-start="'+tm.start+'">'+mmss(Date.now()-tm.start)+'</span>'})]))}
   h+=grp(tm?"Switch to":"Start a session",cells(PLAYS.filter(p=>!tm||p.id!==tm.play).map(p=>cell({go:"s-"+p.id,icon:PLAYICON[p.id],t:esc(p.t),s:esc(p.s)}))),"Opening one starts a timer. When you finish, tap how it went and it's logged.");
@@ -1385,11 +1385,28 @@ function vGuide(l){
 const frow=(k,label,val,ph)=>'<label class="frow"><span class="fl">'+label+'</span><input class="inp pmf" data-pm="'+k+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'"></label>';
 const farea=(k,label,val,ph)=>'<div class="field"><label>'+label+'</label><textarea class="inp pmf" data-pm="'+k+'" rows="2" placeholder="'+esc(ph)+'">'+esc(val)+'</textarea></div>';
 const PSECT=[["status","Status"],["memory","Memory"],["handoff","Handoff"],["files","Instructions"],["scan","Repo scan"],["copilot","Copilot"],["ship","Ship checklist"],["settings","Tools"],["stretch","Credit planner"],["cpusage","Copilot usage"],["github","GitHub"],["budget","Budget"],["about","Updates"]];
+/* every project and the must-haves it still needs, closest to done first */
+let mustOpen="";
+function vMusts(){
+  const crit=ALLSEC.filter(i=>i[1]==="must"),rows=S.projects.map(p=>{const ck=S.sec[p]||{};return{p,left:crit.filter(i=>!ck[i[0]])}}).sort((a,b)=>(a.left.length===0)-(b.left.length===0)||a.left.length-b.left.length||a.p.localeCompare(b.p));
+  const open=rows.filter(r=>r.left.length),done=rows.length-open.length;
+  let h=nav("project","Project")+'<h1 class="lt">All projects</h1><p class="gf" style="padding:2px 0 14px">'+(open.length?(done?done+" ready to ship, ":"")+open.length+" with must-haves left. Closest to done is first.":"Every project has its must-haves done.")+'</p>';
+  h+='<div class="ex">'+rows.map(r=>'<details class="mustp"'+(mustOpen===r.p?" open":"")+' data-mustp="'+esc(r.p)+'"><summary><b>'+esc(r.p)+'</b><span class="v'+(r.left.length?"":" ok")+'">'+(r.left.length?r.left.length+" to go":"Ready")+'</span></summary>'
+    +(r.left.length?r.left.map(i=>'<button class="opt" data-mustdo="'+i[0]+'" data-proj="'+esc(r.p)+'" aria-pressed="false">'+CB+'<span class="tx"><b>'+esc(i[2])+'</b><small>'+esc(i[3])+'</small></span></button>').join(""):'<p class="gf">All '+crit.length+' must-haves are ticked.</p>')
+    +'<button class="btn sm sec" data-mustgo="'+esc(r.p)+'">Open this project</button></details>').join("")+'</div>';
+  return h+'<p class="gf">Tick a check once you know it is true for that project. Add projects from the Project tab.</p>';
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.mustp!==undefined){if(d.open)mustOpen=d.dataset.mustp;else if(mustOpen===d.dataset.mustp)mustOpen=""}},true);
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-mustdo]"),g=e.target.closest("[data-mustgo]");
+  if(t){const p=t.dataset.proj;mustOpen=p;S.sec[p]=Object.assign({},S.sec[p],{[t.dataset.mustdo]:true});save("vc.sec",S.sec);render("musts",true);toast("Ticked for "+p)}
+  if(g){S.cur=g.dataset.mustgo;save("vc.cur",S.cur);go("project")}
+});
 function vProject(){
   const m=pmOf(),[cd,cn]=mustCount(),last=S.scan[S.cur],wk=Date.now()-7*864e5,week=S.log.filter(e=>e.t>wk&&e.p===S.cur),f=FILES[fileTarget];
   let h=nav("","",'<button class="navact" data-act="pal" aria-label="Search or ask">'+I.search+'</button>')+'<h1 class="lt">'+esc(S.cur)+'</h1><div class="shead">'+projPick()+'<button class="pillr" data-act="projnew">'+I.plus.replace('class="i"','class="i" style="width:14px;height:14px"')+'New project</button></div>'
    +'<div class="cells" id="projNewRow" hidden style="margin-top:10px"><div class="frow"><input id="projNew" class="inp" placeholder="Project name" aria-label="New project name"><button class="btn sm" id="projAdd">Add</button></div></div>';
-  h+=grp("Status",cells([cell({go:"project",data:' data-anchor="ship"',t:"Security must-haves",v:cd+" of "+cn,vc:cd===cn?"ok":"bad"}),cell({go:"project",data:' data-anchor="scan"',t:"Last repo scan",v:last?(last.high?last.high+" high":"Clean"):"Not run",vc:last?(last.high?"bad":"ok"):""}),cell({go:"today",t:"Sessions this week",v:week.length+(week.length?" · "+fmtMin(week.reduce((a,e)=>a+(+e.min||0),0)):"")})]),"","status");
+  h+=grp("Status",cells([cell({go:"project",data:' data-anchor="ship"',t:"Security must-haves",v:cd===cn?"Done":(cn-cd)+" to go",vc:cd===cn?"ok":""}),cell({go:"musts",t:"All my projects",s:"What each one still needs"}),cell({go:"project",data:' data-anchor="scan"',t:"Last repo scan",v:last?(last.high?last.high+" high":"Clean"):"Not run",vc:last?(last.high?"bad":"ok"):""}),cell({go:"today",t:"Sessions this week",v:week.length+(week.length?" · "+fmtMin(week.reduce((a,e)=>a+(+e.min||0),0)):"")})]),"","status");
   h+=grp("Memory",'<div class="ex">'+farea("about","What it is",m.about,"A recipe card app for YouTube cooking videos")+frow("stack","Stack",m.stack,"Plain HTML + Cloudflare Worker")+'<div class="frow wrap"><span class="fl">GitHub repo</span><input class="inp pmf" data-pm="repo" value="'+esc(m.repo)+'" placeholder="owner/repo"><button class="btn sm sec" data-act="fillrepo">Fill from GitHub</button></div>'+frow("live","Live URL",m.live,"https://…")+frow("run","Run",m.run,"npm run dev")+frow("build","Build",m.build,"npm run build")+frow("test","Test",m.test,"npm test")+farea("where","Where I left off",m.where,"Login works; was fixing the sync bug on iPhone")+farea("next","Next",m.next,"Finish sync, then the ship checklist")+'</div>'
    +'<div class="cells" style="margin-top:10px"><div class="frow"><input id="decIn" class="inp" placeholder="Add a decision, e.g. Use Supabase auth"><button class="btn sm sec" id="decAdd">Add</button></div><ul class="decs">'+m.decisions.map((d,i)=>'<li><span>'+esc(d)+'</span><button data-decdel="'+i+'" aria-label="Remove decision">×</button></li>').join("")+'</ul></div>',"Saved on this device as you type, and synced if sync is on.","memory");
   h+=grp("Handoff prompt",code("hand",handoffText(),"Paste into a new chat, any tool"),"","handoff");
@@ -2098,8 +2115,9 @@ GL.sort((a,b)=>a.t.toLowerCase().localeCompare(b.t.toLowerCase()));
 (function(){const c=CHEATS.find(x=>x.id==="copilot");if(!c)return;c.groups.unshift(["Model and modes",[["Copilot Fusion","Model picker: let Copilot choose models"],["Standard · High · Max","Fusion effort: everyday · complex · hardest"],["Ask","Explain without editing"],["Plan","Write a plan without editing"],["Agent","Edit files and run commands"],["Ctrl+L / ⌘L","New chat, which saves credits"]]]);c.groups.push(["Prompt files",[["/fix-bug","Run .github/prompts/fix-bug.prompt.md"],["${input:task:hint}","Ask for a value when run"],["${selection}","Use the selected code"],["agent: plan","Frontmatter: run in Plan mode"]]])})();
 
 /* ================= versions and updates ================= */
-const APP_VERSION="2026.12.14.2";
+const APP_VERSION="2026.12.26.1";
 const WHATSNEW=[
+ ["2026.12.26.1","All projects in one place",["See the must-haves every project still needs, closest to done first","Unfinished checks show in a calm color"]],
  ["2026.12.14.2","Copilot credit planner",["Make it to month end: enter Copilot's usage % and get a daily limit","Save mode: Fusion Standard, smaller context, one-message tasks, free help first","New guide: Stretch your Copilot credits"]],
  ["2026.12.14","Copilot at work",["Copilot kit: prompt files, instructions and a custom agent for your repo","Copilot-style sessions with mode and Copilot Fusion level","Copilot Fusion and AI credits guides; usage tracker","GitHub token: GitHub Models answers, Gist sync, private repo scans","Works offline as a local file; backup and restore; update checker"]],
  ["2026.12.13","Glossary and smoother navigation",["Glossary with about 100 terms, a primer and a comparison page","Swipe back, pinned top bar, page transitions","Paste an error, weekly budget, fill from GitHub, session notes","18 new guides and 7 cheat sheets"]]
@@ -2147,11 +2165,11 @@ function aboutSection(){
 /* ---------- chrome + router ---------- */
 const TABS=[["today","Today","today"],["library","Library","lib"],["project","Project","proj"]];
 $("#tabs").innerHTML=TABS.map(t=>'<button data-go="'+t[0]+'">'+I[t[2]]+'<span>'+t[1]+'</span></button>').join("")+'<button data-act="pal">'+I.search+'<span>Search</span></button>';
-function areaOf(r){if(r==="kit")return "project";if(r.indexOf("s-")===0||r==="fix")return "today";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";return r}
+function areaOf(r){if(r==="kit"||r==="musts")return "project";if(r.indexOf("s-")===0||r==="fix")return "today";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";return r}
 function crumbs(r){
   const a=areaOf(r),A=TABS.find(t=>t[0]===a),parts=['<a href="#'+a+'" data-go="'+a+'">'+A[1]+'</a>'];
   const g=r.indexOf("g-")===0&&byId(r.slice(2)),p=r.indexOf("s-")===0&&playById(r.slice(2));
-  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r==="kit")parts.push('<b>Copilot kit</b>');else if(r.indexOf("t-")===0&&gterm(r.slice(2)))parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+esc(gterm(r.slice(2)).t)+'</b>');else if(r==="compare"||r==="primer")parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+(r==="compare"?"Compare":"Start here")+'</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
+  if(g)parts.push('<b>'+esc(g.title)+'</b>');else if(p)parts.push('<b>'+esc(p.t)+'</b>');else if(r==="build")parts.push('<b>Prompt builder</b>');else if(r==="fix")parts.push('<b>Paste an error</b>');else if(r==="kit")parts.push('<b>Copilot kit</b>');else if(r==="musts")parts.push('<b>All projects</b>');else if(r.indexOf("t-")===0&&gterm(r.slice(2)))parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+esc(gterm(r.slice(2)).t)+'</b>');else if(r==="compare"||r==="primer")parts.push('<a href="#library" data-go="library" data-ltab2="gloss">Glossary</a><span class="sl">/</span><b>'+(r==="compare"?"Compare":"Start here")+'</b>');else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))parts.push('<b>'+esc(cheatById(r.slice(2)).t)+'</b>');else if(r==="project")parts[0]='<a href="#project" data-go="project">Project</a>',parts.push('<b>'+esc(S.cur)+'</b>');
   return parts.join('<span class="sl">/</span>');
 }
 function chrome(r){const tb=$("#tback");if(tb){tb.hidden=!parentOf(r)}
@@ -2176,7 +2194,7 @@ function legacy(r){
 }
 function render(name,keep){
   let r=legacy(name||"today"),html;
-  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();else if(r==="fix")html=vFix();else if(r==="kit")html=vKit();else if(r==="compare")html=vCompare();else if(r==="primer")html=vPrimer();
+  if(r==="library")html=vLibrary();else if(r==="project")html=vProject();else if(r==="build")html=vBuild();else if(r==="fix")html=vFix();else if(r==="kit")html=vKit();else if(r==="musts")html=vMusts();else if(r==="compare")html=vCompare();else if(r==="primer")html=vPrimer();
   else if(r.indexOf("t-")===0&&gterm(r.slice(2)))html=vTerm(gterm(r.slice(2)));
   else if(r.indexOf("c-")===0&&cheatById(r.slice(2)))html=vCheat(cheatById(r.slice(2)));
   else if(r.indexOf("g-")===0&&byId(r.slice(2)))html=vGuide(byId(r.slice(2)));
@@ -2190,7 +2208,7 @@ function render(name,keep){
   const lt=$(".lt",v),nt=$(".navtitle",v);if(lt&&nt)nt.textContent=lt.textContent;navScroll();
   const nb=$(".navback span",v);if(nb&&lastPrev&&depthOf(lastPrev)===1&&lastPrev!==r)nb.textContent="Back";
   const g=r.indexOf("g-")===0?byId(r.slice(2)):null,p=r.indexOf("s-")===0?playById(r.slice(2)):null;
-  const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":r==="kit"?"Copilot kit":r.indexOf("t-")===0&&gterm(r.slice(2))?gterm(r.slice(2)).t:r==="compare"?"Compare":r==="primer"?"AI, coding and vibe coding":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
+  const cz=r.indexOf("c-")===0?cheatById(r.slice(2)):null;document.title=(g?g.title:p?p.t:cz?cz.t:r==="fix"?"Paste an error":r==="kit"?"Copilot kit":r==="musts"?"All projects":r.indexOf("t-")===0&&gterm(r.slice(2))?gterm(r.slice(2)).t:r==="compare"?"Compare":r==="primer"?"AI, coding and vibe coding":TABS.find(t=>t[0]===areaOf(r))[1])+" · Vibe Coach";
   chrome(r);
   if(keep)window.scrollTo(0,y);
   else if(pendingAnchor&&document.getElementById(pendingAnchor)){const el=document.getElementById(pendingAnchor);setTimeout(()=>{el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});el.classList.add("flash")},60)}
@@ -2198,8 +2216,8 @@ function render(name,keep){
   pendingAnchor="";
 }
 const SCROLL={};
-const depthOf=r=>r==="kit"?1:["today","library","project"].indexOf(r)>=0?0:1;
-function parentOf(r){if(r==="kit")return "project";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";if(r.indexOf("s-")===0||r==="fix")return "today";return ""}
+const depthOf=r=>r==="kit"||r==="musts"?1:["today","library","project"].indexOf(r)>=0?0:1;
+function parentOf(r){if(r==="kit"||r==="musts")return "project";if(r.indexOf("g-")===0||r.indexOf("c-")===0||r.indexOf("t-")===0||r==="build"||r==="compare"||r==="primer")return "library";if(r.indexOf("s-")===0||r==="fix")return "today";return ""}
 let lastPrev="";
 function goBack(){
   const par=parentOf(route);if(!par)return;
